@@ -1,11 +1,13 @@
 import type { Platform } from '@openfactory/core';
 import { catalog, pendingType } from './catalog.ts';
 import { systemServiceType } from './system-service.ts';
+import { userServiceType } from './user-service.ts';
 
 export * from './models.ts';
 export * from './resource.ts';
 export * from './catalog.ts';
 export * from './system-service.ts';
+export * from './user-service.ts';
 export * from './resources/session.ts';
 export * from './resources/users.ts';
 export * from './resources/misc.ts';
@@ -17,4 +19,5 @@ export * from './resources/misc.ts';
 export function registerSystem(platform: Platform): void {
   for (const e of catalog()) if (!platform.services.getServiceType(e.name)) platform.services.addType(pendingType(e));
   platform.services.addType(systemServiceType);
+  platform.services.addType(userServiceType);
 }

@@ -24,7 +24,8 @@ export async function startSession(ctx: HandlerContext, userId: number, email: s
   const { platform } = ctx;
   const forever = remember && platform.config.allowForeverSessions;
   const { token } = await platform.jwt.make(userId, email, forever, ctx.requestUrl);
-  await ctx.db('user').where('id', userId).update({ last_login_date: nowString() });
+  // Como Session::authenticate: iniciar sesión confirma la cuenta.
+  await ctx.db('user').where('id', userId).update({ last_login_date: nowString(), confirm_code: 'y' });
   const s = ctx.session;
   s.token = token;
   s.user = null;
@@ -46,7 +47,8 @@ function loginCredentials(ctx: HandlerContext, payload: Row, isSysAdmin: boolean
   }
   if (!payload.password) throw new BadRequestException('Login request is missing required password.');
   cred.password = String(payload.password);
-  if (isSysAdmin) cred.is_sys_admin = true;
+  // Como DF: user/session solo acepta usuarios no admin; system/admin/session solo admins.
+  cred.is_sys_admin = isSysAdmin;
   return cred;
 }
 
@@ -55,6 +57,7 @@ export class UserSessionResource extends BaseRestResource {
   protected isSysAdminLogin = false;
 
   protected async handleGET(): Promise<unknown> {
+    if (!this.ctx.session.isAuthenticated) throw new UnauthorizedException('There is no valid session for the current request.');
     return this.ctx.session.publicInfo(this.ctx.platform.host);
   }
 
