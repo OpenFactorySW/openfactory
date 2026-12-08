@@ -44,7 +44,9 @@ curl -X POST http://localhost:8080/api/v2/system/admin/session \
   -d '{"email":"admin@ejemplo.com","password":"UnaClave123"}'
 ```
 
-Si no creas el administrador por CLI, el servidor redirige `/` a `/setup` hasta que exista uno.
+Abre http://localhost:8080 en el navegador: carga la app de administración de DreamFactory (df-admin-app, Apache-2.0), que se sirve desde `apps/server/public/dreamfactory/dist`. Si no creas el administrador por CLI, el servidor redirige `/` a `/setup` hasta que exista uno.
+
+En la fase 1 la app de administración funciona para roles, apps, usuarios, admins, CORS, lookups, plantillas y configuración. Las pantallas de servicios de bases de datos, archivos, scripts y paquetes dependen de fases siguientes.
 
 ## Comandos de la CLI
 
