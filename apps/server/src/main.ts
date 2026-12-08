@@ -2,6 +2,7 @@ import { Platform, createHttpServer, getConfig, loadEnv } from '@openfactory/cor
 import { migrate, seed } from '@openfactory/core/migrations';
 import { registerSystem } from '@openfactory/system';
 import { registerSetupRoutes } from './setup.ts';
+import { registerStatic } from './static.ts';
 
 /** Arranque del servidor: config, BD (migración + semilla), servicios y HTTP. */
 async function main(): Promise<void> {
@@ -21,10 +22,11 @@ async function main(): Promise<void> {
   registerSystem(platform);
   const app = await createHttpServer(platform, { logger: process.env.LOG_HTTP === 'true', publicBaseUrl: process.env.APP_URL || undefined });
   registerSetupRoutes(app, platform);
+  registerStatic(app);
   const port = Number(process.env.PORT ?? 8080);
   const host = process.env.HOST ?? '0.0.0.0';
   await app.listen({ port, host });
-  console.log(`OpenFactory escuchando en http://${host}:${port}`);
+  console.log(`OpenFactory escuchando en http://${host === '0.0.0.0' ? 'localhost' : host}:${port}  (admin: /dreamfactory/dist/index.html)`);
   const stop = async () => { await app.close(); await platform.close(); process.exit(0); };
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
