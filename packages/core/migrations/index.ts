@@ -32,6 +32,16 @@ function apiKey(name: string): string {
 }
 
 /**
+ * Las apps incluidas (admin, api_docs, file_manager) traen su API key fija dentro del JavaScript
+ * compilado, así que se siembran con la misma clave que usa DreamFactory.
+ */
+export const BUILTIN_APP_KEYS: Record<string, string> = {
+  admin: '6498a8ad1beb9d84d63035c5d1120c007fad6de706734db9689f8996707e0f7d',
+  api_docs: '36fda24fe5588fa4285ac6c6c2fdfbdb6b6bc9834699774c9bf777f706d05a88',
+  file_manager: 'b5cb82af7b5d4130f36149f90aa2746782e59a872ac70454ac188743cb55b0ba',
+};
+
+/**
  * Datos iniciales, los mismos que siembran los seeders de DreamFactory 2.14.2:
  * servicios system, api_docs, files, logs, db, email y user; apps admin, api_docs y file_manager;
  * plantillas de email de invitación, registro y reset.
@@ -43,9 +53,17 @@ export async function seed(db: Knex): Promise<string[]> {
   for (const table of ['service', 'app', 'email_template'] as const) {
     for (const row of seedData[table]) {
       const exists = await db(table).where('name', row.name as string).first();
-      if (exists) continue;
+      if (exists) {
+        // Corrige instalaciones sembradas antes con claves aleatorias.
+        const fixed = table === 'app' ? BUILTIN_APP_KEYS[String(row.name)] : undefined;
+        if (fixed && exists.api_key !== fixed) {
+          await db('app').where('id', exists.id).update({ api_key: fixed });
+          created.push(`app:${row.name} (api_key)`);
+        }
+        continue;
+      }
       const rec: Record<string, unknown> = { ...row, created_date: now, last_modified_date: now };
-      if (table === 'app') rec.api_key = apiKey(String(row.name));
+      if (table === 'app') rec.api_key = BUILTIN_APP_KEYS[String(row.name)] ?? apiKey(String(row.name));
       if (table === 'service' && typeof rec.config !== 'string') rec.config = JSON.stringify(rec.config ?? []);
       await db(table).insert(rec);
       created.push(`${table}:${row.name}`);
