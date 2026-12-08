@@ -1,0 +1,10 @@
+{
+  "name": "@openfactory/server",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@openfactory/core": "workspace:*",
+    "@openfactory/system": "workspace:*"
+  }
+}

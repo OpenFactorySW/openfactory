@@ -1,0 +1,74 @@
+import type { FastifyInstance } from '@openfactory/core';
+import { BadRequestException, ForbiddenException, escapeHtml, hashPassword, nowString, type Platform } from '@openfactory/core';
+
+/** ¿Ya existe al menos un administrador? */
+export async function hasAdmin(platform: Platform): Promise<boolean> {
+  return !!(await platform.db('user').where('is_sys_admin', 1).first());
+}
+
+export interface FirstAdmin { email: string; password: string; password_confirmation?: string; name?: string; first_name?: string; last_name?: string }
+
+/** Crea el primer administrador, como la pantalla /setup de DreamFactory. */
+export async function createFirstAdmin(platform: Platform, data: FirstAdmin, opts: { allowIfExists?: boolean } = {}): Promise<number> {
+  if (!opts.allowIfExists && (await hasAdmin(platform))) throw new ForbiddenException('The system is already set up. An administrator already exists.');
+  const email = String(data.email ?? '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new BadRequestException('A valid email is required.');
+  const pw = String(data.password ?? '');
+  if (pw.length < 6) throw new BadRequestException('The password must be at least 6 characters.');
+  if (data.password_confirmation !== undefined && data.password_confirmation !== pw) throw new BadRequestException('The password confirmation does not match.');
+  const first = data.first_name?.trim() || 'Admin';
+  const last = data.last_name?.trim() || 'User';
+  const name = data.name?.trim() || `${first} ${last}`;
+  const now = nowString();
+  const existing = await platform.db('user').where('email', email).first();
+  const row = {
+    name, first_name: first, last_name: last, email, username: email, password: await hashPassword(pw),
+    is_sys_admin: 1, is_active: 1, confirm_code: null, last_modified_date: now,
+  };
+  if (existing) {
+    await platform.db('user').where('id', existing.id).update(row);
+    return Number(existing.id);
+  }
+  const [r] = await platform.db('user').insert({ ...row, created_date: now }, ['id']);
+  return Number(typeof r === 'object' ? (r as { id: number }).id : r);
+}
+
+const PAGE = (msg = '') => `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>OpenFactory · Configuración inicial</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:system-ui,sans-serif;max-width:420px;margin:48px auto;padding:0 16px;color:#222}
+label{display:block;margin:12px 0 4px}input{width:100%;padding:8px;box-sizing:border-box}
+button{margin-top:16px;padding:10px 16px}.msg{color:#b00020}</style></head><body>
+<h1>Configuración inicial</h1><p>Crea la cuenta del primer administrador.</p>
+${msg ? `<p class="msg">${escapeHtml(msg)}</p>` : ''}
+<form method="post" action="/setup">
+<label>Nombre<input name="first_name" required></label>
+<label>Apellido<input name="last_name" required></label>
+<label>Email<input name="email" type="email" required></label>
+<label>Contraseña<input name="password" type="password" minlength="6" required></label>
+<label>Confirmar contraseña<input name="password_confirmation" type="password" minlength="6" required></label>
+<button type="submit">Crear administrador</button></form></body></html>`;
+
+/** Rutas /setup: solo funcionan mientras no exista ningún administrador. */
+export function registerSetupRoutes(app: FastifyInstance, platform: Platform): void {
+  app.get('/setup', async (_req, reply) => {
+    if (await hasAdmin(platform)) return reply.redirect('/');
+    return reply.type('text/html; charset=utf-8').send(PAGE());
+  });
+  app.post('/setup', async (req, reply) => {
+    const body = (req.body ?? {}) as FirstAdmin;
+    const wantsJson = String(req.headers['content-type'] ?? '').includes('application/json');
+    try {
+      const id = await createFirstAdmin(platform, body);
+      if (wantsJson) return reply.status(201).send({ success: true, id });
+      return reply.type('text/html; charset=utf-8').send('<!doctype html><meta charset="utf-8"><p>Administrador creado. Ya puedes iniciar sesión con POST /api/v2/system/admin/session.</p>');
+    } catch (e) {
+      const err = e as { statusCode?: number; message: string; toJSON?: () => unknown };
+      if (wantsJson) return reply.status(err.statusCode ?? 500).send(err.toJSON ? err.toJSON() : { error: { message: err.message } });
+      return reply.status(err.statusCode ?? 500).type('text/html; charset=utf-8').send(PAGE(err.message));
+    }
+  });
+  app.get('/', async (_req, reply) => {
+    if (!(await hasAdmin(platform))) return reply.redirect('/setup');
+    return reply.send({ name: 'OpenFactory', api: '/api/v2', status: '/status' });
+  });
+}
