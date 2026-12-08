@@ -73,5 +73,10 @@ export async function seed(db: Knex): Promise<string[]> {
     const exists = await db('system_config').where('service_id', row.service_id as number).first();
     if (!exists) { await db('system_config').insert(row); created.push('system_config'); }
   }
+  for (const row of seedData.user_config ?? []) {
+    const svc = await db('service').where('id', row.service_id as number).first();
+    const exists = await db('user_config').where('service_id', row.service_id as number).first();
+    if (svc && !exists) { await db('user_config').insert(row); created.push('user_config'); }
+  }
   return created;
 }

@@ -6,6 +6,7 @@ import { MemoryCache, type CacheStore } from './cache.ts';
 import { JwtManager } from './jwt.ts';
 import { EventBus } from './events.ts';
 import { ServiceManager } from './service-manager.ts';
+import { setErrorEscaping } from './errors.ts';
 import type { ModelContext } from './model.ts';
 import type { HandlerContext } from './service.ts';
 
@@ -19,6 +20,7 @@ export class Platform {
   readonly host = hostname();
 
   constructor(readonly config: AppConfig, opts: { db?: Knex; cache?: CacheStore } = {}) {
+    setErrorEscaping(config.escapeErrorMessages);
     this.db = opts.db ?? createDb(config.db);
     this.cache = opts.cache ?? new MemoryCache();
     this.jwt = new JwtManager({ secret: config.jwtSecret, ttlMinutes: config.jwtTtl, refreshTtlMinutes: config.jwtRefreshTtl, blacklist: this.cache });

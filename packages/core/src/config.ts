@@ -41,6 +41,7 @@ export interface AppConfig {
   resourcesWrapper: string;
   alwaysWrapResources: boolean;
   apiRoutePrefix: string;
+  escapeErrorMessages: boolean;
   db: DatabaseConfig;
   version: string;
 }
@@ -60,6 +61,7 @@ export function getConfig(): AppConfig {
     resourcesWrapper: env('DF_RESOURCE_WRAPPER', 'resource'),
     alwaysWrapResources: envBool('DF_ALWAYS_WRAP_RESOURCES', true),
     apiRoutePrefix: env('DF_API_ROUTE_PREFIX', 'api'),
+    escapeErrorMessages: envBool('DF_ESCAPE_ERROR_MESSAGES', false),
     version: '0.1.0',
     db: {
       client: (env('DB_CONNECTION', 'sqlite') as DatabaseConfig['client']),

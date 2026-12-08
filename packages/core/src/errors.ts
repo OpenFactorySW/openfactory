@@ -3,6 +3,13 @@
  *   {"error":{"code":404,"context":null,"message":"...","status_code":404}}
  * DreamFactory pasa el mensaje por htmlspecialchars, así que hacemos lo mismo.
  */
+let escapeMessages = false;
+/**
+ * DreamFactory pasa los mensajes de error por htmlspecialchars (los apóstrofes salen como &#039;).
+ * OpenFactory los devuelve sin escapar salvo que DF_ESCAPE_ERROR_MESSAGES=true.
+ */
+export function setErrorEscaping(on: boolean): void { escapeMessages = on; }
+
 export class RestException extends Error {
   constructor(
     message: string,
@@ -14,7 +21,7 @@ export class RestException extends Error {
   }
 
   toJSON(): { error: { code: number | string; context: unknown; message: string; status_code: number } } {
-    return { error: { code: this.code, context: this.context, message: escapeHtml(this.message), status_code: this.statusCode } };
+    return { error: { code: this.code, context: this.context, message: escapeMessages ? escapeHtml(this.message) : this.message, status_code: this.statusCode } };
   }
 }
 
