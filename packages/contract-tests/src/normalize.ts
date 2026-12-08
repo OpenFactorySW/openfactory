@@ -12,7 +12,8 @@ export function normalize(value: unknown, key = ''): unknown {
     for (const k of Object.keys(value as object).sort()) out[k] = normalize((value as Record<string, unknown>)[k], k);
     return out;
   }
-  if (typeof value === 'string') return value.replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '<jwt>');
+  // DF escapa los mensajes con htmlspecialchars; OpenFactory solo si DF_ESCAPE_ERROR_MESSAGES=true.
+  if (typeof value === 'string') return unescapeHtml(value).replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '<jwt>');
   return value;
 }
 
@@ -35,4 +36,8 @@ export function diff(a: unknown, b: unknown, path = '$'): string[] {
     else out.push(...diff(ao[k], bo[k], `${path}.${k}`));
   }
   return out;
+}
+
+function unescapeHtml(s: string): string {
+  return s.replace(/&#039;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 }

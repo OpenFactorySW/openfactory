@@ -11,6 +11,7 @@ No usa código de los paquetes propietarios de DreamFactory. Los conectores prop
 | Ruta única `/api/{v}/{servicio}/{recurso}`, override de verbo, CORS | Listo |
 | Autenticación: API key, JWT (compatible con tymon/jwt-auth), Basic, script token | Listo |
 | Permisos por rol y verbo, excepciones de acceso, mensajes idénticos a DF | Listo |
+| Servicio `user`: login, perfil y contraseña de usuarios (registro abierto pendiente) | Listo |
 | Servicio `system`: admin, user, app, role, service, service_type, cors, lookup, email_template, custom, environment, cache, event, script_type, constant | Listo |
 | Login de admin, refresh, logout, perfil y cambio de contraseña | Listo |
 | Primer administrador: página `/setup` y comando `setup` | Listo |
@@ -97,6 +98,7 @@ Cada caso de `packages/contract-tests/cases/*.json` puede llevar `compare` (`ful
 - `DELETE system/cache` purga los servicios sin vaciar la lista negra de JWT.
 - Los mensajes de error de base de datos siguen el formato `SQLSTATE[...]` pero no repiten el SQL.
 - Se agrega el tipo de script `typescript`.
+- Los mensajes de error no se escapan con htmlspecialchars (DF muestra `&#039;`). Con `DF_ESCAPE_ERROR_MESSAGES=true` se comporta igual que DF.
 
 ## Licencia
 
