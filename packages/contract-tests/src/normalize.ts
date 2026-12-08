@@ -1,0 +1,38 @@
+/** Normaliza respuestas para compararlas entre instancias: quita valores que cambian en cada ejecución. */
+const VOLATILE = new Set([
+  'session_token', 'session_id', 'created_date', 'last_modified_date', 'last_login_date', 'host',
+  'api_key', 'password', 'confirm_code', 'remember_token',
+]);
+
+export function normalize(value: unknown, key = ''): unknown {
+  if (VOLATILE.has(key) && value !== null && value !== undefined) return `<${key}>`;
+  if (Array.isArray(value)) return value.map((v) => normalize(v));
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const k of Object.keys(value as object).sort()) out[k] = normalize((value as Record<string, unknown>)[k], k);
+    return out;
+  }
+  if (typeof value === 'string') return value.replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '<jwt>');
+  return value;
+}
+
+export function diff(a: unknown, b: unknown, path = '$'): string[] {
+  if (a === b) return [];
+  if (typeof a !== typeof b || a === null || b === null || typeof a !== 'object') {
+    return [`${path}: referencia ${JSON.stringify(a)} | openfactory ${JSON.stringify(b)}`];
+  }
+  if (Array.isArray(a) !== Array.isArray(b)) return [`${path}: tipo distinto`];
+  const out: string[] = [];
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) out.push(`${path}: largo ${a.length} vs ${b.length}`);
+    for (let i = 0; i < Math.min(a.length, b.length); i++) out.push(...diff(a[i], b[i], `${path}[${i}]`));
+    return out;
+  }
+  const ao = a as Record<string, unknown>, bo = b as Record<string, unknown>;
+  for (const k of new Set([...Object.keys(ao), ...Object.keys(bo)])) {
+    if (!(k in bo)) out.push(`${path}.${k}: falta en openfactory`);
+    else if (!(k in ao)) out.push(`${path}.${k}: sobra en openfactory`);
+    else out.push(...diff(ao[k], bo[k], `${path}.${k}`));
+  }
+  return out;
+}

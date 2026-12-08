@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+storage/
+*.sqlite
+coverage/
+.DS_Store

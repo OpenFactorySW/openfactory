@@ -1,0 +1,33 @@
+import { Platform, createHttpServer, getConfig, loadEnv } from '@openfactory/core';
+import { migrate, seed } from '@openfactory/core/migrations';
+import { registerSystem } from '@openfactory/system';
+import { registerSetupRoutes } from './setup.ts';
+
+/** Arranque del servidor: config, BD (migración + semilla), servicios y HTTP. */
+async function main(): Promise<void> {
+  loadEnv();
+  const config = getConfig();
+  if (!config.appKey) {
+    console.error('Falta APP_KEY. Genérala con: pnpm cli key:generate');
+    process.exit(1);
+  }
+  const platform = new Platform(config);
+  if ((process.env.AUTO_MIGRATE ?? 'true') !== 'false') {
+    const ran = await migrate(platform.db);
+    if (ran.length) console.log(`Migraciones aplicadas: ${ran.join(', ')}`);
+    const seeded = await seed(platform.db);
+    if (seeded.length) console.log(`Datos iniciales: ${seeded.join(', ')}`);
+  }
+  registerSystem(platform);
+  const app = await createHttpServer(platform, { logger: process.env.LOG_HTTP === 'true', publicBaseUrl: process.env.APP_URL || undefined });
+  registerSetupRoutes(app, platform);
+  const port = Number(process.env.PORT ?? 8080);
+  const host = process.env.HOST ?? '0.0.0.0';
+  await app.listen({ port, host });
+  console.log(`OpenFactory escuchando en http://${host}:${port}`);
+  const stop = async () => { await app.close(); await platform.close(); process.exit(0); };
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });

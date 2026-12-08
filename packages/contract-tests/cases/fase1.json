@@ -1,0 +1,569 @@
+[
+  {
+    "name": "raiz sin auth",
+    "method": "GET",
+    "path": "/api/v2",
+    "auth": "none",
+    "compare": "status"
+  },
+  {
+    "name": "system sin auth",
+    "method": "GET",
+    "path": "/api/v2/system/role",
+    "auth": "none"
+  },
+  {
+    "name": "token invalido",
+    "method": "GET",
+    "path": "/api/v2/system/role",
+    "auth": "badtoken"
+  },
+  {
+    "name": "servicio inexistente",
+    "method": "GET",
+    "path": "/api/v2/noexiste",
+    "auth": "admin",
+    "known": "DF 2.14 en PHP 8 responde 500; OpenFactory responde 404 como en PHP 7"
+  },
+  {
+    "name": "recursos de system",
+    "method": "GET",
+    "path": "/api/v2/system",
+    "auth": "admin",
+    "known": "DF 2.14 en PHP 8 responde 500; OpenFactory lista los recursos"
+  },
+  {
+    "name": "sesion admin",
+    "method": "GET",
+    "path": "/api/v2/system/admin/session",
+    "auth": "admin"
+  },
+  {
+    "name": "login malo",
+    "method": "POST",
+    "path": "/api/v2/system/admin/session",
+    "auth": "none",
+    "body": {
+      "email": "admin@local.test",
+      "password": "malo"
+    }
+  },
+  {
+    "name": "login sin datos",
+    "method": "POST",
+    "path": "/api/v2/system/admin/session",
+    "auth": "none",
+    "body": {}
+  },
+  {
+    "name": "roles vacio",
+    "method": "GET",
+    "path": "/api/v2/system/role",
+    "auth": "admin"
+  },
+  {
+    "name": "crear rol",
+    "method": "POST",
+    "path": "/api/v2/system/role",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "name": "lectores",
+          "description": "Solo lectura",
+          "is_active": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "crear rol con acceso",
+    "method": "POST",
+    "path": "/api/v2/system/role",
+    "auth": "admin",
+    "query": {
+      "related": "role_service_access_by_role_id"
+    },
+    "body": {
+      "resource": [
+        {
+          "name": "editores",
+          "is_active": true,
+          "role_service_access_by_role_id": [
+            {
+              "service_id": 1,
+              "component": "role/*",
+              "verb_mask": 3,
+              "requestor_mask": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "crear rol duplicado",
+    "method": "POST",
+    "path": "/api/v2/system/role",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "name": "lectores"
+        }
+      ]
+    },
+    "compare": "error"
+  },
+  {
+    "name": "crear rol sin nombre",
+    "method": "POST",
+    "path": "/api/v2/system/role",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "description": "x"
+        }
+      ]
+    }
+  },
+  {
+    "name": "crear sin registros",
+    "method": "POST",
+    "path": "/api/v2/system/role",
+    "auth": "admin",
+    "body": {}
+  },
+  {
+    "name": "listar roles",
+    "method": "GET",
+    "path": "/api/v2/system/role",
+    "auth": "admin"
+  },
+  {
+    "name": "rol por id",
+    "method": "GET",
+    "path": "/api/v2/system/role/2",
+    "auth": "admin"
+  },
+  {
+    "name": "rol inexistente",
+    "method": "GET",
+    "path": "/api/v2/system/role/999",
+    "auth": "admin"
+  },
+  {
+    "name": "rol con related",
+    "method": "GET",
+    "path": "/api/v2/system/role/2",
+    "auth": "admin",
+    "query": {
+      "related": "role_service_access_by_role_id"
+    }
+  },
+  {
+    "name": "roles fields",
+    "method": "GET",
+    "path": "/api/v2/system/role",
+    "auth": "admin",
+    "query": {
+      "fields": "id,name"
+    }
+  },
+  {
+    "name": "roles filtro",
+    "method": "GET",
+    "path": "/api/v2/system/role",
+    "auth": "admin",
+    "query": {
+      "filter": "name like 'edi%'"
+    }
+  },
+  {
+    "name": "roles filtro and",
+    "method": "GET",
+    "path": "/api/v2/system/role",
+    "auth": "admin",
+    "query": {
+      "filter": "(is_active = true) and (id > 1)",
+      "fields": "id"
+    },
+    "known": "DF compara is_active con el texto true en SQLite y no encuentra nada"
+  },
+  {
+    "name": "roles count limit",
+    "method": "GET",
+    "path": "/api/v2/system/role",
+    "auth": "admin",
+    "query": {
+      "include_count": "true",
+      "limit": "1",
+      "offset": "1",
+      "order": "name desc",
+      "fields": "id,name"
+    }
+  },
+  {
+    "name": "roles ids",
+    "method": "GET",
+    "path": "/api/v2/system/role",
+    "auth": "admin",
+    "query": {
+      "ids": "1,2",
+      "fields": "name"
+    }
+  },
+  {
+    "name": "roles as_list",
+    "method": "GET",
+    "path": "/api/v2/system/role",
+    "auth": "admin",
+    "query": {
+      "as_list": "true"
+    }
+  },
+  {
+    "name": "patch rol",
+    "method": "PATCH",
+    "path": "/api/v2/system/role/1",
+    "auth": "admin",
+    "body": {
+      "description": "Lectura"
+    }
+  },
+  {
+    "name": "patch ids",
+    "method": "PATCH",
+    "path": "/api/v2/system/role",
+    "auth": "admin",
+    "query": {
+      "ids": "1,2",
+      "fields": "id,is_active"
+    },
+    "body": {
+      "resource": [
+        {
+          "is_active": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "put bulk",
+    "method": "PUT",
+    "path": "/api/v2/system/role",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "id": 1,
+          "is_active": true
+        },
+        {
+          "id": 2,
+          "is_active": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "patch inexistente",
+    "method": "PATCH",
+    "path": "/api/v2/system/role/999",
+    "auth": "admin",
+    "body": {
+      "description": "x"
+    }
+  },
+  {
+    "name": "crear app",
+    "method": "POST",
+    "path": "/api/v2/system/app",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "name": "miapp",
+          "description": "App de prueba",
+          "is_active": true,
+          "type": 0,
+          "role_id": 2
+        }
+      ]
+    }
+  },
+  {
+    "name": "app por id",
+    "method": "GET",
+    "path": "/api/v2/system/app/4",
+    "auth": "admin"
+  },
+  {
+    "name": "apps fields",
+    "method": "GET",
+    "path": "/api/v2/system/app",
+    "auth": "admin",
+    "query": {
+      "fields": "id,name,role_id,is_active,launch_url,type"
+    },
+    "known": "launch_url roto en DF 2.14 sobre PHP 8 cuando se usa fields"
+  },
+  {
+    "name": "apikey del rol: roles permitidos",
+    "method": "GET",
+    "path": "/api/v2/system/role",
+    "auth": "app4",
+    "query": {
+      "fields": "id,name"
+    }
+  },
+  {
+    "name": "apikey del rol: app prohibida",
+    "method": "GET",
+    "path": "/api/v2/system/app",
+    "auth": "app4"
+  },
+  {
+    "name": "apikey del rol: borrar prohibido",
+    "method": "DELETE",
+    "path": "/api/v2/system/role/1",
+    "auth": "app4"
+  },
+  {
+    "name": "apikey sin rol",
+    "method": "GET",
+    "path": "/api/v2/system/role",
+    "auth": "app1"
+  },
+  {
+    "name": "apikey invalida",
+    "method": "GET",
+    "path": "/api/v2/system/role",
+    "auth": "badkey"
+  },
+  {
+    "name": "crear usuario",
+    "method": "POST",
+    "path": "/api/v2/system/user",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "name": "Ana",
+          "first_name": "Ana",
+          "last_name": "Diaz",
+          "email": "ana@local.test",
+          "password": "Secreta123",
+          "is_active": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "usuario por id",
+    "method": "GET",
+    "path": "/api/v2/system/user/2",
+    "auth": "admin"
+  },
+  {
+    "name": "usuario related app role",
+    "method": "GET",
+    "path": "/api/v2/system/user/2",
+    "auth": "admin",
+    "query": {
+      "related": "user_to_app_to_role_by_user_id"
+    }
+  },
+  {
+    "name": "asignar rol a usuario",
+    "method": "PATCH",
+    "path": "/api/v2/system/user/2",
+    "auth": "admin",
+    "query": {
+      "related": "user_to_app_to_role_by_user_id"
+    },
+    "body": {
+      "user_to_app_to_role_by_user_id": [
+        {
+          "app_id": 4,
+          "role_id": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "admin no es user",
+    "method": "GET",
+    "path": "/api/v2/system/user/1",
+    "auth": "admin"
+  },
+  {
+    "name": "listar admins",
+    "method": "GET",
+    "path": "/api/v2/system/admin",
+    "auth": "admin",
+    "query": {
+      "fields": "id,email,name,is_active"
+    }
+  },
+  {
+    "name": "login usuario no admin en system",
+    "method": "POST",
+    "path": "/api/v2/system/admin/session",
+    "auth": "none",
+    "body": {
+      "email": "ana@local.test",
+      "password": "Secreta123"
+    }
+  },
+  {
+    "name": "crear lookup",
+    "method": "POST",
+    "path": "/api/v2/system/lookup",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "name": "empresa",
+          "value": "Avatar",
+          "private": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "listar lookups",
+    "method": "GET",
+    "path": "/api/v2/system/lookup",
+    "auth": "admin"
+  },
+  {
+    "name": "crear cors",
+    "method": "POST",
+    "path": "/api/v2/system/cors",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "path": "*",
+          "origin": "*",
+          "method": [
+            "GET",
+            "POST"
+          ],
+          "header": "*",
+          "max_age": 0,
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "listar cors",
+    "method": "GET",
+    "path": "/api/v2/system/cors",
+    "auth": "admin"
+  },
+  {
+    "name": "cors sin origin",
+    "method": "POST",
+    "path": "/api/v2/system/cors",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "path": "x"
+        }
+      ]
+    }
+  },
+  {
+    "name": "plantillas email",
+    "method": "GET",
+    "path": "/api/v2/system/email_template",
+    "auth": "admin",
+    "query": {
+      "fields": "id,name,subject,to,from_name"
+    }
+  },
+  {
+    "name": "custom crear",
+    "method": "POST",
+    "path": "/api/v2/system/custom",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "name": "pref",
+          "value": {
+            "tema": "oscuro"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "custom listar",
+    "method": "GET",
+    "path": "/api/v2/system/custom",
+    "auth": "admin"
+  },
+  {
+    "name": "servicios",
+    "method": "GET",
+    "path": "/api/v2/system/service",
+    "auth": "admin",
+    "query": {
+      "fields": "id,name,label,type,is_active,mutable,deletable"
+    }
+  },
+  {
+    "name": "servicio system",
+    "method": "GET",
+    "path": "/api/v2/system/service/1",
+    "auth": "admin"
+  },
+  {
+    "name": "tipo de servicio system",
+    "method": "GET",
+    "path": "/api/v2/system/service_type/system",
+    "auth": "admin"
+  },
+  {
+    "name": "borrar rol 1",
+    "method": "DELETE",
+    "path": "/api/v2/system/role/1",
+    "auth": "admin"
+  },
+  {
+    "name": "borrar ids",
+    "method": "DELETE",
+    "path": "/api/v2/system/role",
+    "auth": "admin",
+    "query": {
+      "ids": "2,3"
+    }
+  },
+  {
+    "name": "borrar sin filtro",
+    "method": "DELETE",
+    "path": "/api/v2/system/role",
+    "auth": "admin"
+  },
+  {
+    "name": "verbo override",
+    "method": "POST",
+    "path": "/api/v2/system/lookup",
+    "auth": "admin",
+    "headers": {
+      "X-HTTP-Method": "GET"
+    }
+  },
+  {
+    "name": "logout",
+    "method": "DELETE",
+    "path": "/api/v2/system/admin/session",
+    "auth": "admin"
+  }
+]
