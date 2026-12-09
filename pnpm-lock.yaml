@@ -210,6 +210,9 @@ importers:
       '@aws-sdk/util-dynamodb':
         specifier: ^3.996.10
         version: 3.996.10(@aws-sdk/client-dynamodb@3.1187.0)
+      '@azure/data-tables':
+        specifier: ^13.3.2
+        version: 13.3.2
       '@openfactory/core':
         specifier: workspace:*
         version: link:../core
@@ -466,6 +469,10 @@ packages:
   '@azure/core-xml@1.6.1':
     resolution: {integrity: sha512-u+SvC+010CAdbqfGJki2Ppk8LVReOpSRM/xbNqHe53IXgXEWkq4lJkCw3cBvHN8OtGAusQ2eI/AGfFmreaHFRw==}
     engines: {node: '>=22.0.0'}
+
+  '@azure/data-tables@13.3.2':
+    resolution: {integrity: sha512-PZ8e4SnCpTQEbQ1P+CK6NR7Vhb86Jw1S1qJi2IcF1ij4qiPX2b4vIemwNPkYg/gZGMqKbxkPvGRpRmEbBYdXuA==}
+    engines: {node: '>=20.0.0'}
 
   '@azure/identity@4.14.1':
     resolution: {integrity: sha512-HHuuFrmN1uuF9D5A6aAo5eHzNFNX4Q+P4SksZqDKse5YaJFFy/zDLG3wXHEV2FVGgetZ3QM8jGURNBtnQYf1NQ==}
@@ -2573,6 +2580,20 @@ snapshots:
     dependencies:
       fast-xml-parser: 5.12.1
       tslib: 2.9.1
+
+  '@azure/data-tables@13.3.2':
+    dependencies:
+      '@azure/core-auth': 1.11.0
+      '@azure/core-client': 1.11.2
+      '@azure/core-paging': 1.7.0
+      '@azure/core-rest-pipeline': 1.25.1
+      '@azure/core-tracing': 1.4.0
+      '@azure/core-util': 1.14.0
+      '@azure/core-xml': 1.6.1
+      '@azure/logger': 1.4.0
+      tslib: 2.9.1
+    transitivePeerDependencies:
+      - supports-color
 
   '@azure/identity@4.14.1':
     dependencies:
