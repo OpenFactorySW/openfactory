@@ -7,6 +7,10 @@ import { toBool } from './model.ts';
 export class ServiceManager {
   private types = new Map<string, ServiceTypeDef>();
   private instances = new Map<string, RestService>();
+  private purgeListeners: ((name?: string) => void)[] = [];
+
+  /** Avisa cuando un servicio cambia o se borra (para cerrar conexiones, limpiar cachés...). */
+  onPurge(cb: (name?: string) => void): void { this.purgeListeners.push(cb); }
 
   constructor(private platform: Platform) {}
 
@@ -62,5 +66,6 @@ export class ServiceManager {
   purge(name?: string): void {
     if (name) this.instances.delete(name.toLowerCase());
     else this.instances.clear();
+    for (const cb of this.purgeListeners) { try { cb(name?.toLowerCase()); } catch { /* sin efecto */ } }
   }
 }

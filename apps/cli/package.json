@@ -5,6 +5,7 @@
   "private": true,
   "dependencies": {
     "@openfactory/core": "workspace:*",
-    "@openfactory/system": "workspace:*"
+    "@openfactory/system": "workspace:*",
+    "@openfactory/sqldb": "workspace:*"
   }
 }

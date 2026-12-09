@@ -4,8 +4,12 @@ const VOLATILE = new Set([
   'api_key', 'password', 'confirm_code', 'remember_token',
 ]);
 
+/** Fecha y hora generadas por el servidor (timestamp_on_create/update): cambian en cada ejecución. */
+const DATETIME = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d+)?Z?$/;
+
 export function normalize(value: unknown, key = ''): unknown {
   if (VOLATILE.has(key) && value !== null && value !== undefined) return `<${key}>`;
+  if (typeof value === 'string' && DATETIME.test(value)) return '<datetime>';
   if (Array.isArray(value)) return value.map((v) => normalize(v));
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};

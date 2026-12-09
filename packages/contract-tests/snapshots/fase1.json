@@ -1,0 +1,2144 @@
+[
+  {
+    "case": {
+      "name": "raiz sin auth",
+      "method": "GET",
+      "path": "/api/v2",
+      "auth": "none",
+      "compare": "status"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "services": [],
+        "service_types": [
+          {
+            "name": "aws_dynamodb",
+            "label": "AWS DynamoDB",
+            "group": "Database",
+            "description": "A database service supporting the AWS DynamoDB system."
+          },
+          {
+            "name": "aws_redshift_db",
+            "label": "AWS Redshift DB",
+            "group": "Database",
+            "description": "A database service supporting AWS Redshift."
+          },
+          {
+            "name": "aws_s3",
+            "label": "AWS S3",
+            "group": "File",
+            "description": "File storage service supporting the AWS S3 file system."
+          },
+          {
+            "name": "aws_ses",
+            "label": "AWS SES",
+            "group": "Email",
+            "description": "Email service supporting the AWS SES system."
+          },
+          {
+            "name": "aws_sns",
+            "label": "AWS SNS",
+            "group": "Notification",
+            "description": "Push notification service supporting the AWS SNS system."
+          },
+          {
+            "name": "azure_blob",
+            "label": "Azure Blob Storage",
+            "group": "File",
+            "description": "File service supporting the Microsoft Azure Blob storage."
+          },
+          {
+            "name": "azure_documentdb",
+            "label": "Azure DocumentDB",
+            "group": "Database",
+            "description": "Database service supporting the Microsoft Azure DocumentDB."
+          },
+          {
+            "name": "azure_table",
+            "label": "Azure Table Storage",
+            "group": "Database",
+            "description": "Database service supporting the Microsoft Azure Table storage."
+          },
+          {
+            "name": "bitbucket",
+            "label": "Bitbucket Service",
+            "group": "Source Control",
+            "description": "A client service for Bitbucket"
+          },
+          {
+            "name": "cache_local",
+            "label": "Local Cache",
+            "group": "Cache",
+            "description": "Local Cache service."
+          },
+          {
+            "name": "cache_memcached",
+            "label": "Memcached",
+            "group": "Cache",
+            "description": "Memcached Cache service."
+          },
+          {
+            "name": "cache_redis",
+            "label": "Redis",
+            "group": "Cache",
+            "description": "Redis Cache service."
+          },
+          {
+            "name": "cassandra",
+            "label": "Cassandra",
+            "group": "Database",
+            "description": "Database service for Cassandra connections."
+          },
+          {
+            "name": "couchbase",
+            "label": "Couchbase",
+            "group": "Database",
+            "description": "Database service for Couchbase connections."
+          },
+          {
+            "name": "couchdb",
+            "label": "CouchDB",
+            "group": "Database",
+            "description": "Database service for CouchDB connections."
+          },
+          {
+            "name": "firebird",
+            "label": "Firebird",
+            "group": "Database",
+            "description": "Database service supporting Firebird connections."
+          },
+          {
+            "name": "ftp_file",
+            "label": "FTP File Storage",
+            "group": "File",
+            "description": "File service supporting the FTP protocol."
+          },
+          {
+            "name": "github",
+            "label": "GitHub Service",
+            "group": "Source Control",
+            "description": "A client service for GitHub"
+          },
+          {
+            "name": "gitlab",
+            "label": "GitLab Service",
+            "group": "Source Control",
+            "description": "A client service for GitLab"
+          },
+          {
+            "name": "gridfs",
+            "label": "GridFS",
+            "group": "File",
+            "description": "GridFS File Storage services."
+          },
+          {
+            "name": "local_email",
+            "label": "Local Email Service",
+            "group": "Email",
+            "description": "Local email service using system configuration."
+          },
+          {
+            "name": "local_file",
+            "label": "Local File Storage",
+            "group": "File",
+            "description": "File service supporting the local file system."
+          },
+          {
+            "name": "mailgun_email",
+            "label": "Mailgun",
+            "group": "Email",
+            "description": "Mailgun email service"
+          },
+          {
+            "name": "mandrill_email",
+            "label": "Mandrill",
+            "group": "Email",
+            "description": "Mandrill email service"
+          },
+          {
+            "name": "mongodb",
+            "label": "MongoDB",
+            "group": "Database",
+            "description": "Database service for MongoDB connections."
+          },
+          {
+            "name": "mysql",
+            "label": "MySQL",
+            "group": "Database",
+            "description": "Database service supporting MySQL connections."
+          },
+          {
+            "name": "nodejs",
+            "label": "Node.js",
+            "group": "Script",
+            "description": "Service that allows client-callable scripts utilizing the system scripting."
+          },
+          {
+            "name": "oauth_bitbucket",
+            "label": "Bitbucket OAuth",
+            "group": "OAuth",
+            "description": "OAuth 1.0 service for supporting Bitbucket authentication and API access."
+          },
+          {
+            "name": "oauth_facebook",
+            "label": "Facebook OAuth",
+            "group": "OAuth",
+            "description": "OAuth service for supporting Facebook authentication and API access."
+          },
+          {
+            "name": "oauth_github",
+            "label": "GitHub OAuth",
+            "group": "OAuth",
+            "description": "OAuth service for supporting GitHub authentication and API access."
+          },
+          {
+            "name": "oauth_google",
+            "label": "Google OAuth",
+            "group": "OAuth",
+            "description": "OAuth service for supporting Google authentication and API access."
+          },
+          {
+            "name": "oauth_linkedin",
+            "label": "LinkedIn OAuth",
+            "group": "OAuth",
+            "description": "OAuth service for supporting LinkedIn authentication and API access."
+          },
+          {
+            "name": "oauth_microsoft-live",
+            "label": "Microsoft Live OAuth",
+            "group": "OAuth",
+            "description": "OAuth service for supporting Microsoft Live authentication and API access."
+          },
+          {
+            "name": "oauth_twitter",
+            "label": "Twitter OAuth",
+            "group": "OAuth",
+            "description": "OAuth service for supporting Twitter authentication and API access."
+          },
+          {
+            "name": "openstack_object_storage",
+            "label": "OpenStack Object Storage",
+            "group": "File",
+            "description": "File service supporting OpenStack Object Storage system."
+          },
+          {
+            "name": "pgsql",
+            "label": "PostgreSQL",
+            "group": "Database",
+            "description": "Database service supporting PostgreSQL connections."
+          },
+          {
+            "name": "php",
+            "label": "PHP",
+            "group": "Script",
+            "description": "Service that allows client-callable scripts utilizing the system scripting."
+          },
+          {
+            "name": "python",
+            "label": "Python",
+            "group": "Script",
+            "description": "Service that allows client-callable scripts utilizing the system scripting."
+          },
+          {
+            "name": "rackspace_cloud_files",
+            "label": "Rackspace Cloud Files",
+            "group": "File",
+            "description": "File service supporting Rackspace Cloud Files Storage system."
+          },
+          {
+            "name": "rws",
+            "label": "HTTP Service",
+            "group": "Remote Service",
+            "description": "A service to handle Remote Web Services"
+          },
+          {
+            "name": "sftp_file",
+            "label": "SFTP File Storage",
+            "group": "File",
+            "description": "File service supporting the SFTP protocol."
+          },
+          {
+            "name": "smtp_email",
+            "label": "SMTP",
+            "group": "Email",
+            "description": "SMTP-based email service"
+          },
+          {
+            "name": "sparkpost_email",
+            "label": "SparkPost",
+            "group": "Email",
+            "description": "SparkPost email service"
+          },
+          {
+            "name": "sqlite",
+            "label": "SQLite",
+            "group": "Database",
+            "description": "Database service supporting SQLite connections."
+          },
+          {
+            "name": "swagger",
+            "label": "API Docs",
+            "group": "API Doc",
+            "description": "API documenting and testing service using Swagger specifications."
+          },
+          {
+            "name": "system",
+            "label": "System Management",
+            "group": "System",
+            "description": "Service supporting management of the system."
+          },
+          {
+            "name": "user",
+            "label": "User service",
+            "group": "User",
+            "description": "User service to allow user management."
+          },
+          {
+            "name": "v8js",
+            "label": "V8js",
+            "group": "Script",
+            "description": "Service that allows client-callable scripts utilizing the system scripting."
+          },
+          {
+            "name": "webdav_file",
+            "label": "WebDAV File Storage",
+            "group": "File",
+            "description": "File service supporting WebDAV."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "system sin auth",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "none"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No session token (JWT) or API Key detected in request. Please send in X-DreamFactory-Session-Token and/or X-DreamFactory-API-Key request header. You can also use URL query parameters session_token and/or api_key.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "token invalido",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "badtoken"
+    },
+    "response": {
+      "status": 401,
+      "body": {
+        "error": {
+          "code": 401,
+          "context": null,
+          "message": "Invalid token: Token Signature could not be verified.",
+          "status_code": 401
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "servicio inexistente",
+      "method": "GET",
+      "path": "/api/v2/noexiste",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "message": "Server Error"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "recursos de system",
+      "method": "GET",
+      "path": "/api/v2/system",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "message": "Server Error"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "sesion admin",
+      "method": "GET",
+      "path": "/api/v2/system/admin/session",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "session_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZDVkZDI4NTU2MDIyMWE3MzAyNjA4Yzc0YzY5MDAzNSIsImlzcyI6Imh0dHA6Ly8xMjcuMC4wLjE6ODA4MC9hcGkvdjIvc3lzdGVtL2FkbWluL3Nlc3Npb24iLCJpYXQiOjE3OTY3NDg5NDcsImV4cCI6MTc5Njc1MjU0NywibmJmIjoxNzk2NzQ4OTQ3LCJqdGkiOiI0V2FaRUI4MEpnaUNsVWxiIiwidXNlcl9pZCI6MSwiZm9yZXZlciI6ZmFsc2V9.vltBWdurUs2OCo9-_4MOY3-DteRSvh5HFlcJI4b-GMM",
+        "session_id": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZDVkZDI4NTU2MDIyMWE3MzAyNjA4Yzc0YzY5MDAzNSIsImlzcyI6Imh0dHA6Ly8xMjcuMC4wLjE6ODA4MC9hcGkvdjIvc3lzdGVtL2FkbWluL3Nlc3Npb24iLCJpYXQiOjE3OTY3NDg5NDcsImV4cCI6MTc5Njc1MjU0NywibmJmIjoxNzk2NzQ4OTQ3LCJqdGkiOiI0V2FaRUI4MEpnaUNsVWxiIiwidXNlcl9pZCI6MSwiZm9yZXZlciI6ZmFsc2V9.vltBWdurUs2OCo9-_4MOY3-DteRSvh5HFlcJI4b-GMM",
+        "id": 1,
+        "name": "Admin",
+        "first_name": "Admin",
+        "last_name": "Ref",
+        "email": "admin@local.test",
+        "is_sys_admin": true,
+        "last_login_date": "2026-12-08 16:55:47",
+        "host": "vm"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "login malo",
+      "method": "POST",
+      "path": "/api/v2/system/admin/session",
+      "auth": "none",
+      "body": {
+        "email": "admin@local.test",
+        "password": "malo"
+      }
+    },
+    "response": {
+      "status": 401,
+      "body": {
+        "error": {
+          "code": 401,
+          "context": null,
+          "message": "Invalid credentials supplied.",
+          "status_code": 401
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "login sin datos",
+      "method": "POST",
+      "path": "/api/v2/system/admin/session",
+      "auth": "none",
+      "body": {}
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Login request is missing required email.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "roles vacio",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear rol",
+      "method": "POST",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "lectores",
+            "description": "Solo lectura",
+            "is_active": true
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear rol con acceso",
+      "method": "POST",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "related": "role_service_access_by_role_id"
+      },
+      "body": {
+        "resource": [
+          {
+            "name": "editores",
+            "is_active": true,
+            "role_service_access_by_role_id": [
+              {
+                "service_id": 1,
+                "component": "role/*",
+                "verb_mask": 3,
+                "requestor_mask": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 2,
+            "role_service_access_by_role_id": [
+              {
+                "id": 1,
+                "role_id": 2,
+                "service_id": 1,
+                "component": "role/*",
+                "verb_mask": 3,
+                "requestor_mask": 1,
+                "filters": null,
+                "filter_op": "and",
+                "created_date": "2026-12-08 16:55:47",
+                "last_modified_date": "2026-12-08 16:55:47",
+                "created_by_id": null,
+                "last_modified_by_id": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear rol duplicado",
+      "method": "POST",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "lectores"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              0
+            ],
+            "resource": [
+              {
+                "code": "23000",
+                "message": "SQLSTATE[23000]: Integrity constraint violation: 19 UNIQUE constraint failed: role.name (SQL: insert into &quot;role&quot; (&quot;name&quot;, &quot;created_by_id&quot;, &quot;last_modified_date&quot;, &quot;created_date&quot;) values (lectores, 1, 2026-12-08 16:55:48, 2026-12-08 16:55:48))"
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be created.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear rol sin nombre",
+      "method": "POST",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "description": "x"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              0
+            ],
+            "resource": [
+              {
+                "code": 400,
+                "context": {
+                  "name": [
+                    "The name field is required."
+                  ]
+                },
+                "message": "Invalid data supplied. The name field is required.",
+                "status_code": 400
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be created.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear sin registros",
+      "method": "POST",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "body": {}
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No record(s) detected in request. Please make sure record(s) are wrapped in a &#039;resource&#039; tag. Example: {&quot;resource&quot;:[{&quot;record&quot;:1},{&quot;record&quot;:2}]}",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar roles",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "name": "lectores",
+            "description": "Solo lectura",
+            "is_active": true,
+            "created_date": "2026-12-08 16:55:47",
+            "last_modified_date": "2026-12-08 16:55:47",
+            "created_by_id": 1,
+            "last_modified_by_id": null
+          },
+          {
+            "id": 2,
+            "name": "editores",
+            "description": null,
+            "is_active": true,
+            "created_date": "2026-12-08 16:55:47",
+            "last_modified_date": "2026-12-08 16:55:47",
+            "created_by_id": 1,
+            "last_modified_by_id": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rol por id",
+      "method": "GET",
+      "path": "/api/v2/system/role/2",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 2,
+        "name": "editores",
+        "description": null,
+        "is_active": true,
+        "created_date": "2026-12-08 16:55:47",
+        "last_modified_date": "2026-12-08 16:55:47",
+        "created_by_id": 1,
+        "last_modified_by_id": null
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rol inexistente",
+      "method": "GET",
+      "path": "/api/v2/system/role/999",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Record with identifier &#039;999&#039; not found.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rol con related",
+      "method": "GET",
+      "path": "/api/v2/system/role/2",
+      "auth": "admin",
+      "query": {
+        "related": "role_service_access_by_role_id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 2,
+        "name": "editores",
+        "description": null,
+        "is_active": true,
+        "created_date": "2026-12-08 16:55:47",
+        "last_modified_date": "2026-12-08 16:55:47",
+        "created_by_id": 1,
+        "last_modified_by_id": null,
+        "role_service_access_by_role_id": [
+          {
+            "id": 1,
+            "role_id": 2,
+            "service_id": 1,
+            "component": "role/*",
+            "verb_mask": 3,
+            "requestor_mask": 1,
+            "filters": null,
+            "filter_op": "and",
+            "created_date": "2026-12-08 16:55:47",
+            "last_modified_date": "2026-12-08 16:55:47",
+            "created_by_id": null,
+            "last_modified_by_id": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "roles fields",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "id,name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "name": "lectores"
+          },
+          {
+            "id": 2,
+            "name": "editores"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "roles filtro",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "filter": "name like 'edi%'"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 2,
+            "name": "editores",
+            "description": null,
+            "is_active": true,
+            "created_date": "2026-12-08 16:55:47",
+            "last_modified_date": "2026-12-08 16:55:47",
+            "created_by_id": 1,
+            "last_modified_by_id": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "roles filtro and",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "filter": "(is_active = true) and (id > 1)",
+        "fields": "id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "roles count limit",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "include_count": "true",
+        "limit": "1",
+        "offset": "1",
+        "order": "name desc",
+        "fields": "id,name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 2,
+            "name": "editores"
+          }
+        ],
+        "meta": {
+          "count": 2
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "roles ids",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "ids": "1,2",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "lectores"
+          },
+          {
+            "name": "editores"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "roles as_list",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "as_list": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          1,
+          2
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "patch rol",
+      "method": "PATCH",
+      "path": "/api/v2/system/role/1",
+      "auth": "admin",
+      "body": {
+        "description": "Lectura"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 1
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "patch ids",
+      "method": "PATCH",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "ids": "1,2",
+        "fields": "id,is_active"
+      },
+      "body": {
+        "resource": [
+          {
+            "is_active": false
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "is_active": false
+          },
+          {
+            "id": 2,
+            "is_active": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "put bulk",
+      "method": "PUT",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "is_active": true
+          },
+          {
+            "id": 2,
+            "is_active": true
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1
+          },
+          {
+            "id": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "patch inexistente",
+      "method": "PATCH",
+      "path": "/api/v2/system/role/999",
+      "auth": "admin",
+      "body": {
+        "description": "x"
+      }
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Record with identifier &#039;999&#039; not found.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear app",
+      "method": "POST",
+      "path": "/api/v2/system/app",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "miapp",
+            "description": "App de prueba",
+            "is_active": true,
+            "type": 0,
+            "role_id": 2
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "app por id",
+      "method": "GET",
+      "path": "/api/v2/system/app/4",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 4,
+        "name": "miapp",
+        "api_key": "a4137a53efd13b5ffd050b890c6eef06b6e231785def7f556a173455323b4dfd",
+        "description": "App de prueba",
+        "is_active": true,
+        "type": 0,
+        "path": null,
+        "url": null,
+        "storage_service_id": null,
+        "storage_container": null,
+        "requires_fullscreen": false,
+        "allow_fullscreen_toggle": true,
+        "toggle_location": "top",
+        "role_id": 2,
+        "created_date": "2026-12-08 16:55:48",
+        "last_modified_date": "2026-12-08 16:55:48",
+        "created_by_id": 1,
+        "last_modified_by_id": null,
+        "launch_url": ""
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "apps fields",
+      "method": "GET",
+      "path": "/api/v2/system/app",
+      "auth": "admin",
+      "query": {
+        "fields": "id,name,role_id,is_active,launch_url,type"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "name": "admin",
+            "role_id": null,
+            "is_active": true,
+            "\"launch_url\"": "launch_url",
+            "type": 3,
+            "launch_url": {}
+          },
+          {
+            "id": 2,
+            "name": "api_docs",
+            "role_id": null,
+            "is_active": true,
+            "\"launch_url\"": "launch_url",
+            "type": 3,
+            "launch_url": {}
+          },
+          {
+            "id": 3,
+            "name": "file_manager",
+            "role_id": null,
+            "is_active": true,
+            "\"launch_url\"": "launch_url",
+            "type": 3,
+            "launch_url": {}
+          },
+          {
+            "id": 4,
+            "name": "miapp",
+            "role_id": 2,
+            "is_active": true,
+            "\"launch_url\"": "launch_url",
+            "type": 0,
+            "launch_url": ""
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "apikey del rol: roles permitidos",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "app4",
+      "query": {
+        "fields": "id,name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "name": "lectores"
+          },
+          {
+            "id": 2,
+            "name": "editores"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "apikey del rol: app prohibida",
+      "method": "GET",
+      "path": "/api/v2/system/app",
+      "auth": "app4"
+    },
+    "response": {
+      "status": 401,
+      "body": {
+        "error": {
+          "code": 401,
+          "context": null,
+          "message": "Unauthorized. User is not authenticated.",
+          "status_code": 401
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "apikey del rol: borrar prohibido",
+      "method": "DELETE",
+      "path": "/api/v2/system/role/1",
+      "auth": "app4"
+    },
+    "response": {
+      "status": 401,
+      "body": {
+        "error": {
+          "code": 401,
+          "context": null,
+          "message": "Unauthorized. User is not authenticated.",
+          "status_code": 401
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "apikey sin rol",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "app1"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No session token (JWT) provided. Please provide a valid JWT using X-DreamFactory-Session-Token request header or &#039;session_token&#039; url query parameter.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "apikey invalida",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "badkey"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No session token (JWT) provided. Please provide a valid JWT using X-DreamFactory-Session-Token request header or &#039;session_token&#039; url query parameter.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear usuario",
+      "method": "POST",
+      "path": "/api/v2/system/user",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "Ana",
+            "first_name": "Ana",
+            "last_name": "Diaz",
+            "email": "ana@local.test",
+            "password": "Secreta123",
+            "is_active": true
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "usuario por id",
+      "method": "GET",
+      "path": "/api/v2/system/user/2",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 2,
+        "name": "Ana",
+        "first_name": "Ana",
+        "last_name": "Diaz",
+        "last_login_date": null,
+        "email": "ana@local.test",
+        "is_active": true,
+        "phone": null,
+        "security_question": null,
+        "confirm_code": null,
+        "default_app_id": null,
+        "created_date": "2026-12-08 16:55:48",
+        "last_modified_date": "2026-12-08 16:55:48",
+        "created_by_id": 1,
+        "last_modified_by_id": null,
+        "oauth_provider": null,
+        "username": "ana@local.test",
+        "confirmed": true,
+        "expired": false
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "usuario related app role",
+      "method": "GET",
+      "path": "/api/v2/system/user/2",
+      "auth": "admin",
+      "query": {
+        "related": "user_to_app_to_role_by_user_id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 2,
+        "name": "Ana",
+        "first_name": "Ana",
+        "last_name": "Diaz",
+        "last_login_date": null,
+        "email": "ana@local.test",
+        "is_active": true,
+        "phone": null,
+        "security_question": null,
+        "confirm_code": null,
+        "default_app_id": null,
+        "created_date": "2026-12-08 16:55:48",
+        "last_modified_date": "2026-12-08 16:55:48",
+        "created_by_id": 1,
+        "last_modified_by_id": null,
+        "oauth_provider": null,
+        "username": "ana@local.test",
+        "confirmed": true,
+        "expired": false,
+        "user_to_app_to_role_by_user_id": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "asignar rol a usuario",
+      "method": "PATCH",
+      "path": "/api/v2/system/user/2",
+      "auth": "admin",
+      "query": {
+        "related": "user_to_app_to_role_by_user_id"
+      },
+      "body": {
+        "user_to_app_to_role_by_user_id": [
+          {
+            "app_id": 4,
+            "role_id": 1
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 2,
+        "confirmed": true,
+        "expired": false,
+        "user_to_app_to_role_by_user_id": [
+          {
+            "id": 1,
+            "user_id": 2,
+            "app_id": 4,
+            "role_id": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "admin no es user",
+      "method": "GET",
+      "path": "/api/v2/system/user/1",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Record with identifier &#039;1&#039; not found.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar admins",
+      "method": "GET",
+      "path": "/api/v2/system/admin",
+      "auth": "admin",
+      "query": {
+        "fields": "id,email,name,is_active"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "email": "admin@local.test",
+            "name": "Admin",
+            "is_active": true,
+            "confirmed": true,
+            "expired": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "login usuario no admin en system",
+      "method": "POST",
+      "path": "/api/v2/system/admin/session",
+      "auth": "none",
+      "body": {
+        "email": "ana@local.test",
+        "password": "Secreta123"
+      }
+    },
+    "response": {
+      "status": 401,
+      "body": {
+        "error": {
+          "code": 401,
+          "context": null,
+          "message": "Invalid credentials supplied.",
+          "status_code": 401
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear lookup",
+      "method": "POST",
+      "path": "/api/v2/system/lookup",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "empresa",
+            "value": "Avatar",
+            "private": false
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar lookups",
+      "method": "GET",
+      "path": "/api/v2/system/lookup",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "name": "empresa",
+            "value": "Avatar",
+            "private": false,
+            "description": null,
+            "created_date": "2026-12-08 16:55:48",
+            "last_modified_date": "2026-12-08 16:55:48",
+            "created_by_id": 1,
+            "last_modified_by_id": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear cors",
+      "method": "POST",
+      "path": "/api/v2/system/cors",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "path": "*",
+            "origin": "*",
+            "method": [
+              "GET",
+              "POST"
+            ],
+            "header": "*",
+            "max_age": 0,
+            "enabled": true
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar cors",
+      "method": "GET",
+      "path": "/api/v2/system/cors",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "path": "*",
+            "origin": "*",
+            "header": "*",
+            "method": [
+              "GET",
+              "POST"
+            ],
+            "max_age": 0,
+            "enabled": true,
+            "created_date": "2026-12-08 16:55:48",
+            "last_modified_date": "2026-12-08 16:55:48",
+            "created_by_id": 1,
+            "last_modified_by_id": null,
+            "description": null,
+            "exposed_header": null,
+            "supports_credentials": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "cors sin origin",
+      "method": "POST",
+      "path": "/api/v2/system/cors",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "path": "x"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              0
+            ],
+            "resource": [
+              {
+                "code": 400,
+                "context": {
+                  "origin": [
+                    "The origin is required."
+                  ]
+                },
+                "message": "Invalid data supplied. The origin is required.",
+                "status_code": 400
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be created.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "plantillas email",
+      "method": "GET",
+      "path": "/api/v2/system/email_template",
+      "auth": "admin",
+      "query": {
+        "fields": "id,name,subject,to,from_name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "name": "User Invite Default",
+            "subject": "[DF] New User Invitation",
+            "to": null,
+            "from_name": "DO NOT REPLY"
+          },
+          {
+            "id": 2,
+            "name": "User Registration Default",
+            "subject": "[DF] Registration Confirmation",
+            "to": null,
+            "from_name": "DO NOT REPLY"
+          },
+          {
+            "id": 3,
+            "name": "Password Reset Default",
+            "subject": "[DF] Password Reset",
+            "to": null,
+            "from_name": "DO NOT REPLY"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "custom crear",
+      "method": "POST",
+      "path": "/api/v2/system/custom",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "pref",
+            "value": {
+              "tema": "oscuro"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "pref"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "custom listar",
+      "method": "GET",
+      "path": "/api/v2/system/custom",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "pref",
+            "value": {
+              "tema": "oscuro"
+            },
+            "created_date": "2026-12-08 16:55:48",
+            "last_modified_date": "2026-12-08 16:55:48",
+            "created_by_id": 1,
+            "last_modified_by_id": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "servicios",
+      "method": "GET",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "fields": "id,name,label,type,is_active,mutable,deletable"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "name": "system",
+            "label": "System Management",
+            "type": "system",
+            "is_active": true,
+            "mutable": false,
+            "deletable": false
+          },
+          {
+            "id": 2,
+            "name": "api_docs",
+            "label": "Live API Docs",
+            "type": "swagger",
+            "is_active": true,
+            "mutable": false,
+            "deletable": false
+          },
+          {
+            "id": 3,
+            "name": "files",
+            "label": "Local File Storage",
+            "type": "local_file",
+            "is_active": true,
+            "mutable": true,
+            "deletable": true
+          },
+          {
+            "id": 4,
+            "name": "logs",
+            "label": "Local Log Storage",
+            "type": "local_file",
+            "is_active": true,
+            "mutable": true,
+            "deletable": true
+          },
+          {
+            "id": 5,
+            "name": "db",
+            "label": "Local SQL Database",
+            "type": "sqlite",
+            "is_active": true,
+            "mutable": true,
+            "deletable": true
+          },
+          {
+            "id": 6,
+            "name": "email",
+            "label": "Local Email Service",
+            "type": "local_email",
+            "is_active": true,
+            "mutable": true,
+            "deletable": true
+          },
+          {
+            "id": 7,
+            "name": "user",
+            "label": "User Management",
+            "type": "user",
+            "is_active": true,
+            "mutable": true,
+            "deletable": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "servicio system",
+      "method": "GET",
+      "path": "/api/v2/system/service/1",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 1,
+        "name": "system",
+        "label": "System Management",
+        "description": "Service for managing system resources.",
+        "is_active": true,
+        "type": "system",
+        "mutable": false,
+        "deletable": false,
+        "created_date": "2026-12-08 15:57:51",
+        "last_modified_date": "2026-12-08 15:57:51",
+        "created_by_id": null,
+        "last_modified_by_id": null,
+        "config": {
+          "service_id": 1,
+          "default_app_id": null,
+          "invite_email_service_id": 6,
+          "invite_email_template_id": 1,
+          "password_email_service_id": 6,
+          "password_email_template_id": 3
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "tipo de servicio system",
+      "method": "GET",
+      "path": "/api/v2/system/service_type/system",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "system",
+        "label": "System Management",
+        "description": "Service supporting management of the system.",
+        "group": "System",
+        "singleton": true,
+        "dependencies_required": null,
+        "subscription_required": null,
+        "service_definition_editable": false,
+        "config_schema": [
+          {
+            "alias": null,
+            "name": "default_app_id",
+            "label": "Default Application",
+            "description": "Select a default application to be used for the system UI.",
+            "native": [],
+            "type": "picklist",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": true,
+            "ref_table": "app",
+            "ref_field": "id",
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false,
+            "values": [
+              {
+                "label": "",
+                "name": null
+              },
+              {
+                "label": "admin",
+                "name": 1
+              },
+              {
+                "label": "api_docs",
+                "name": 2
+              },
+              {
+                "label": "file_manager",
+                "name": 3
+              },
+              {
+                "label": "miapp",
+                "name": 4
+              }
+            ]
+          },
+          {
+            "alias": null,
+            "name": "invite_email_service_id",
+            "label": "Invite Email Service",
+            "description": "Select an Email service for sending out Invite Email.",
+            "native": [],
+            "type": "picklist",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": true,
+            "ref_table": "service",
+            "ref_field": "id",
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false,
+            "values": [
+              {
+                "label": "",
+                "name": null
+              },
+              {
+                "label": "Local Email Service",
+                "name": 6
+              }
+            ]
+          },
+          {
+            "alias": null,
+            "name": "invite_email_template_id",
+            "label": "Invite Email  Template",
+            "description": "Select an Email template to use for Invite Email .",
+            "native": [],
+            "type": "picklist",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": true,
+            "ref_table": "email_template",
+            "ref_field": "id",
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false,
+            "values": [
+              {
+                "label": "",
+                "name": null
+              },
+              {
+                "label": "User Invite Default",
+                "name": 1
+              },
+              {
+                "label": "User Registration Default",
+                "name": 2
+              },
+              {
+                "label": "Password Reset Default",
+                "name": 3
+              }
+            ]
+          },
+          {
+            "alias": null,
+            "name": "password_email_service_id",
+            "label": "Password Email Service",
+            "description": "Select an Email service for sending out Password Email.",
+            "native": [],
+            "type": "picklist",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": true,
+            "ref_table": "service",
+            "ref_field": "id",
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false,
+            "values": [
+              {
+                "label": "",
+                "name": null
+              },
+              {
+                "label": "Local Email Service",
+                "name": 6
+              }
+            ]
+          },
+          {
+            "alias": null,
+            "name": "password_email_template_id",
+            "label": "Password Email  Template",
+            "description": "Select an Email template to use for Password Email .",
+            "native": [],
+            "type": "picklist",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": true,
+            "ref_table": "email_template",
+            "ref_field": "id",
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false,
+            "values": [
+              {
+                "label": "",
+                "name": null
+              },
+              {
+                "label": "User Invite Default",
+                "name": 1
+              },
+              {
+                "label": "User Registration Default",
+                "name": 2
+              },
+              {
+                "label": "Password Reset Default",
+                "name": 3
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar rol 1",
+      "method": "DELETE",
+      "path": "/api/v2/system/role/1",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 1
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar ids",
+      "method": "DELETE",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "ids": "2,3"
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              1
+            ],
+            "resource": [
+              {
+                "id": 2
+              },
+              {
+                "code": 404,
+                "context": null,
+                "message": "Record with identifier &#039;3&#039; not found.",
+                "status_code": 404
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be deleted.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar sin filtro",
+      "method": "DELETE",
+      "path": "/api/v2/system/role",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No filter or records given for delete request.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "verbo override",
+      "method": "POST",
+      "path": "/api/v2/system/lookup",
+      "auth": "admin",
+      "headers": {
+        "X-HTTP-Method": "GET"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "name": "empresa",
+            "value": "Avatar",
+            "private": false,
+            "description": null,
+            "created_date": "2026-12-08 16:55:48",
+            "last_modified_date": "2026-12-08 16:55:48",
+            "created_by_id": 1,
+            "last_modified_by_id": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "logout",
+      "method": "DELETE",
+      "path": "/api/v2/system/admin/session",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  }
+]
