@@ -25,7 +25,7 @@ export default function Files() {
   const [path, setPath] = useState('');
   const [editor, setEditor] = useState<{ path: string; content: string } | null>(null);
   const { run, busy } = useAction();
-  const list = useLoad(() => (service ? get(`${service}/${path}`, { include_properties: true }).then(resources) : Promise.resolve([])), [service, path]);
+  const list = useLoad(() => (service ? get(`${service}/${path}`).then(resources) : Promise.resolve([])), [service, path]);
   const enc = (p: string) => p.split('/').map(encodeURIComponent).join('/');
 
   const download = async (r: Row) => {
