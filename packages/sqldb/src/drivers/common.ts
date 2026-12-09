@@ -20,11 +20,24 @@ export interface ConnectionInfo {
   statements?: string[] | null;
 }
 
+export type EngineName =
+  | 'sqlite' | 'mysql' | 'pgsql' | 'memsql' | 'sqlsrv' | 'oracle' | 'firebird' | 'ibmdb2' | 'informix' | 'sqlanywhere';
+
 export interface Driver {
-  readonly name: 'sqlite' | 'mysql' | 'pgsql';
+  readonly name: EngineName;
   /** El motor tiene booleanos nativos (true/false) en lugar de 0/1. */
   readonly nativeBoolean: boolean;
   readonly supportsRoutines: boolean;
+  /** knex devuelve la llave generada con insert(data, pk) (RETURNING, OUTPUT o FINAL TABLE). */
+  readonly insertReturning?: boolean;
+  /** El cliente no informa filas afectadas: se comprueba la existencia antes de borrar. */
+  readonly noRowCount?: boolean;
+  /** DDL propio en SQL (motores sin schema builder en knex). */
+  readonly rawDdl?: RawDdlDialect;
+  /** Preparación única antes de la primera conexión (p. ej. parsers de tipos). */
+  prepare?(): Promise<void>;
+  /** Expresión de fecha y hora actual para timestamp_on_create/update. */
+  now?(db: Knex): Knex.Raw;
   knexConfig(c: ConnectionInfo): Knex.Config;
   /** Esquema efectivo (base en MySQL, "public" en PostgreSQL, vacío en SQLite). */
   defaultSchema(c: ConnectionInfo): string;
@@ -111,4 +124,97 @@ export function castDefault(type: DfType, value: unknown): unknown {
 
 export function quoteList(values: string[]): string {
   return values.map((v) => `'${v.replace(/'/g, "''")}'`).join(',');
+}
+
+/**
+ * DDL en SQL para motores cuyo cliente knex no trae schema builder.
+ * Cada método recibe la definición de campo con el formato de DreamFactory.
+ */
+export interface RawDdlDialect {
+  quote(name: string): string;
+  /** Tipo de columna (con identidad o llave primaria si corresponde). */
+  columnType(f: Record<string, unknown>, table: string): { sql: string; isPk?: boolean };
+  /** ALTER TABLE ... ADD: palabra que usa el motor ("ADD" o "ADD COLUMN"). */
+  addColumn: string;
+  /** Sentencias para cambiar tipo, nulos y default de una columna existente. */
+  alterColumn(table: string, f: Record<string, unknown>, typeSql: string, def: string | null, nullable: boolean): string[];
+  /** Traduce una expresión de default (CURRENT_TIMESTAMP) a la sintaxis del motor. */
+  expression?(e: string): string;
+  /** Literal SQL de un valor por defecto. */
+  literal(v: unknown, type: string): string;
+  /** Comentarios de tabla y columna; null si el motor no tiene. */
+  comment?(table: string, column: string | null, text: string): string | null;
+  /** Nombre de restricción o índice dentro del largo máximo del motor. */
+  constraintName(name: string): string;
+  /** FOREIGN KEY acepta ON UPDATE. */
+  supportsOnUpdate: boolean;
+  /** El motor no tiene tipo booleano: se guarda el tipo DF en db_field_extras. */
+  noBoolean?: boolean;
+  /** Palabra entre DROP y el nombre de la columna ("COLUMN " en DB2). */
+  dropColumnWord?: string;
+  /** FOREIGN KEY completa cuando la sintaxis difiere (Informix pone el nombre al final). */
+  foreignKey?(table: string, name: string, column: string, refTable: string, refColumn: string, onDelete: string | null, onUpdate: string | null): string;
+  /** Índice único para columnas que aceptan nulos (DB2 no admite UNIQUE en ellas). */
+  nullableUnique?(table: string, name: string, column: string): string;
+  /** UNIQUE agregada a una columna existente. */
+  addUnique?(table: string, name: string, column: string): string;
+  /** Sentencias después de alterar o borrar columnas (REORG de DB2). */
+  afterAlter?(table: string): string[];
+}
+
+/** Recorta un nombre largo con un hash, como makeConstraintName de DreamFactory. */
+export function shortName(name: string, max: number): string {
+  if (name.length <= max) return name;
+  let h = 0;
+  for (const ch of name) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
+  const suffix = '_' + h.toString(16);
+  return name.slice(0, max - suffix.length) + suffix;
+}
+
+/** Tipo SQL estándar para un campo DF; cada motor cambia los que difieren. */
+export function standardType(f: Record<string, unknown>, over: Partial<Record<string, string>> = {}): string {
+  const type = String(f.type ?? '').toLowerCase();
+  const num = (v: unknown) => { const n = Number.parseInt(String(v ?? ''), 10); return Number.isNaN(n) ? undefined : n; };
+  const length = num(f.length ?? f.size);
+  if (over[type]) return over[type]!.replace('{n}', String(length ?? 255));
+  switch (type) {
+    case 'string': {
+      const fixed = ['1', 'true', 'yes'].includes(String(f.fixed_length).toLowerCase());
+      return `${fixed ? 'char' : 'varchar'}(${length ?? 255})`;
+    }
+    case 'integer': case 'reference': case 'user_id': case 'user_id_on_create': case 'user_id_on_update': return 'integer';
+    case 'bigint': return 'bigint';
+    case 'smallint': case 'tinyint': return 'smallint';
+    case 'boolean': return 'smallint';
+    case 'decimal': return `decimal(${num(f.precision) ?? length ?? 10},${num(f.scale) ?? 0})`;
+    case 'money': return 'decimal(19,4)';
+    case 'float': return 'real';
+    case 'double': return 'double precision';
+    case 'date': return 'date';
+    case 'time': return 'time';
+    case 'datetime': case 'timestamp': case 'timestamp_on_create': case 'timestamp_on_update': return 'timestamp';
+    case 'uuid': return 'char(36)';
+    case 'text': case 'json': case 'jsonb': return 'clob';
+    case 'binary': return 'blob';
+    default:
+      if (f.db_type) return String(f.db_type);
+      return 'varchar(255)';
+  }
+}
+
+export const DEFAULT_ALTER = (q: (s: string) => string) => (table: string, f: Record<string, unknown>, typeSql: string, def: string | null, nullable: boolean): string[] => {
+  const n = q(String(f.name));
+  return [
+    `ALTER TABLE ${q(table)} ALTER COLUMN ${n} SET DATA TYPE ${typeSql}`,
+    def === null ? `ALTER TABLE ${q(table)} ALTER COLUMN ${n} DROP DEFAULT` : `ALTER TABLE ${q(table)} ALTER COLUMN ${n} SET DEFAULT ${def}`,
+    `ALTER TABLE ${q(table)} ALTER COLUMN ${n} ${nullable ? 'DROP' : 'SET'} NOT NULL`,
+  ];
+};
+
+/** Fecha de JavaScript al texto que publica DreamFactory según el tipo DF. */
+export function formatDate(d: Date, type: string): string {
+  const iso = d.toISOString();
+  if (type === 'date') return iso.slice(0, 10);
+  if (type === 'time') return iso.slice(11, 19);
+  return iso.slice(0, 19).replace('T', ' ');
 }

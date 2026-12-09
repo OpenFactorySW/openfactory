@@ -101,7 +101,7 @@ export class SchemaManager {
   }
 
   private buildField(c: RawColumn, fk: ForeignKey | undefined, ex: Row | undefined): FieldSchema {
-    const { size, precision, scale } = extractLimit(c.dbType);
+    const { size, precision, scale } = c.limits ?? extractLimit(c.dbType);
     let type = c.type ?? extractType(c.dbType, size, scale);
     if (this.driver.name === 'sqlite' && /^tinyint\(1\)$/i.test(c.dbType)) type = 'boolean';
     if (c.isPrimaryKey && c.autoIncrement && (type === 'integer' || type === 'bigint')) type = type === 'bigint' ? 'big_id' : 'id';

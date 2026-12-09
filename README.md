@@ -2,9 +2,9 @@
 
 Reimplementación de DreamFactory 2.14.2 en Node.js y TypeScript. Mantiene la API REST `/api/v2`, el esquema de la base de sistema (54 tablas), el formato de errores y las sesiones JWT, de modo que los clientes y la app de administración existentes puedan seguir funcionando.
 
-No usa código de los paquetes propietarios de DreamFactory. Los conectores propietarios (SQL Server, Oracle, etc.) se escriben desde cero en fases posteriores.
+No usa código de los paquetes propietarios de DreamFactory. Los conectores propietarios (SQL Server, Oracle, DB2, Informix, SQL Anywhere, MemSQL) se escribieron desde cero; Firebird toma la lectura del catálogo de df-firebird (Apache-2.0).
 
-## Estado: fase 4
+## Estado: fase 5
 
 | Pieza | Estado |
 |---|---|
@@ -22,14 +22,15 @@ No usa código de los paquetes propietarios de DreamFactory. Los conectores prop
 | Servicios de script (`nodejs`, `php`, `python`, `v8js`, `typescript`), con cola y caché de respuestas | Listo |
 | Catálogo completo de tipos de servicio (responden 501 hasta implementarse) | Listo |
 | Servicios SQL `sqlite`, `mysql` (MySQL y MariaDB) y `pgsql`: `_schema`, `_table` (filtros, relaciones, paginación, lotes con rollback), `_proc` y `_func` | Listo |
-| Otros motores SQL (SQL Server, Oracle, DB2, Firebird...) y relaciones virtuales | Fases siguientes |
+| Motores SQL `sqlsrv`, `oracle`, `firebird`, `ibmdb2`, `informix`, `memsql` y `sqlanywhere` (ver [Motores SQL](#motores-sql)) | Listo |
+| Relaciones virtuales | Fases siguientes |
 | Servicios de archivos `local_file`, `aws_s3`, `azure_blob`, `sftp_file`, `ftp_file` y `webdav_file`, y la pantalla Files (df-filemanager-app) | Listo |
 | Scripts de eventos guardados en un servicio de archivos (`storage_service_id` y `storage_path`) | Listo |
 | Servicios de email `local_email`, `smtp_email`, `mailgun_email`, `mandrill_email`, `sparkpost_email` y `aws_ses`, con plantillas y adjuntos | Listo |
 | Invitaciones, registro abierto con confirmación y reseteo de contraseña por correo | Listo |
 | `system/package` (exportar e importar paquetes, también cifrados), `system/import` (CSV a tabla) y paquetes de app `.dfpkg` (`system/app`) | Listo |
 | Formatos XML y CSV en peticiones y respuestas | Listo |
-| Scripts guardados en Git (GitHub, GitLab, Bitbucket), OAuth, servicios web remotos, caché, NoSQL y otros motores SQL | Fases siguientes |
+| Scripts guardados en Git (GitHub, GitLab, Bitbucket), OAuth, servicios web remotos, caché y NoSQL | Fases siguientes |
 
 Prueba de contrato contra la instancia PHP de referencia:
 
@@ -45,6 +46,28 @@ Prueba de contrato contra la instancia PHP de referencia:
 | fase4 paquetes (exportar, importar, cifrados, `.dfpkg`, CSV) | 41 de 46 | 5: archivos propios del almacenamiento de DF, tamaño del zip, `constraints`, sobrescritura (DF no aplica claves foráneas en SQLite) y descarga de app (500 en PHP 8) |
 
 Azure Blob se revisó solo con el compilador, no contra un servidor Azure o Azurite. Los paquetes que exporta OpenFactory se importan en DreamFactory 2.14 y al revés (se probó en ambos sentidos); el manifiesto declara `df_version` 2.14.2.
+
+## Motores SQL
+
+| Motor | Cliente | Cómo se probó | Resultado |
+|---|---|---|---|
+| SQL Server (`sqlsrv`) | tedious (incluido) | SQL Server 2022 en Docker, contra la grabación MySQL | 64 de 73 iguales; 9 conocidas |
+| Oracle (`oracle`) | oracledb en modo Thin (incluido, sin Instant Client) | Oracle 23ai Free en Docker, contra la grabación MySQL | 63 de 73; 10 conocidas |
+| Firebird (`firebird`) | node-firebird (incluido) | Firebird 5 en Docker, contra DreamFactory 2.14 real con df-firebird | 62 de 73; 11 conocidas (errores de DF) |
+| IBM DB2 (`ibmdb2`) | ibm_db (opcional) | DB2 11.5 en Docker, contra la grabación MySQL | 64 de 73; 9 conocidas |
+| Informix (`informix`) | ibm_db por DRDA (opcional) | Informix 14 Developer en Docker, contra la grabación MySQL | 65 de 73; 8 conocidas |
+| MemSQL / SingleStore (`memsql`) | mysql2 (incluido) | Contra MariaDB (mismo protocolo); no se pudo descargar la imagen de SingleStore | 68 de 73; 5 conocidas |
+| SAP SQL Anywhere (`sqlanywhere`) | sqlanywhere (opcional) | Solo compila y se revisó el SQL generado; no hay imagen pública del servidor | Sin probar |
+
+Las diferencias conocidas son del motor y no de OpenFactory: tipos nativos (`nvarchar`, `varchar2`, `serial`...), `NO ACTION` en lugar de `RESTRICT` para ON UPDATE, el orden de los NULL en Oracle y DB2, y el SQLSTATE 23505 de DB2. En Firebird, DreamFactory 2.14 falla al agregar columnas y publica defaults y escalas erróneos; OpenFactory lo hace bien. Procedimientos y funciones (`_proc`, `_func`) se probaron a mano en SQL Server, Oracle, Firebird, DB2 e Informix. Los casos salen de `fase2-mysql.json` con `packages/contract-tests/scripts/gen-fase5.py`.
+
+Notas por motor:
+
+- **Firebird**: requiere Firebird 3 o superior con `WireCrypt = Enabled` (no `Required`) y `AuthServer = Srp256, Srp, Legacy_Auth` en `firebird.conf`, porque node-firebird no cifra el protocolo. No tiene booleano: la columna es `smallint` y el tipo DF se guarda en `db_field_extras`.
+- **DB2 e Informix**: instalar ibm_db a mano con `pnpm --filter @openfactory/sqldb add ibm_db` (descarga el IBM Data Server Driver). Informix se conecta por DRDA (puerto 9089 en la imagen de desarrollo) y, como DRDA no acepta comillas dobles sin `DELIMIDENT`, los nombres van sin comillas y en minúscula. DB2 reorganiza la tabla (`REORG`) después de cambiar o borrar columnas.
+- **Oracle**: modo Thin de oracledb; la conexión acepta `service_name`, `sid` o un descriptor `tns`.
+- **SQL Anywhere**: instalar `sqlanywhere` con `pnpm --filter @openfactory/sqldb add sqlanywhere`; necesita las bibliotecas cliente de SAP en el equipo.
+- Después de actualizar, correr `pnpm install` para traer tedious, oracledb y node-firebird.
 
 ## Requisitos
 
@@ -121,7 +144,7 @@ apps/
 packages/
   core/          pipeline, errores, sesión, JWT, permisos, modelos, migraciones
   system/        servicio system, user, api_docs y catálogo de tipos de servicio
-  sqldb/         servicios de base de datos SQL (drivers SQLite, MySQL, PostgreSQL)
+  sqldb/         servicios de base de datos SQL (SQLite, MySQL, PostgreSQL, SQL Server, Oracle, Firebird, DB2, Informix, SQL Anywhere)
   script/        motores de script, scripts de eventos y servicios de script
   file/          servicios de archivos (local, S3, Azure, SFTP, FTP, WebDAV)
   email/         servicios de email y transportes
@@ -156,6 +179,7 @@ Cada caso de `packages/contract-tests/cases/*.json` puede llevar `compare` (`ful
 - Los scripts en cola (`.queued` y servicios con `queued`) corren en segundo plano en el mismo proceso, sin una cola de Laravel.
 - Servicio MySQL con el esquema vacío: DF lista las tablas de todas las bases (con prefijo `base.`); OpenFactory usa la base de la conexión.
 - SQLite permite borrar columnas (DF responde 500).
+- Firebird permite agregar columnas y publica bien defaults y escala (DF 2.14 con df-firebird falla).
 - `GET /api/v2/{servicio_sql}` lista los recursos (DF 2.14 sobre PHP 8 responde 500).
 - Las bases SQLite de servicios se guardan en `storage/databases` (o `DF_SQLITE_STORAGE`).
 - Un servicio SQL creado antes de esta fase (con la conexión guardada en `service.config`) se migra solo a `sql_db_config` la primera vez que se usa, con usuario y contraseña cifrados.

@@ -54,7 +54,7 @@ export class SqlDbService extends BaseRestService {
 }
 
 /** Tipos SQL implementados en esta fase. */
-export const SQL_TYPES = ['sqlite', 'mysql', 'pgsql'] as const;
+export const SQL_TYPES = ['sqlite', 'mysql', 'pgsql', 'memsql', 'sqlsrv', 'oracle', 'firebird', 'ibmdb2', 'informix', 'sqlanywhere'] as const;
 
 export function sqlServiceType(name: string, manager: ConnectionManager): ServiceTypeDef {
   const e = catalogEntry(name);

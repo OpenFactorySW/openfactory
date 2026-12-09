@@ -107,6 +107,8 @@ export interface RawColumn {
   comment?: string | null;
   /** Tipo DF forzado por el driver (p. ej. timestamp_on_update en MySQL). */
   type?: DfType;
+  /** Largo, precisión y escala informados por el driver cuando db_type no los lleva (Firebird). */
+  limits?: { size: number | null; precision: number | null; scale: number | null };
 }
 
 export interface RawTable { name: string; isView: boolean; comment?: string | null }

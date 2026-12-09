@@ -5,6 +5,7 @@ import {
 import type { SqlConnection } from './connection.ts';
 import type { FieldSchema, RelationSchema, TableSchema } from './types.ts';
 import { FLOAT_TYPES, INTEGER_TYPES, STRING_INT_TYPES, TIMESTAMP_AUTO } from './types.ts';
+import { formatDate } from './drivers/common.ts';
 
 /**
  * Lectura y escritura de registros de una tabla con la semántica de BaseDbTableResource:
@@ -46,13 +47,21 @@ export class TableAccess {
   /** Valor leído de la BD al tipo que devuelve DreamFactory (toPhpType). */
   outValue(f: FieldSchema | undefined, v: unknown): unknown {
     if (v === null || v === undefined || !f) return v ?? null;
-    if (Buffer.isBuffer(v)) return f.type === 'boolean' ? v[0] === 1 : v.toString('base64');
+    if (Buffer.isBuffer(v)) {
+      if (f.type === 'boolean') return v[0] === 1;
+      // Clientes que entregan los BLOB de texto como bytes (Firebird).
+      if (['text', 'string', 'json', 'jsonb'].includes(f.type)) return v.toString('utf8');
+      return v.toString('base64');
+    }
     if (f.type === 'boolean') return typeof v === 'boolean' ? v : ['1', 't', 'true'].includes(String(v).toLowerCase());
     if (INTEGER_TYPES.has(f.type)) { const n = Number(v); return Number.isNaN(n) ? v : n; }
     if (STRING_INT_TYPES.has(f.type)) return String(v);
     if (FLOAT_TYPES.has(f.type)) { const n = Number(v); return Number.isNaN(n) ? v : n; }
     if ((f.type === 'json' || f.type === 'jsonb') && typeof v === 'object') return JSON.stringify(v);
-    if (v instanceof Date) return v.toISOString().slice(0, 19).replace('T', ' ');
+    if (v instanceof Date) return formatDate(v, f.type);
+    // Motores que guardan fecha y hora juntas (Oracle DATE) o que entregan la hora con fecha.
+    if (typeof v === 'string' && f.type === 'date' && /^\d{4}-\d{2}-\d{2}[ T]00:00:00/.test(v)) return v.slice(0, 10);
+    if (typeof v === 'string' && f.type === 'time' && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}/.test(v)) return v.slice(11, 19);
     return v;
   }
 
@@ -231,6 +240,7 @@ export class TableAccess {
   // ---------------------------------------------------------------- escritura
 
   private now(trx: Knex): unknown {
+    if (this.conn.driver.now) return this.conn.driver.now(trx);
     return this.conn.driver.name === 'sqlite' ? trx.raw("datetime('now')") : trx.fn.now();
   }
 
@@ -274,7 +284,7 @@ export class TableAccess {
       await trx(this.table.name).insert(data);
       return data[pk];
     }
-    if (this.conn.driver.name === 'pgsql') {
+    if (this.conn.driver.name === 'pgsql' || (this.conn.driver.insertReturning && this.pk.length)) {
       const r = (await trx(this.table.name).insert(data, this.pk.length ? this.pk : ['*'])) as Row[];
       return this.pk.length === 1 ? r[0]?.[pk] : this.pk.map((k) => r[0]?.[k]).join(',');
     }
@@ -371,6 +381,11 @@ export class TableAccess {
   }
 
   async deleteOne(id: unknown, trx: Knex): Promise<void> {
+    if (this.conn.driver.noRowCount) {
+      if (!(await this.whereId(this.qb(trx).select(this.pk), id).first())) throw new NotFoundException(`Record with identifier '${String(id)}' not found.`);
+      await this.whereId(this.qb(trx), id).delete();
+      return;
+    }
     const n = await this.whereId(this.qb(trx), id).delete();
     if (!n) throw new NotFoundException(`Record with identifier '${String(id)}' not found.`);
   }

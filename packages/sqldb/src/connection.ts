@@ -3,10 +3,21 @@ import type { ConnectionInfo, Driver } from './drivers/common.ts';
 import { sqliteDriver } from './drivers/sqlite.ts';
 import { mysqlDriver } from './drivers/mysql.ts';
 import { pgsqlDriver, setPgTypeParsers } from './drivers/pgsql.ts';
+import { sqlsrvDriver } from './drivers/sqlsrv.ts';
+import { oracleDriver } from './drivers/oracle.ts';
+import { firebirdDriver } from './drivers/firebird.ts';
+import { db2Driver } from './drivers/db2.ts';
+import { informixDriver } from './drivers/informix.ts';
+import { sqlanywhereDriver } from './drivers/sqlanywhere.ts';
 import { readConnection } from './config.ts';
 import { SchemaManager } from './schema.ts';
 
-export const DRIVERS: Record<string, Driver> = { sqlite: sqliteDriver, mysql: mysqlDriver, pgsql: pgsqlDriver };
+export const DRIVERS: Record<string, Driver> = {
+  sqlite: sqliteDriver, mysql: mysqlDriver, pgsql: pgsqlDriver,
+  // MemSQL / SingleStore usa el protocolo y el catálogo de MySQL.
+  memsql: { ...mysqlDriver, name: 'memsql' },
+  sqlsrv: sqlsrvDriver, oracle: oracleDriver, firebird: firebirdDriver, ibmdb2: db2Driver, informix: informixDriver, sqlanywhere: sqlanywhereDriver,
+};
 
 /** Conexión abierta de un servicio SQL con su esquema en caché. */
 export interface SqlConnection {
@@ -54,6 +65,7 @@ export class ConnectionManager {
     }
     if (cached) await cached.conn.db.destroy().catch(() => undefined);
     if (driver.name === 'pgsql') await setPgTypeParsers();
+    if (driver.prepare) await driver.prepare();
     const db = knexFactory(driver.knexConfig(conn));
     const schemaName = driver.defaultSchema(conn);
     const sc: SqlConnection = {

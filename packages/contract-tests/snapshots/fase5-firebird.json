@@ -1,0 +1,3315 @@
+[
+  {
+    "case": {
+      "name": "crear servicio",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "fields": "name,type"
+      },
+      "body": {
+        "resource": [
+          {
+            "name": "fb",
+            "label": "Fb",
+            "type": "firebird",
+            "config": {
+              "host": "127.0.0.1",
+              "port": 3050,
+              "database": "/var/lib/firebird/data/oftest.fdb",
+              "username": "SYSDBA",
+              "password": "masterkey",
+              "charset": "UTF8"
+            },
+            "is_active": true
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "fb",
+            "type": "firebird"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "schema vacio",
+      "method": "GET",
+      "path": "/api/v2/fb/_schema",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear tablas",
+      "method": "POST",
+      "path": "/api/v2/fb/_schema",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "contact",
+            "label": "Contact",
+            "plural": "Contacts",
+            "description": "Contactos",
+            "field": [
+              {
+                "name": "id",
+                "type": "id"
+              },
+              {
+                "name": "first_name",
+                "type": "string",
+                "length": 40,
+                "allow_null": false,
+                "default": null
+              },
+              {
+                "name": "last_name",
+                "type": "string",
+                "length": 40,
+                "allow_null": false
+              },
+              {
+                "name": "email",
+                "type": "string",
+                "length": 120,
+                "is_unique": true,
+                "allow_null": true
+              },
+              {
+                "name": "age",
+                "type": "integer",
+                "allow_null": true
+              },
+              {
+                "name": "active",
+                "type": "boolean",
+                "default": true,
+                "allow_null": true
+              },
+              {
+                "name": "score",
+                "type": "decimal",
+                "precision": 10,
+                "scale": 2,
+                "allow_null": true
+              },
+              {
+                "name": "notes",
+                "type": "text",
+                "allow_null": true
+              },
+              {
+                "name": "birthday",
+                "type": "date",
+                "allow_null": true
+              },
+              {
+                "name": "created",
+                "type": "timestamp_on_create",
+                "allow_null": true
+              },
+              {
+                "name": "updated",
+                "type": "timestamp_on_update",
+                "allow_null": true
+              }
+            ]
+          },
+          {
+            "name": "contact_group",
+            "field": [
+              {
+                "name": "id",
+                "type": "id"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "length": 60,
+                "allow_null": false,
+                "is_unique": true
+              }
+            ]
+          },
+          {
+            "name": "contact_info",
+            "field": [
+              {
+                "name": "id",
+                "type": "id"
+              },
+              {
+                "name": "contact_id",
+                "type": "reference",
+                "ref_table": "contact",
+                "ref_field": "id",
+                "ref_on_delete": "CASCADE"
+              },
+              {
+                "name": "info_type",
+                "type": "string",
+                "length": 20,
+                "allow_null": true
+              },
+              {
+                "name": "phone",
+                "type": "string",
+                "length": 30,
+                "allow_null": true
+              }
+            ]
+          },
+          {
+            "name": "contact_group_relationship",
+            "field": [
+              {
+                "name": "id",
+                "type": "id"
+              },
+              {
+                "name": "contact_id",
+                "type": "reference",
+                "ref_table": "contact",
+                "ref_field": "id",
+                "ref_on_delete": "CASCADE"
+              },
+              {
+                "name": "contact_group_id",
+                "type": "reference",
+                "ref_table": "contact_group",
+                "ref_field": "id",
+                "ref_on_delete": "CASCADE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "contact"
+          },
+          {
+            "name": "contact_group"
+          },
+          {
+            "name": "contact_info"
+          },
+          {
+            "name": "contact_group_relationship"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "schema lista",
+      "method": "GET",
+      "path": "/api/v2/fb/_schema",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "contact"
+          },
+          {
+            "name": "contact_group"
+          },
+          {
+            "name": "contact_group_relationship"
+          },
+          {
+            "name": "contact_info"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "schema as_list",
+      "method": "GET",
+      "path": "/api/v2/fb/_schema",
+      "auth": "admin",
+      "query": {
+        "as_list": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          "contact",
+          "contact_group",
+          "contact_group_relationship",
+          "contact_info"
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "schema refresh names",
+      "method": "GET",
+      "path": "/api/v2/fb/_schema",
+      "auth": "admin",
+      "query": {
+        "fields": "name,label"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "contact",
+            "label": "Contact"
+          },
+          {
+            "name": "contact_group",
+            "label": "Contact Group"
+          },
+          {
+            "name": "contact_group_relationship",
+            "label": "Contact Group Relationship"
+          },
+          {
+            "name": "contact_info",
+            "label": "Contact Info"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "describe contact",
+      "method": "GET",
+      "path": "/api/v2/fb/_schema/contact",
+      "auth": "admin",
+      "known": "OpenFactory aún no publica \"constraints\" en la descripción de la tabla"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "alias": null,
+        "name": "contact",
+        "label": "Contact",
+        "description": "Contactos",
+        "native": [],
+        "plural": "Contacts",
+        "is_view": false,
+        "primary_key": [
+          "id"
+        ],
+        "name_field": null,
+        "field": [
+          {
+            "alias": null,
+            "name": "id",
+            "label": "Id",
+            "description": null,
+            "native": [],
+            "type": "id",
+            "db_type": "integer",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": false,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": true,
+            "is_primary_key": true,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "first_name",
+            "label": "First Name",
+            "description": null,
+            "native": [],
+            "type": "string",
+            "db_type": "varchar",
+            "length": 40,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": true,
+            "allow_null": false,
+            "fixed_length": false,
+            "supports_multibyte": true,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "last_name",
+            "label": "Last Name",
+            "description": null,
+            "native": [],
+            "type": "string",
+            "db_type": "varchar",
+            "length": 40,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": true,
+            "allow_null": false,
+            "fixed_length": false,
+            "supports_multibyte": true,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "email",
+            "label": "Email",
+            "description": null,
+            "native": [],
+            "type": "string",
+            "db_type": "varchar",
+            "length": 120,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": true,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": true,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "age",
+            "label": "Age",
+            "description": null,
+            "native": [],
+            "type": "integer",
+            "db_type": "integer",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "active",
+            "label": "Active",
+            "description": null,
+            "native": [],
+            "type": "boolean",
+            "db_type": "smallint",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": 0,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "score",
+            "label": "Score",
+            "description": null,
+            "native": [],
+            "type": "decimal",
+            "db_type": "decimal",
+            "length": 10,
+            "precision": 10,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "notes",
+            "label": "Notes",
+            "description": null,
+            "native": [],
+            "type": "text",
+            "db_type": "text",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": true,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "birthday",
+            "label": "Birthday",
+            "description": null,
+            "native": [],
+            "type": "date",
+            "db_type": "date",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "created",
+            "label": "Created",
+            "description": null,
+            "native": [],
+            "type": "timestamp_on_create",
+            "db_type": "timestamp",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": "DEFAULT 'CURRENT_TIMESTAMP'",
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "updated",
+            "label": "Updated",
+            "description": null,
+            "native": [],
+            "type": "timestamp_on_update",
+            "db_type": "timestamp",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": "DEFAULT 'CURRENT_TIMESTAMP'",
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          }
+        ],
+        "related": [
+          {
+            "alias": null,
+            "name": "contact_group_by_contact_group_relationship",
+            "label": "Contact Group By Contact Group Relationship",
+            "description": null,
+            "native": [],
+            "type": "many_many",
+            "field": "id",
+            "is_virtual": false,
+            "ref_service_id": 8,
+            "ref_table": "contact_group",
+            "ref_field": "id",
+            "ref_on_update": "RESTRICT",
+            "ref_on_delete": "CASCADE",
+            "junction_service_id": 8,
+            "junction_table": "contact_group_relationship",
+            "junction_field": "contact_id",
+            "junction_ref_field": "contact_group_id",
+            "always_fetch": false,
+            "flatten": false,
+            "flatten_drop_prefix": false
+          },
+          {
+            "alias": null,
+            "name": "contact_group_relationship_by_contact_id",
+            "label": "Contact Group Relationship By Contact Id",
+            "description": null,
+            "native": [],
+            "type": "has_many",
+            "field": "id",
+            "is_virtual": false,
+            "ref_service_id": 8,
+            "ref_table": "contact_group_relationship",
+            "ref_field": "contact_id",
+            "ref_on_update": "RESTRICT",
+            "ref_on_delete": "CASCADE",
+            "junction_service_id": null,
+            "junction_table": null,
+            "junction_field": null,
+            "junction_ref_field": null,
+            "always_fetch": false,
+            "flatten": false,
+            "flatten_drop_prefix": false
+          },
+          {
+            "alias": null,
+            "name": "contact_info_by_contact_id",
+            "label": "Contact Info By Contact Id",
+            "description": null,
+            "native": [],
+            "type": "has_many",
+            "field": "id",
+            "is_virtual": false,
+            "ref_service_id": 8,
+            "ref_table": "contact_info",
+            "ref_field": "contact_id",
+            "ref_on_update": "RESTRICT",
+            "ref_on_delete": "CASCADE",
+            "junction_service_id": null,
+            "junction_table": null,
+            "junction_field": null,
+            "junction_ref_field": null,
+            "always_fetch": false,
+            "flatten": false,
+            "flatten_drop_prefix": false
+          }
+        ],
+        "constraints": {
+          "integ_5": {
+            "constraint_name": "INTEG_5",
+            "constraint_type": "UNIQUE",
+            "table_name": "contact",
+            "column_name": "email",
+            "description": null,
+            "update_rule": null,
+            "delete_rule": null,
+            "referenced_table_name": null,
+            "referenced_column_name": null,
+            "field_position": 1
+          },
+          "integ_2": {
+            "constraint_name": "INTEG_2",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "contact",
+            "column_name": "id",
+            "description": null,
+            "update_rule": null,
+            "delete_rule": null,
+            "referenced_table_name": null,
+            "referenced_column_name": null,
+            "field_position": 1
+          }
+        },
+        "access": 31
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "describe contact_info",
+      "method": "GET",
+      "path": "/api/v2/fb/_schema/contact_info",
+      "auth": "admin",
+      "known": "OpenFactory aún no publica \"constraints\" en la descripción de la tabla"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "alias": null,
+        "name": "contact_info",
+        "label": "Contact Info",
+        "description": null,
+        "native": [],
+        "plural": "Contact Infos",
+        "is_view": false,
+        "primary_key": [
+          "id"
+        ],
+        "name_field": null,
+        "field": [
+          {
+            "alias": null,
+            "name": "id",
+            "label": "Id",
+            "description": null,
+            "native": [],
+            "type": "id",
+            "db_type": "integer",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": false,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": true,
+            "is_primary_key": true,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "contact_id",
+            "label": "Contact Id",
+            "description": null,
+            "native": [],
+            "type": "reference",
+            "db_type": "integer",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": true,
+            "allow_null": false,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": true,
+            "ref_table": "contact",
+            "ref_field": "id",
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "info_type",
+            "label": "Info Type",
+            "description": null,
+            "native": [],
+            "type": "string",
+            "db_type": "varchar",
+            "length": 20,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": true,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "phone",
+            "label": "Phone",
+            "description": null,
+            "native": [],
+            "type": "string",
+            "db_type": "varchar",
+            "length": 30,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": true,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          }
+        ],
+        "related": [
+          {
+            "alias": null,
+            "name": "contact_by_contact_id",
+            "label": "Contact By Contact Id",
+            "description": null,
+            "native": [],
+            "type": "belongs_to",
+            "field": "contact_id",
+            "is_virtual": false,
+            "ref_service_id": 8,
+            "ref_table": "contact",
+            "ref_field": "id",
+            "ref_on_update": "RESTRICT",
+            "ref_on_delete": "CASCADE",
+            "junction_service_id": null,
+            "junction_table": null,
+            "junction_field": null,
+            "junction_ref_field": null,
+            "always_fetch": false,
+            "flatten": false,
+            "flatten_drop_prefix": false
+          }
+        ],
+        "constraints": {
+          "fk_contact_info_contact_id": {
+            "constraint_name": "fk_contact_info_contact_id",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "contact_info",
+            "column_name": "contact_id",
+            "description": null,
+            "update_rule": "RESTRICT",
+            "delete_rule": "CASCADE",
+            "referenced_table_name": "contact",
+            "referenced_column_name": "id",
+            "field_position": 1
+          },
+          "integ_11": {
+            "constraint_name": "INTEG_11",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "contact_info",
+            "column_name": "id",
+            "description": null,
+            "update_rule": null,
+            "delete_rule": null,
+            "referenced_table_name": null,
+            "referenced_column_name": null,
+            "field_position": 1
+          }
+        },
+        "access": 31
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "describe tabla inexistente",
+      "method": "GET",
+      "path": "/api/v2/fb/_schema/nada",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Table &quot;nada&quot; does not exist in the database.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "campo email",
+      "method": "GET",
+      "path": "/api/v2/fb/_schema/contact/_field/email",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "alias": null,
+        "name": "email",
+        "label": "Email",
+        "description": null,
+        "native": [],
+        "type": "string",
+        "db_type": "varchar",
+        "length": 120,
+        "precision": null,
+        "scale": null,
+        "default": null,
+        "required": false,
+        "allow_null": true,
+        "fixed_length": false,
+        "supports_multibyte": true,
+        "auto_increment": false,
+        "is_primary_key": false,
+        "is_unique": true,
+        "is_index": false,
+        "is_foreign_key": false,
+        "ref_table": null,
+        "ref_field": null,
+        "ref_on_update": null,
+        "ref_on_delete": null,
+        "picklist": null,
+        "validation": null,
+        "db_function": null,
+        "is_virtual": false,
+        "is_aggregate": false
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "campos de contact",
+      "method": "GET",
+      "path": "/api/v2/fb/_schema/contact/_field",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "alias": null,
+            "name": "id",
+            "label": "Id",
+            "description": null,
+            "native": [],
+            "type": "id",
+            "db_type": "integer",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": false,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": true,
+            "is_primary_key": true,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "first_name",
+            "label": "First Name",
+            "description": null,
+            "native": [],
+            "type": "string",
+            "db_type": "varchar",
+            "length": 40,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": true,
+            "allow_null": false,
+            "fixed_length": false,
+            "supports_multibyte": true,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "last_name",
+            "label": "Last Name",
+            "description": null,
+            "native": [],
+            "type": "string",
+            "db_type": "varchar",
+            "length": 40,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": true,
+            "allow_null": false,
+            "fixed_length": false,
+            "supports_multibyte": true,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "email",
+            "label": "Email",
+            "description": null,
+            "native": [],
+            "type": "string",
+            "db_type": "varchar",
+            "length": 120,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": true,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": true,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "age",
+            "label": "Age",
+            "description": null,
+            "native": [],
+            "type": "integer",
+            "db_type": "integer",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "active",
+            "label": "Active",
+            "description": null,
+            "native": [],
+            "type": "boolean",
+            "db_type": "smallint",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": 0,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "score",
+            "label": "Score",
+            "description": null,
+            "native": [],
+            "type": "decimal",
+            "db_type": "decimal",
+            "length": 10,
+            "precision": 10,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "notes",
+            "label": "Notes",
+            "description": null,
+            "native": [],
+            "type": "text",
+            "db_type": "text",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": true,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "birthday",
+            "label": "Birthday",
+            "description": null,
+            "native": [],
+            "type": "date",
+            "db_type": "date",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "created",
+            "label": "Created",
+            "description": null,
+            "native": [],
+            "type": "timestamp_on_create",
+            "db_type": "timestamp",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": "DEFAULT 'CURRENT_TIMESTAMP'",
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "updated",
+            "label": "Updated",
+            "description": null,
+            "native": [],
+            "type": "timestamp_on_update",
+            "db_type": "timestamp",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": "DEFAULT 'CURRENT_TIMESTAMP'",
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "relaciones de contact",
+      "method": "GET",
+      "path": "/api/v2/fb/_schema/contact/_related",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "alias": null,
+            "name": "contact_group_by_contact_group_relationship",
+            "label": "Contact Group By Contact Group Relationship",
+            "description": null,
+            "native": [],
+            "type": "many_many",
+            "field": "id",
+            "is_virtual": false,
+            "ref_service_id": 8,
+            "ref_table": "contact_group",
+            "ref_field": "id",
+            "ref_on_update": "RESTRICT",
+            "ref_on_delete": "CASCADE",
+            "junction_service_id": 8,
+            "junction_table": "contact_group_relationship",
+            "junction_field": "contact_id",
+            "junction_ref_field": "contact_group_id",
+            "always_fetch": false,
+            "flatten": false,
+            "flatten_drop_prefix": false
+          },
+          {
+            "alias": null,
+            "name": "contact_group_relationship_by_contact_id",
+            "label": "Contact Group Relationship By Contact Id",
+            "description": null,
+            "native": [],
+            "type": "has_many",
+            "field": "id",
+            "is_virtual": false,
+            "ref_service_id": 8,
+            "ref_table": "contact_group_relationship",
+            "ref_field": "contact_id",
+            "ref_on_update": "RESTRICT",
+            "ref_on_delete": "CASCADE",
+            "junction_service_id": null,
+            "junction_table": null,
+            "junction_field": null,
+            "junction_ref_field": null,
+            "always_fetch": false,
+            "flatten": false,
+            "flatten_drop_prefix": false
+          },
+          {
+            "alias": null,
+            "name": "contact_info_by_contact_id",
+            "label": "Contact Info By Contact Id",
+            "description": null,
+            "native": [],
+            "type": "has_many",
+            "field": "id",
+            "is_virtual": false,
+            "ref_service_id": 8,
+            "ref_table": "contact_info",
+            "ref_field": "contact_id",
+            "ref_on_update": "RESTRICT",
+            "ref_on_delete": "CASCADE",
+            "junction_service_id": null,
+            "junction_table": null,
+            "junction_field": null,
+            "junction_ref_field": null,
+            "always_fetch": false,
+            "flatten": false,
+            "flatten_drop_prefix": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear tabla duplicada",
+      "method": "POST",
+      "path": "/api/v2/fb/_schema",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "contact_group",
+            "field": [
+              {
+                "name": "id",
+                "type": "id"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "contact_group"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "agregar campo",
+      "method": "PATCH",
+      "path": "/api/v2/fb/_schema/contact",
+      "auth": "admin",
+      "body": {
+        "field": [
+          {
+            "name": "nickname",
+            "type": "string",
+            "length": 30,
+            "allow_null": true
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": "HY000",
+          "message": "SQLSTATE[HY000]: General error: -104 Dynamic SQL Error SQL error code = -104 Token unknown - line 1, column 27 COLUMN  (SQL: ALTER TABLE &quot;contact&quot; ADD COLUMN &quot;nickname&quot; varchar(30);)"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "describe tras agregar",
+      "method": "GET",
+      "path": "/api/v2/fb/_schema/contact/_field/nickname",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "No requested fields found in table &#039;contact&#039;.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "tablas",
+      "method": "GET",
+      "path": "/api/v2/fb/_table",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "contact"
+          },
+          {
+            "name": "contact_group"
+          },
+          {
+            "name": "contact_group_relationship"
+          },
+          {
+            "name": "contact_info"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "tablas as_list",
+      "method": "GET",
+      "path": "/api/v2/fb/_table",
+      "auth": "admin",
+      "query": {
+        "as_list": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          "contact",
+          "contact_group",
+          "contact_group_relationship",
+          "contact_info"
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "tabla vacia",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "tabla inexistente",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/nada",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Table &quot;nada&quot; does not exist in the database.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear grupos",
+      "method": "POST",
+      "path": "/api/v2/fb/_table/contact_group",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "Amigos"
+          },
+          {
+            "name": "Trabajo"
+          },
+          {
+            "name": "Familia"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1
+          },
+          {
+            "id": 2
+          },
+          {
+            "id": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear contactos",
+      "method": "POST",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "first_name": "Ana",
+            "last_name": "Diaz",
+            "email": "ana@x.com",
+            "age": 30,
+            "active": true,
+            "score": 10.5,
+            "birthday": "1995-02-03"
+          },
+          {
+            "first_name": "Beto",
+            "last_name": "Ruiz",
+            "email": "beto@x.com",
+            "age": 25,
+            "active": false,
+            "score": 7
+          },
+          {
+            "first_name": "Carla",
+            "last_name": "Lopez",
+            "email": "carla@x.com",
+            "age": 41,
+            "notes": "vip"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1
+          },
+          {
+            "id": 2
+          },
+          {
+            "id": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear con fields",
+      "method": "POST",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "fields": "id,first_name,active"
+      },
+      "body": {
+        "resource": [
+          {
+            "first_name": "Dario",
+            "last_name": "Paz",
+            "email": "dario@x.com",
+            "age": 19
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 4,
+            "first_name": "Dario",
+            "active": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear con related",
+      "method": "POST",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "related": "contact_info_by_contact_id"
+      },
+      "body": {
+        "resource": [
+          {
+            "first_name": "Eva",
+            "last_name": "Sol",
+            "email": "eva@x.com",
+            "contact_info_by_contact_id": [
+              {
+                "info_type": "home",
+                "phone": "555-1"
+              },
+              {
+                "info_type": "work",
+                "phone": "555-2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 5,
+            "contact_info_by_contact_id": [
+              {
+                "id": 1,
+                "contact_id": 5,
+                "info_type": "home",
+                "phone": "555-1"
+              },
+              {
+                "id": 2,
+                "contact_id": 5,
+                "info_type": "work",
+                "phone": "555-2"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear falta requerido",
+      "method": "POST",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "last_name": "X"
+          }
+        ]
+      },
+      "compare": "error"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              0
+            ],
+            "resource": [
+              {
+                "code": 400,
+                "context": null,
+                "message": "Required field &#039;first_name&#039; can not be NULL.",
+                "status_code": 400
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be created.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear duplicado unico",
+      "method": "POST",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "first_name": "A",
+            "last_name": "B",
+            "email": "ana@x.com"
+          }
+        ]
+      },
+      "compare": "error"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              0
+            ],
+            "resource": [
+              {
+                "code": "HY000",
+                "message": "SQLSTATE[HY000]: General error: -803 violation of PRIMARY or UNIQUE KEY constraint &quot;INTEG_5&quot; on table &quot;contact&quot; Problematic key value is (&quot;email&quot; = &#039;ana@x.com&#039;)  (SQL: insert into &quot;contact&quot; (&quot;first_name&quot;, &quot;last_name&quot;, &quot;email&quot;, &quot;created&quot;, &quot;updated&quot;) values (A, B, ana@x.com, (CURRENT_TIMESTAMP), (CURRENT_TIMESTAMP)) returning &quot;id&quot;)"
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be created.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear sin registros",
+      "method": "POST",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "body": {}
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No record(s) detected in request. Please make sure record(s) are wrapped in a &#039;resource&#039; tag. Example: {&quot;resource&quot;:[{&quot;record&quot;:1},{&quot;record&quot;:2}]}",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear un registro sin wrapper",
+      "method": "POST",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "body": {
+        "first_name": "Fede",
+        "last_name": "Gil",
+        "email": "fede@x.com"
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No record(s) detected in request. Please make sure record(s) are wrapped in a &#039;resource&#039; tag. Example: {&quot;resource&quot;:[{&quot;record&quot;:1},{&quot;record&quot;:2}]}",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear campo desconocido",
+      "method": "POST",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "first_name": "G",
+            "last_name": "H",
+            "zzz": 1
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 7
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar contactos",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "first_name": "Ana",
+            "last_name": "Diaz",
+            "email": "ana@x.com",
+            "age": 30,
+            "active": true,
+            "score": 10.5,
+            "notes": null,
+            "birthday": "1995-02-03",
+            "created": "2026-12-09 16:36:28",
+            "updated": "2026-12-09 16:36:28"
+          },
+          {
+            "id": 2,
+            "first_name": "Beto",
+            "last_name": "Ruiz",
+            "email": "beto@x.com",
+            "age": 25,
+            "active": false,
+            "score": 7,
+            "notes": null,
+            "birthday": null,
+            "created": "2026-12-09 16:36:28",
+            "updated": "2026-12-09 16:36:28"
+          },
+          {
+            "id": 3,
+            "first_name": "Carla",
+            "last_name": "Lopez",
+            "email": "carla@x.com",
+            "age": 41,
+            "active": true,
+            "score": null,
+            "notes": "vip",
+            "birthday": null,
+            "created": "2026-12-09 16:36:28",
+            "updated": "2026-12-09 16:36:28"
+          },
+          {
+            "id": 4,
+            "first_name": "Dario",
+            "last_name": "Paz",
+            "email": "dario@x.com",
+            "age": 19,
+            "active": true,
+            "score": null,
+            "notes": null,
+            "birthday": null,
+            "created": "2026-12-09 16:36:28",
+            "updated": "2026-12-09 16:36:28"
+          },
+          {
+            "id": 5,
+            "first_name": "Eva",
+            "last_name": "Sol",
+            "email": "eva@x.com",
+            "age": null,
+            "active": true,
+            "score": null,
+            "notes": null,
+            "birthday": null,
+            "created": "2026-12-09 16:36:28",
+            "updated": "2026-12-09 16:36:28"
+          },
+          {
+            "id": 7,
+            "first_name": "G",
+            "last_name": "H",
+            "email": null,
+            "age": null,
+            "active": true,
+            "score": null,
+            "notes": null,
+            "birthday": null,
+            "created": "2026-12-09 16:36:28",
+            "updated": "2026-12-09 16:36:28"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar fields",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "fields": "id,first_name,age"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "first_name": "Ana",
+            "age": 30
+          },
+          {
+            "id": 2,
+            "first_name": "Beto",
+            "age": 25
+          },
+          {
+            "id": 3,
+            "first_name": "Carla",
+            "age": 41
+          },
+          {
+            "id": 4,
+            "first_name": "Dario",
+            "age": 19
+          },
+          {
+            "id": 5,
+            "first_name": "Eva",
+            "age": null
+          },
+          {
+            "id": 7,
+            "first_name": "G",
+            "age": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar filtro",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "filter": "age > 26",
+        "fields": "id,first_name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "first_name": "Ana"
+          },
+          {
+            "id": 3,
+            "first_name": "Carla"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "filtro and or",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "filter": "(age > 20) and (last_name like '%z')",
+        "fields": "id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1
+          },
+          {
+            "id": 2
+          },
+          {
+            "id": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "filtro in",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "filter": "first_name in ('Ana','Carla')",
+        "fields": "id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1
+          },
+          {
+            "id": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "filtro null",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "filter": "notes is null",
+        "fields": "id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1
+          },
+          {
+            "id": 2
+          },
+          {
+            "id": 4
+          },
+          {
+            "id": 5
+          },
+          {
+            "id": 7
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "filtro boolean",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "filter": "active = false",
+        "fields": "id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "filtro campo invalido",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "filter": "nada = 1"
+      },
+      "compare": "error"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Invalid or unparsable field in filter request: &#039;nada&#039;",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "filtro params",
+      "method": "POST",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "filter": "first_name = :n",
+        "fields": "id"
+      },
+      "body": {
+        "params": {
+          ":n": "Beto"
+        }
+      },
+      "headers": {
+        "X-HTTP-Method": "GET"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "orden y paginacion",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "order": "age desc",
+        "limit": "2",
+        "offset": "1",
+        "fields": "id,age",
+        "include_count": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "age": 30
+          },
+          {
+            "id": 2,
+            "age": 25
+          }
+        ],
+        "meta": {
+          "count": 6,
+          "next": 3
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "count only",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "count_only": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": 6
+    }
+  },
+  {
+    "case": {
+      "name": "ids",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "ids": "3,1",
+        "fields": "id,first_name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 3,
+            "first_name": "Carla"
+          },
+          {
+            "id": 1,
+            "first_name": "Ana"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "ids faltante",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "ids": "1,99",
+        "fields": "id"
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              1
+            ],
+            "resource": [
+              {
+                "id": 1
+              },
+              {
+                "code": 404,
+                "context": null,
+                "message": "Record with identifier &#039;99&#039; not found.",
+                "status_code": 404
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be retrieved.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "por id",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact/1",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 1,
+        "first_name": "Ana",
+        "last_name": "Diaz",
+        "email": "ana@x.com",
+        "age": 30,
+        "active": true,
+        "score": 10.5,
+        "notes": null,
+        "birthday": "1995-02-03",
+        "created": "2026-12-09 16:36:28",
+        "updated": "2026-12-09 16:36:28"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "por id fields",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact/1",
+      "auth": "admin",
+      "query": {
+        "fields": "first_name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "first_name": "Ana"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "por id inexistente",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact/99",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Record with identifier &#039;99&#039; not found.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "related has_many",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact/5",
+      "auth": "admin",
+      "query": {
+        "related": "contact_info_by_contact_id",
+        "fields": "id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 5,
+        "contact_info_by_contact_id": [
+          {
+            "id": 1,
+            "contact_id": 5,
+            "info_type": "home",
+            "phone": "555-1"
+          },
+          {
+            "id": 2,
+            "contact_id": 5,
+            "info_type": "work",
+            "phone": "555-2"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "related belongs_to",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact_info",
+      "auth": "admin",
+      "query": {
+        "related": "contact_by_contact_id",
+        "fields": "id,contact_id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "contact_id": 5,
+            "contact_by_contact_id": {
+              "id": 5,
+              "first_name": "Eva",
+              "last_name": "Sol",
+              "email": "eva@x.com",
+              "age": null,
+              "active": true,
+              "score": null,
+              "notes": null,
+              "birthday": null,
+              "created": "2026-12-09 16:36:28",
+              "updated": "2026-12-09 16:36:28"
+            }
+          },
+          {
+            "id": 2,
+            "contact_id": 5,
+            "contact_by_contact_id": {
+              "id": 5,
+              "first_name": "Eva",
+              "last_name": "Sol",
+              "email": "eva@x.com",
+              "age": null,
+              "active": true,
+              "score": null,
+              "notes": null,
+              "birthday": null,
+              "created": "2026-12-09 16:36:28",
+              "updated": "2026-12-09 16:36:28"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "asignar grupos",
+      "method": "POST",
+      "path": "/api/v2/fb/_table/contact_group_relationship",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "contact_id": 1,
+            "contact_group_id": 1
+          },
+          {
+            "contact_id": 1,
+            "contact_group_id": 2
+          },
+          {
+            "contact_id": 2,
+            "contact_group_id": 1
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1
+          },
+          {
+            "id": 2
+          },
+          {
+            "id": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "related many_many",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "related": "contact_group_by_contact_group_relationship",
+        "fields": "id",
+        "ids": "1,2"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "contact_group_by_contact_group_relationship": [
+              {
+                "id": 1,
+                "name": "Amigos"
+              },
+              {
+                "id": 2,
+                "name": "Trabajo"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "contact_group_by_contact_group_relationship": [
+              {
+                "id": 1,
+                "name": "Amigos"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "related todos",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact/1",
+      "auth": "admin",
+      "query": {
+        "related": "*",
+        "fields": "id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 1,
+        "contact_group_by_contact_group_relationship": [
+          {
+            "id": 1,
+            "name": "Amigos"
+          },
+          {
+            "id": 2,
+            "name": "Trabajo"
+          }
+        ],
+        "contact_group_relationship_by_contact_id": [
+          {
+            "id": 1,
+            "contact_id": 1,
+            "contact_group_id": 1
+          },
+          {
+            "id": 2,
+            "contact_id": 1,
+            "contact_group_id": 2
+          }
+        ],
+        "contact_info_by_contact_id": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "related inexistente",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact/1",
+      "auth": "admin",
+      "query": {
+        "related": "nada"
+      },
+      "compare": "error"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 1,
+        "first_name": "Ana",
+        "last_name": "Diaz",
+        "email": "ana@x.com",
+        "age": 30,
+        "active": true,
+        "score": 10.5,
+        "notes": null,
+        "birthday": "1995-02-03",
+        "created": "2026-12-09 16:36:28",
+        "updated": "2026-12-09 16:36:28"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "patch por id",
+      "method": "PATCH",
+      "path": "/api/v2/fb/_table/contact/2",
+      "auth": "admin",
+      "body": {
+        "age": 26,
+        "notes": "editado"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 2
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "patch por id fields",
+      "method": "PATCH",
+      "path": "/api/v2/fb/_table/contact/2",
+      "auth": "admin",
+      "query": {
+        "fields": "*"
+      },
+      "body": {
+        "age": 27
+      },
+      "compare": "status"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 2,
+        "first_name": "Beto",
+        "last_name": "Ruiz",
+        "email": "beto@x.com",
+        "age": 27,
+        "active": false,
+        "score": 7,
+        "notes": "editado",
+        "birthday": null,
+        "created": "2026-12-09 16:36:28",
+        "updated": "2026-12-09 16:36:30"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "patch ids",
+      "method": "PATCH",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "ids": "1,2"
+      },
+      "body": {
+        "active": true
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No record(s) detected in request. Please make sure record(s) are wrapped in a &#039;resource&#039; tag. Example: {&quot;resource&quot;:[{&quot;record&quot;:1},{&quot;record&quot;:2}]}",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "patch filtro",
+      "method": "PATCH",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "filter": "age > 40"
+      },
+      "body": {
+        "notes": "mayor"
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No record(s) detected in request. Please make sure record(s) are wrapped in a &#039;resource&#039; tag. Example: {&quot;resource&quot;:[{&quot;record&quot;:1},{&quot;record&quot;:2}]}",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "patch registros",
+      "method": "PATCH",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "fields": "id,age"
+      },
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "age": 31
+          },
+          {
+            "id": 3,
+            "age": 42
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "age": 31
+          },
+          {
+            "id": 3,
+            "age": 42
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "put registros",
+      "method": "PUT",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "id": 4,
+            "first_name": "Dario",
+            "last_name": "Paz",
+            "email": "dario@x.com",
+            "age": 20
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "patch inexistente",
+      "method": "PATCH",
+      "path": "/api/v2/fb/_table/contact/99",
+      "auth": "admin",
+      "body": {
+        "age": 1
+      }
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Record with identifier &#039;99&#039; not found.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "patch sin id en registro",
+      "method": "PATCH",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "age": 1
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              0
+            ],
+            "resource": [
+              {
+                "code": 400,
+                "context": null,
+                "message": "Required id field(s) not found in record 0: Array\n(\n    [age] =&gt; 1\n)\n",
+                "status_code": 400
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be updated.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "patch lote con error",
+      "method": "PATCH",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "age": 32
+          },
+          {
+            "id": 99,
+            "age": 1
+          }
+        ]
+      },
+      "compare": "error"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              1
+            ],
+            "resource": [
+              {
+                "id": 1
+              },
+              {
+                "code": 404,
+                "context": null,
+                "message": "Record with identifier &#039;99&#039; not found.",
+                "status_code": 404
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be updated.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rollback",
+      "method": "PATCH",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "rollback": "true"
+      },
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "age": 50
+          },
+          {
+            "id": 99,
+            "age": 1
+          }
+        ]
+      },
+      "compare": "error"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              1
+            ],
+            "resource": [
+              {
+                "id": 1
+              },
+              {
+                "code": 404,
+                "context": null,
+                "message": "Record with identifier &#039;99&#039; not found.",
+                "status_code": 404
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be updated. All changes rolled back.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "despues de rollback",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact/1",
+      "auth": "admin",
+      "query": {
+        "fields": "age"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "age": 32
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar por id",
+      "method": "DELETE",
+      "path": "/api/v2/fb/_table/contact/6",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Record with identifier &#039;6&#039; not found.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar ids",
+      "method": "DELETE",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "ids": "4,98"
+      },
+      "compare": "error"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              1
+            ],
+            "resource": [
+              {
+                "id": 4
+              },
+              {
+                "code": 404,
+                "context": null,
+                "message": "Record with identifier &#039;98&#039; not found.",
+                "status_code": 404
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be deleted.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar filtro",
+      "method": "DELETE",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin",
+      "query": {
+        "filter": "first_name = 'Dario'"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar sin filtro",
+      "method": "DELETE",
+      "path": "/api/v2/fb/_table/contact",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No filter or records given for delete request.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar registros",
+      "method": "DELETE",
+      "path": "/api/v2/fb/_table/contact_group",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "id": 3
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "cascada",
+      "method": "GET",
+      "path": "/api/v2/fb/_table/contact_info",
+      "auth": "admin",
+      "query": {
+        "fields": "id,contact_id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "contact_id": 5
+          },
+          {
+            "id": 2,
+            "contact_id": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "servicio db raiz",
+      "method": "GET",
+      "path": "/api/v2/fb",
+      "auth": "admin",
+      "known": "DreamFactory 2.14 responde 500 en la raíz de un servicio SQL (error de PHP 8); OpenFactory lista los recursos"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "_schema"
+          },
+          {
+            "name": "_table"
+          },
+          {
+            "name": "_proc"
+          },
+          {
+            "name": "_func"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "servicio db as_access_list",
+      "method": "GET",
+      "path": "/api/v2/fb",
+      "auth": "admin",
+      "query": {
+        "as_access_list": "true"
+      },
+      "known": "DreamFactory 2.14 responde 500 (error de PHP 8); OpenFactory entrega la lista para el editor de roles"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          "",
+          "*",
+          "_schema/",
+          "_schema/*",
+          "_schema/contact/",
+          "_schema/contact/*",
+          "_schema/contact_group/",
+          "_schema/contact_group/*",
+          "_schema/contact_group_relationship/",
+          "_schema/contact_group_relationship/*",
+          "_schema/contact_info/",
+          "_schema/contact_info/*",
+          "_table/",
+          "_table/*",
+          "_table/contact/",
+          "_table/contact/*",
+          "_table/contact_group/",
+          "_table/contact_group/*",
+          "_table/contact_group_relationship/",
+          "_table/contact_group_relationship/*",
+          "_table/contact_info/",
+          "_table/contact_info/*",
+          "_proc/",
+          "_proc/*",
+          "_func/",
+          "_func/*"
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar procedimientos",
+      "method": "GET",
+      "path": "/api/v2/fb/_proc",
+      "auth": "admin",
+      "compare": "full"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar campo",
+      "method": "DELETE",
+      "path": "/api/v2/fb/_schema/contact/_field/nickname",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar tabla",
+      "method": "DELETE",
+      "path": "/api/v2/fb/_schema/contact_group_relationship",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "tablas al final",
+      "method": "GET",
+      "path": "/api/v2/fb/_table",
+      "auth": "admin",
+      "query": {
+        "as_list": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          "contact",
+          "contact_group",
+          "contact_info"
+        ]
+      }
+    }
+  }
+]
