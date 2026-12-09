@@ -8,6 +8,7 @@
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1187.0",
     "@aws-sdk/util-dynamodb": "^3.996.10",
+    "@azure/data-tables": "^13.3.2",
     "@openfactory/core": "workspace:*",
     "@openfactory/file": "workspace:*",
     "@openfactory/sqldb": "workspace:*",

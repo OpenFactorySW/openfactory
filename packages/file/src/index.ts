@@ -47,7 +47,7 @@ const TYPES: Record<string, FileTypeDef> = {
     },
   },
   azure_blob: {
-    spec: { table: 'azure_config', fields: ['account_name', 'account_key', 'protocol'], encrypted: ['account_key'], masked: ['account_key'], files: true },
+    spec: { table: 'azure_config', fields: ['account_name', 'account_key', 'protocol'], encrypted: ['account_name', 'account_key'], masked: ['account_key'], files: true },
     async driver(cfg, info) {
       const container = String(cfg.container ?? '');
       if (!container) throw new InternalServerErrorException(`Azure Blob container not specified. Please check configuration for file service - ${info.name}`);
