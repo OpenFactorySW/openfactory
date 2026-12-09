@@ -35,6 +35,9 @@ function tokenize(s: string): Tok[] {
     if (op) { out.push({ t: 'op', v: op[1] }); i += op[1].length; continue; }
     const num = /^-?\d+(\.\d+)?(?![\w.])/.exec(s.slice(i));
     if (num) { out.push({ t: 'num', v: num[0] }); i += num[0].length; continue; }
+    // Parámetro con nombre (:param), se reemplaza con "params" del cuerpo.
+    const prm = /^:[A-Za-z_]\w*/.exec(s.slice(i));
+    if (prm) { out.push({ t: 'id', v: prm[0] }); i += prm[0].length; continue; }
     const id = /^[A-Za-z_][\w.]*|^`[^`]+`|^\[[^\]]+\]/.exec(s.slice(i));
     if (id) { out.push({ t: 'id', v: id[0].replace(/^[`[]|[`\]]$/g, '') }); i += id[0].length; continue; }
     throw new BadRequestException(`Invalid or unparsable filter request: ${s}`);
@@ -122,6 +125,10 @@ export interface FilterOptions {
   replaceLookups?: (v: string) => string;
   /** Parámetros con nombre (:param) provistos en "params". */
   params?: Record<string, unknown>;
+  /** false si el motor tiene booleanos nativos (PostgreSQL): true/false no se convierten a 1/0. */
+  booleanAsInt?: boolean;
+  /** Nombre real de la columna para un campo (alias o tabla.columna). */
+  column?: (field: string) => string;
 }
 
 export function parseFilter(filter: string): Node {
@@ -146,11 +153,15 @@ function build(qb: Knex.QueryBuilder, n: Node, o: FilterOptions): void {
   if (!o.columns.includes(c.field)) throw new BadRequestException(`Invalid or unparsable field in filter request: '${c.field}'`);
   const conv = (v: Value): Value => {
     if (typeof v === 'string' && o.replaceLookups) v = o.replaceLookups(v);
-    if (typeof v === 'string' && v.startsWith(':') && o.params && v.slice(1) in o.params) v = o.params[v.slice(1)] as Value;
-    if (o.booleans?.includes(c.field) && typeof v === 'boolean') return v ? 1 : 0;
+    if (typeof v === 'string' && v.startsWith(':') && o.params) {
+      // DreamFactory acepta las claves con o sin los dos puntos: {":n": 1} o {"n": 1}.
+      if (v in o.params) v = o.params[v] as Value;
+      else if (v.slice(1) in o.params) v = o.params[v.slice(1)] as Value;
+    }
+    if (o.booleans?.includes(c.field) && typeof v === 'boolean') return o.booleanAsInt === false ? v : v ? 1 : 0;
     return v;
   };
-  const f = c.field;
+  const f = o.column ? o.column(c.field) : c.field;
   switch (c.op) {
     case 'is null': qb.whereNull(f); return;
     case 'is not null': qb.whereNotNull(f); return;

@@ -6,6 +6,7 @@
  *
  *   pnpm contract --a http://127.0.0.1:8080 --b http://127.0.0.1:3000 --cases fase1
  *   pnpm contract --a http://127.0.0.1:8080 --record ./snapshots   (solo graba A)
+ *   pnpm contract --a-file ./snapshots/fase2.json --b http://127.0.0.1:3000 --cases fase2   (A grabado)
  *
  * Variables de entorno: CONTRACT_EMAIL, CONTRACT_PASSWORD (admin en ambas instancias).
  */
@@ -90,8 +91,11 @@ class Target {
 
 async function main(): Promise<void> {
   for (const key of ['reset-a', 'reset-b']) if (args.get(key)) execSync(args.get(key)!, { stdio: 'inherit' });
+  // --a-file: las respuestas de referencia salen de una grabación previa (--record) en vez de una instancia viva.
+  const aFile = args.get('a-file');
+  const recorded = aFile ? new Map((JSON.parse(readFileSync(aFile, 'utf8')) as { case: Case; response: Result }[]).map((r) => [r.case.name, r.response])) : null;
   const a = new Target(args.get('a') ?? 'http://127.0.0.1:8080');
-  await a.login();
+  if (!recorded) await a.login();
   const record = args.get('record');
   const b = record ? null : new Target(args.get('b') ?? 'http://127.0.0.1:3000');
   if (b) await b.login();
@@ -100,8 +104,15 @@ async function main(): Promise<void> {
   const report: unknown[] = [];
   for (const c of cases) {
     if (only && !c.name.includes(only)) continue;
-    const ra = await a.run(c);
-    if (c.method === 'DELETE' && c.path.endsWith('/admin/session') && c.auth === 'admin') { await a.login(); }
+    let ra: Result;
+    if (recorded) {
+      const r = recorded.get(c.name);
+      if (!r) { console.log(`SIN GRABACION ${c.name}`); continue; }
+      ra = r;
+    } else {
+      ra = await a.run(c);
+      if (c.method === 'DELETE' && c.path.endsWith('/admin/session') && c.auth === 'admin') { await a.login(); }
+    }
     if (!b) { report.push({ case: c, response: ra }); continue; }
     const rb = await b.run(c);
     if (c.method === 'DELETE' && c.path.endsWith('/admin/session') && c.auth === 'admin') { await b.login(); }

@@ -1,6 +1,7 @@
 import { Platform, createHttpServer, getConfig, loadEnv } from '@openfactory/core';
 import { migrate, seed } from '@openfactory/core/migrations';
 import { registerSystem } from '@openfactory/system';
+import { closeSqlDb, registerSqlDb } from '@openfactory/sqldb';
 import { registerSetupRoutes } from './setup.ts';
 import { registerStatic } from './static.ts';
 
@@ -20,6 +21,7 @@ async function main(): Promise<void> {
     if (seeded.length) console.log(`Datos iniciales: ${seeded.join(', ')}`);
   }
   registerSystem(platform);
+  registerSqlDb(platform);
   const app = await createHttpServer(platform, { logger: process.env.LOG_HTTP === 'true', publicBaseUrl: process.env.APP_URL || undefined });
   registerSetupRoutes(app, platform);
   registerStatic(app);
@@ -27,7 +29,7 @@ async function main(): Promise<void> {
   const host = process.env.HOST ?? '0.0.0.0';
   await app.listen({ port, host });
   console.log(`OpenFactory escuchando en http://${host === '0.0.0.0' ? 'localhost' : host}:${port}  (admin: /dreamfactory/dist/index.html)`);
-  const stop = async () => { await app.close(); await platform.close(); process.exit(0); };
+  const stop = async () => { await app.close(); await closeSqlDb(); await platform.close(); process.exit(0); };
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
 }

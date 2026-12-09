@@ -18,3 +18,4 @@ export * from './http.ts';
 export { SYSTEM_SCHEMA } from './schema-meta.ts';
 export type { Knex } from 'knex';
 export type { FastifyInstance } from 'fastify';
+export { default as knex } from 'knex';
