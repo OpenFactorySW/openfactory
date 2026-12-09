@@ -6,6 +6,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1187.0",
+    "@aws-sdk/util-dynamodb": "^3.996.10",
     "@openfactory/core": "workspace:*",
     "@openfactory/file": "workspace:*",
     "@openfactory/sqldb": "workspace:*",

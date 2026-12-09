@@ -1,0 +1,1035 @@
+[
+ {
+  "name": "crear servicio dyn",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "dyn",
+     "label": "Dyn",
+     "type": "aws_dynamodb",
+     "is_active": true,
+     "config": {
+      "key": "local",
+      "secret": "local",
+      "region": "us-east-1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "leer servicio dyn",
+  "method": "GET",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "query": {
+   "filter": "name='dyn'"
+  }
+ },
+ {
+  "name": "crear servicio dynmal",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "dynmal",
+     "label": "Dynmal",
+     "type": "aws_dynamodb",
+     "is_active": true,
+     "config": {
+      "key": "x"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn raiz",
+  "method": "GET",
+  "path": "/api/v2/dyn",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn access list",
+  "method": "GET",
+  "path": "/api/v2/dyn",
+  "auth": "admin",
+  "query": {
+   "as_access_list": "true"
+  }
+ },
+ {
+  "name": "dyn schema vacio",
+  "method": "GET",
+  "path": "/api/v2/dyn/_schema",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn crear tablas",
+  "method": "POST",
+  "path": "/api/v2/dyn/_schema",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "gente"
+    },
+    {
+     "name": "otra",
+     "label": "Otra tabla"
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn crear tabla repetida",
+  "method": "POST",
+  "path": "/api/v2/dyn/_schema",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "gente"
+    }
+   ]
+  },
+  "known": "DreamFactory intenta UpdateTable sin cambios y DynamoDB responde \"Nothing to update\"; se compara el estado.",
+  "compare": "status"
+ },
+ {
+  "name": "dyn schema lista",
+  "method": "GET",
+  "path": "/api/v2/dyn/_schema",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn schema as_list",
+  "method": "GET",
+  "path": "/api/v2/dyn/_schema",
+  "auth": "admin",
+  "query": {
+   "as_list": "true"
+  }
+ },
+ {
+  "name": "dyn schema inexistente",
+  "method": "GET",
+  "path": "/api/v2/dyn/_schema/nada",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn schema campos",
+  "method": "GET",
+  "path": "/api/v2/dyn/_schema/gente/_field",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn schema fields",
+  "method": "GET",
+  "path": "/api/v2/dyn/_schema",
+  "auth": "admin",
+  "query": {
+   "fields": "name,label"
+  }
+ },
+ {
+  "name": "dyn borrar tabla",
+  "method": "DELETE",
+  "path": "/api/v2/dyn/_schema/otra",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn borrar tabla inexistente",
+  "method": "DELETE",
+  "path": "/api/v2/dyn/_schema/otra",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn tablas",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn tablas as_list",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table",
+  "auth": "admin",
+  "query": {
+   "as_list": "true"
+  }
+ },
+ {
+  "name": "dyn tabla inexistente",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/nada",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn crear sin registros",
+  "method": "POST",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "body": {}
+ },
+ {
+  "name": "dyn crear",
+  "method": "POST",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "id": "a1",
+     "nombre": "Ana",
+     "edad": 30,
+     "activo": true,
+     "tags": [
+      "x",
+      "y"
+     ],
+     "dir": {
+      "ciudad": "Lima",
+      "cp": 15000
+     }
+    },
+    {
+     "id": "b2",
+     "nombre": "Bob",
+     "edad": 25,
+     "activo": false,
+     "nota": null
+    },
+    {
+     "id": "c3",
+     "nombre": "Carla",
+     "edad": 41,
+     "activo": true,
+     "dir": {
+      "ciudad": "Quito"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn crear con fields",
+  "method": "POST",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "fields": "*"
+  },
+  "body": {
+   "resource": [
+    {
+     "id": "d4",
+     "nombre": "Dario",
+     "edad": 19
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn crear con fields lista",
+  "method": "POST",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "fields": "nombre"
+  },
+  "body": {
+   "resource": [
+    {
+     "id": "e5",
+     "nombre": "Eva",
+     "edad": 52
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn crear sin id",
+  "method": "POST",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "fields": "nombre"
+  },
+  "body": {
+   "resource": [
+    {
+     "nombre": "SinId",
+     "edad": 1
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn crear duplicado",
+  "method": "POST",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "id": "a1",
+     "nombre": "Otra Ana"
+    }
+   ]
+  },
+  "known": "Los mensajes de error del SDK de AWS para PHP (Guzzle) no se copian textualmente; se compara el estado.",
+  "compare": "status"
+ },
+ {
+  "name": "dyn crear lote con continue",
+  "method": "POST",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "continue": "true"
+  },
+  "body": {
+   "resource": [
+    {
+     "id": "f6",
+     "nombre": "Fede",
+     "edad": 33
+    },
+    {
+     "id": "a1",
+     "nombre": "Dup"
+    },
+    {
+     "id": "g7",
+     "nombre": "Gabi",
+     "edad": 28
+    }
+   ]
+  },
+  "known": "Los mensajes de error del SDK de AWS para PHP (Guzzle) no se copian textualmente; se compara el estado.",
+  "compare": "status"
+ },
+ {
+  "name": "dyn crear lote con rollback",
+  "method": "POST",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "rollback": "true"
+  },
+  "body": {
+   "resource": [
+    {
+     "id": "h8",
+     "nombre": "Hugo"
+    },
+    {
+     "id": "a1",
+     "nombre": "Dup"
+    }
+   ]
+  },
+  "known": "Los mensajes de error del SDK de AWS para PHP (Guzzle) no se copian textualmente; se compara el estado.",
+  "compare": "status"
+ },
+ {
+  "name": "dyn rollback y continue",
+  "method": "POST",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "rollback": "true",
+   "continue": "true"
+  },
+  "body": {
+   "resource": [
+    {
+     "id": "i9",
+     "nombre": "Ines"
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn leer todos",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "id != 'nadie'",
+   "order": "id",
+   "fields": "id,nombre,edad"
+  }
+ },
+ {
+  "name": "dyn leer por id",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente/a1",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn leer por id fields",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente/a1",
+  "auth": "admin",
+  "query": {
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn leer id inexistente",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente/zz",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn leer ids",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "a1,c3",
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn leer ids con faltante",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "a1,zz"
+  }
+ },
+ {
+  "name": "dyn leer ids continue",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "a1,zz",
+   "continue": "true",
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn leer por registros",
+  "method": "POST",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "headers": {
+   "X-HTTP-Method": "GET"
+  },
+  "body": {
+   "resource": [
+    {
+     "id": "b2"
+    },
+    {
+     "id": "c3"
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn filtro igual",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "nombre = 'Bob'"
+  }
+ },
+ {
+  "name": "dyn filtro numero",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "edad > 29",
+   "order": "edad",
+   "fields": "nombre,edad"
+  }
+ },
+ {
+  "name": "dyn filtro mayor igual",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "edad >= 30",
+   "order": "edad desc",
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn filtro menor",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "(edad < 30)",
+   "order": "edad",
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn filtro distinto",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "nombre != 'Bob'",
+   "order": "nombre",
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn filtro booleano",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "activo = true",
+   "order": "nombre",
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn filtro like",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "nombre like 'A%'",
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn filtro like final",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "nombre like '%la'",
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn filtro contains",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "nombre contains 'ar'",
+   "order": "nombre",
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn filtro starts with",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "nombre starts with 'Ev'",
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn filtro in",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "nombre in ('Ana','Bob')",
+   "order": "nombre",
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn filtro and",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "(edad > 20) and (activo = true)",
+   "order": "nombre",
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn filtro or",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "(nombre = 'Ana') or (nombre = 'Eva')",
+   "order": "nombre",
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn filtro is null",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "nota is null",
+   "order": "nombre",
+   "fields": "nombre"
+  },
+  "known": "Los mensajes de error del SDK de AWS para PHP (Guzzle) no se copian textualmente; se compara el estado.",
+  "compare": "status"
+ },
+ {
+  "name": "dyn filtro campo anidado",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "dir.ciudad = 'Lima'",
+   "fields": "nombre"
+  },
+  "known": "Los mensajes de error del SDK de AWS para PHP (Guzzle) no se copian textualmente; se compara el estado.",
+  "compare": "status"
+ },
+ {
+  "name": "dyn filtro con params",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "nombre = :n",
+   "params[:n]": "Carla",
+   "fields": "nombre"
+  }
+ },
+ {
+  "name": "dyn limit y offset",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "order": "edad",
+   "limit": "2",
+   "offset": "1",
+   "fields": "nombre",
+   "filter": "edad > 0"
+  },
+  "known": "DreamFactory pasa el offset como ExclusiveStartKey numérico y el SDK lo rechaza; OpenFactory salta los registros."
+ },
+ {
+  "name": "dyn include_count",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "include_count": "true",
+   "limit": "2",
+   "order": "edad",
+   "fields": "nombre",
+   "filter": "edad > 0"
+  }
+ },
+ {
+  "name": "dyn count_only",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "count_only": "true",
+   "filter": "edad > 26"
+  }
+ },
+ {
+  "name": "dyn as_list",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "as_list": "true",
+   "filter": "edad > 26",
+   "order": "id"
+  }
+ },
+ {
+  "name": "dyn put por id",
+  "method": "PUT",
+  "path": "/api/v2/dyn/_table/gente/b2",
+  "auth": "admin",
+  "body": {
+   "nombre": "Roberto",
+   "edad": 26
+  }
+ },
+ {
+  "name": "dyn leer put",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente/b2",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn patch por id",
+  "method": "PATCH",
+  "path": "/api/v2/dyn/_table/gente/c3",
+  "auth": "admin",
+  "body": {
+   "edad": 42,
+   "nueva": "si"
+  }
+ },
+ {
+  "name": "dyn leer patch",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente/c3",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn patch por id fields",
+  "method": "PATCH",
+  "path": "/api/v2/dyn/_table/gente/c3",
+  "auth": "admin",
+  "query": {
+   "fields": "nombre,edad"
+  },
+  "body": {
+   "edad": 43
+  }
+ },
+ {
+  "name": "dyn patch id inexistente",
+  "method": "PATCH",
+  "path": "/api/v2/dyn/_table/gente/zz",
+  "auth": "admin",
+  "body": {
+   "edad": 1
+  }
+ },
+ {
+  "name": "dyn patch registros",
+  "method": "PATCH",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "id": "a1",
+     "edad": 31
+    },
+    {
+     "id": "d4",
+     "edad": 20
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn patch registros sin id",
+  "method": "PATCH",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "edad": 31
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn patch por ids",
+  "method": "PATCH",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "a1,d4",
+   "fields": "nombre,edad"
+  },
+  "body": {
+   "resource": [
+    {
+     "activo": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn patch por filtro",
+  "method": "PATCH",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "edad > 40",
+   "fields": "nombre,activo"
+  },
+  "body": {
+   "resource": [
+    {
+     "activo": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn patch filtro sin coincidencias",
+  "method": "PATCH",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "edad > 400"
+  },
+  "body": {
+   "resource": [
+    {
+     "activo": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn put registros",
+  "method": "PUT",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "id": "e5",
+     "nombre": "Eva Maria",
+     "edad": 53
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn leer put registros",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente/e5",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn put por ids",
+  "method": "PUT",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "f6,g7"
+  },
+  "body": {
+   "resource": [
+    {
+     "nombre": "Igual"
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn leer put por ids",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "f6,g7"
+  }
+ },
+ {
+  "name": "dyn delete por id",
+  "method": "DELETE",
+  "path": "/api/v2/dyn/_table/gente/g7",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn delete id inexistente",
+  "method": "DELETE",
+  "path": "/api/v2/dyn/_table/gente/g7",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn delete por ids",
+  "method": "DELETE",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "f6,e5",
+   "fields": "nombre"
+  },
+  "known": "DreamFactory lee los registros a borrar con BatchGetItem sin claves (falla con fields); OpenFactory los devuelve."
+ },
+ {
+  "name": "dyn delete por registros",
+  "method": "DELETE",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "id": "d4"
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn delete por filtro",
+  "method": "DELETE",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "nombre = 'SinId'",
+   "fields": "nombre,edad"
+  }
+ },
+ {
+  "name": "dyn delete sin filtro",
+  "method": "DELETE",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn leer restantes",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "edad > 0",
+   "order": "id"
+  },
+  "known": "DreamFactory lee los registros a borrar con BatchGetItem sin claves (falla con fields); OpenFactory los devuelve."
+ },
+ {
+  "name": "dyn delete force",
+  "method": "DELETE",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "force": "true"
+  },
+  "known": "DreamFactory falla al vaciar la tabla (parámetros nulos en buildFilterExpression); OpenFactory la vacía."
+ },
+ {
+  "name": "dyn vacia",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/gente",
+  "auth": "admin",
+  "known": "DreamFactory falla al vaciar la tabla (parámetros nulos en buildFilterExpression); OpenFactory la vacía."
+ },
+ {
+  "name": "dyn crear tabla numerica",
+  "method": "POST",
+  "path": "/api/v2/dyn/_schema",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "num",
+     "native": {
+      "AttributeDefinitions": [
+       {
+        "AttributeName": "n",
+        "AttributeType": "N"
+       }
+      ],
+      "KeySchema": [
+       {
+        "AttributeName": "n",
+        "KeyType": "HASH"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn num campos",
+  "method": "GET",
+  "path": "/api/v2/dyn/_schema/num/_field",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn num crear",
+  "method": "POST",
+  "path": "/api/v2/dyn/_table/num",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "n": 1,
+     "v": "uno"
+    },
+    {
+     "n": 2,
+     "v": "dos"
+    }
+   ]
+  }
+ },
+ {
+  "name": "dyn num leer id",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/num/1",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn num leer ids",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/num",
+  "auth": "admin",
+  "query": {
+   "ids": "1,2",
+   "fields": "v"
+  }
+ },
+ {
+  "name": "dyn num patch",
+  "method": "PATCH",
+  "path": "/api/v2/dyn/_table/num/2",
+  "auth": "admin",
+  "body": {
+   "v": "DOS"
+  }
+ },
+ {
+  "name": "dyn num delete",
+  "method": "DELETE",
+  "path": "/api/v2/dyn/_table/num/1",
+  "auth": "admin",
+  "query": {
+   "fields": "*"
+  },
+  "known": "DreamFactory lee los registros a borrar con BatchGetItem sin claves (falla con fields); OpenFactory los devuelve."
+ },
+ {
+  "name": "dyn num delete sin fields",
+  "method": "DELETE",
+  "path": "/api/v2/dyn/_table/num/2",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn filtro exists",
+  "method": "GET",
+  "path": "/api/v2/dyn/_table/num",
+  "auth": "admin",
+  "query": {
+   "filter": "v exists"
+  }
+ },
+ {
+  "name": "dyn borrar tabla num",
+  "method": "DELETE",
+  "path": "/api/v2/dyn/_schema/num",
+  "auth": "admin"
+ },
+ {
+  "name": "dyn borrar tabla gente",
+  "method": "DELETE",
+  "path": "/api/v2/dyn/_schema/gente",
+  "auth": "admin"
+ }
+]

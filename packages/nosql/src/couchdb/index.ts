@@ -287,7 +287,7 @@ export class CouchTable extends NoSqlTableResource {
     const design = extras.design;
     const view = extras.view;
     let includeDocs = phpBool(extras.include_docs ?? false) && extras.include_docs !== 'false';
-    const fields = extras[ApiOptions.FIELDS];
+    const fields = extras[ApiOptions.FIELDS] ?? null;
     try {
       let result: Row;
       if (design && view) {
@@ -317,7 +317,7 @@ export class CouchTable extends NoSqlTableResource {
   private requireMore(extras: Extras): boolean { return optBool(extras, 'require_more') || extras.require_more === true; }
 
   protected async addToTransaction(record0: Row | null, id: unknown, extras: Extras, rollback: boolean, cont: boolean, single: boolean): Promise<unknown> {
-    const fields = extras[ApiOptions.FIELDS];
+    const fields = extras[ApiOptions.FIELDS] ?? null;
     const requireMore = this.requireMore(extras);
     const updates = extras.updates as Row | undefined;
     const c = this.client;
@@ -400,7 +400,7 @@ export class CouchTable extends NoSqlTableResource {
 
   protected async commitTransaction(extras: Extras): Promise<unknown[] | null> {
     if (!this.batchRecords.length && !this.batchIds.length) return null;
-    const fields = extras[ApiOptions.FIELDS];
+    const fields = extras[ApiOptions.FIELDS] ?? null;
     const requireMore = this.requireMore(extras);
     const c = this.client;
     const db = this.db;
