@@ -18,6 +18,13 @@ export const CONNECTION_FIELDS: Record<string, string[]> = {
   sqlite: ['database'],
   mysql: [...BASE_FIELDS, 'charset', 'collation', 'timezone', 'modes', 'strict', 'unix_socket'],
   pgsql: [...BASE_FIELDS, 'charset', 'sslmode', 'timezone', 'application_name'],
+  memsql: [...BASE_FIELDS, 'charset', 'collation', 'timezone', 'modes', 'strict', 'unix_socket'],
+  sqlsrv: [...BASE_FIELDS, 'charset', 'appname', 'encrypt', 'trust_server_certificate'],
+  oracle: [...BASE_FIELDS, 'service_name', 'sid', 'tns', 'charset'],
+  firebird: ['host', 'port', 'database', 'username', 'password', 'charset'],
+  ibmdb2: [...BASE_FIELDS, 'protocol', 'security'],
+  informix: [...BASE_FIELDS, 'server', 'protocol', 'db_locale', 'client_locale'],
+  sqlanywhere: [...BASE_FIELDS, 'server', 'charset'],
 };
 const ENCRYPTED = new Set(['username', 'password']);
 const JSON_COLS = ['options', 'attributes', 'statements'];
@@ -122,6 +129,10 @@ export function sqlConfigHandler(type: string): ConfigHandler {
       }
       if (type === 'sqlite') {
         if (!conn.database) throw new BadRequestException('Database connection information must contain at least database name.');
+      } else if (type === 'oracle') {
+        if (!conn.tns && (!conn.host || !(conn.database || conn.service_name || conn.sid))) {
+          throw new BadRequestException('Database connection information must contain at least host and database name.');
+        }
       } else if (!conn.database || (!conn.host && !conn.unix_socket)) {
         throw new BadRequestException('Database connection information must contain at least host and database name.');
       }
