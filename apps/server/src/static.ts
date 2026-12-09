@@ -34,5 +34,7 @@ export function registerStatic(app: FastifyInstance): void {
   };
   app.get('/dreamfactory', async (_req, reply) => reply.redirect(ADMIN_APP_URL));
   app.get('/dreamfactory/*', serve as never);
+  app.get('/df-api-docs-ui', async (_req, reply) => reply.redirect('/df-api-docs-ui/dist/index.html'));
+  app.get('/df-api-docs-ui/*', serve as never);
   app.get('/favicon.ico', serve as never);
 }
