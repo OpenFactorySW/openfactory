@@ -1,0 +1,2802 @@
+[
+  {
+    "case": {
+      "name": "crear servicio mongo",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "mongo",
+            "label": "Mongo",
+            "type": "mongodb",
+            "is_active": true,
+            "config": {
+              "host": "127.0.0.1",
+              "port": 27017,
+              "database": "oftest"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 8
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "leer servicio mongo",
+      "method": "GET",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "filter": "name='mongo'"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 8,
+            "name": "mongo",
+            "label": "Mongo",
+            "description": null,
+            "is_active": true,
+            "type": "mongodb",
+            "mutable": true,
+            "deletable": true,
+            "created_date": "2026-12-09 18:34:45",
+            "last_modified_date": "2026-12-09 18:34:45",
+            "created_by_id": 1,
+            "last_modified_by_id": null,
+            "config": {
+              "service_id": 8,
+              "dsn": null,
+              "options": null,
+              "driver_options": null,
+              "host": "127.0.0.1",
+              "port": 27017,
+              "database": "oftest",
+              "username": null,
+              "password": null,
+              "cache_enabled": false,
+              "cache_ttl": 0,
+              "allow_upsert": false,
+              "max_records": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear servicio mongonodb",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "mongonodb",
+            "label": "Mongonodb",
+            "type": "mongodb",
+            "is_active": true,
+            "config": {
+              "host": "127.0.0.1"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              0
+            ],
+            "resource": [
+              {
+                "code": 400,
+                "context": null,
+                "message": "Database name must be provided or included in the dsn or as an &#039;option&#039; attribute.",
+                "status_code": 400
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be created.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear servicio mongodsn",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "mongodsn",
+            "label": "Mongodsn",
+            "type": "mongodb",
+            "is_active": true,
+            "config": {
+              "dsn": "127.0.0.1:27017/oftest",
+              "password": "x",
+              "max_records": 2,
+              "allow_upsert": true
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 9
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "leer servicio mongodsn",
+      "method": "GET",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "filter": "name='mongodsn'"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 9,
+            "name": "mongodsn",
+            "label": "Mongodsn",
+            "description": null,
+            "is_active": true,
+            "type": "mongodb",
+            "mutable": true,
+            "deletable": true,
+            "created_date": "2026-12-09 18:34:45",
+            "last_modified_date": "2026-12-09 18:34:45",
+            "created_by_id": 1,
+            "last_modified_by_id": null,
+            "config": {
+              "service_id": 9,
+              "dsn": "127.0.0.1:27017/oftest",
+              "options": null,
+              "driver_options": null,
+              "host": null,
+              "port": null,
+              "database": null,
+              "username": null,
+              "password": "**********",
+              "allow_upsert": true,
+              "max_records": 2,
+              "cache_enabled": false,
+              "cache_ttl": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo raiz",
+      "method": "GET",
+      "path": "/api/v2/mongo",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "_schema"
+          },
+          {
+            "name": "_table"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo access list",
+      "method": "GET",
+      "path": "/api/v2/mongo",
+      "auth": "admin",
+      "query": {
+        "as_access_list": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          "",
+          "*",
+          "_schema/",
+          "_schema/*",
+          "_table/",
+          "_table/*"
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo schema vacio",
+      "method": "GET",
+      "path": "/api/v2/mongo/_schema",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo crear tablas",
+      "method": "POST",
+      "path": "/api/v2/mongo/_schema",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "gente"
+          },
+          {
+            "name": "otra",
+            "label": "Otra tabla"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "gente"
+          },
+          {
+            "name": "otra"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo crear tabla repetida",
+      "method": "POST",
+      "path": "/api/v2/mongo/_schema",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "gente"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "gente"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo schema lista",
+      "method": "GET",
+      "path": "/api/v2/mongo/_schema",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "gente"
+          },
+          {
+            "name": "otra"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo schema as_list",
+      "method": "GET",
+      "path": "/api/v2/mongo/_schema",
+      "auth": "admin",
+      "query": {
+        "as_list": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          "gente",
+          "otra"
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo schema describir",
+      "method": "GET",
+      "path": "/api/v2/mongo/_schema/gente",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "alias": null,
+        "name": "gente",
+        "label": "Gente",
+        "description": null,
+        "native": [],
+        "plural": "Gentes",
+        "is_view": false,
+        "primary_key": [
+          "_id"
+        ],
+        "name_field": null,
+        "field": [
+          {
+            "alias": null,
+            "name": "_id",
+            "label": " Id",
+            "description": null,
+            "native": [],
+            "type": null,
+            "db_type": "string",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": true,
+            "is_primary_key": true,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          }
+        ],
+        "related": [],
+        "constraints": [],
+        "access": 31
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo schema describir otra",
+      "method": "GET",
+      "path": "/api/v2/mongo/_schema/otra",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "alias": null,
+        "name": "otra",
+        "label": "Otra tabla",
+        "description": null,
+        "native": [],
+        "plural": "Otra tablas",
+        "is_view": false,
+        "primary_key": [
+          "_id"
+        ],
+        "name_field": null,
+        "field": [
+          {
+            "alias": null,
+            "name": "_id",
+            "label": " Id",
+            "description": null,
+            "native": [],
+            "type": null,
+            "db_type": "string",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": true,
+            "is_primary_key": true,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          }
+        ],
+        "related": [],
+        "constraints": [],
+        "access": 31
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo schema inexistente",
+      "method": "GET",
+      "path": "/api/v2/mongo/_schema/nada",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Table &quot;nada&quot; does not exist in the database.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo schema campos",
+      "method": "GET",
+      "path": "/api/v2/mongo/_schema/gente/_field",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "alias": null,
+            "name": "_id",
+            "label": " Id",
+            "description": null,
+            "native": [],
+            "type": null,
+            "db_type": "string",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": true,
+            "is_primary_key": true,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo schema fields",
+      "method": "GET",
+      "path": "/api/v2/mongo/_schema",
+      "auth": "admin",
+      "query": {
+        "fields": "name,label"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "gente",
+            "label": "Gente"
+          },
+          {
+            "name": "otra",
+            "label": "Otra tabla"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo borrar tabla",
+      "method": "DELETE",
+      "path": "/api/v2/mongo/_schema/otra",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo borrar tabla inexistente",
+      "method": "DELETE",
+      "path": "/api/v2/mongo/_schema/otra",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Table &quot;otra&quot; does not exist in the database.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo tablas",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "gente"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo tablas as_list",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table",
+      "auth": "admin",
+      "query": {
+        "as_list": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          "gente"
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo tabla inexistente",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/nada",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Table &quot;nada&quot; does not exist in the database.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo crear sin registros",
+      "method": "POST",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "body": {}
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No record(s) detected in request. Please make sure record(s) are wrapped in a &#039;resource&#039; tag. Example: {&quot;resource&quot;:[{&quot;record&quot;:1},{&quot;record&quot;:2}]}",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo crear",
+      "method": "POST",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Ana",
+            "edad": 30,
+            "activo": true,
+            "tags": [
+              "x",
+              "y"
+            ],
+            "dir": {
+              "ciudad": "Lima",
+              "cp": 15000
+            }
+          },
+          {
+            "_id": "b2",
+            "name": "Bob",
+            "edad": 25,
+            "activo": false,
+            "nota": null
+          },
+          {
+            "_id": "c3",
+            "name": "Carla",
+            "edad": 41,
+            "activo": true,
+            "dir": {
+              "ciudad": "Quito"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1"
+          },
+          {
+            "_id": "b2"
+          },
+          {
+            "_id": "c3"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo crear con fields",
+      "method": "POST",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "fields": "*"
+      },
+      "body": {
+        "resource": [
+          {
+            "_id": "d4",
+            "name": "Dario",
+            "edad": 19
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "d4",
+            "name": "Dario",
+            "edad": 19
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo crear con fields lista",
+      "method": "POST",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "fields": "name"
+      },
+      "body": {
+        "resource": [
+          {
+            "_id": "e5",
+            "name": "Eva",
+            "edad": 52
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "Eva",
+            "_id": "e5"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo crear sin id",
+      "method": "POST",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "fields": "name"
+      },
+      "body": {
+        "resource": [
+          {
+            "name": "SinId",
+            "edad": 1
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "SinId",
+            "_id": "6b199f46fa6077892f00aea2"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo crear duplicado",
+      "method": "POST",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Otra Ana"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              0
+            ],
+            "resource": [
+              {
+                "code": 11000,
+                "message": "E11000 duplicate key error collection: oftest.gente index: _id_ dup key: { _id: &quot;a1&quot; }"
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be created.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo crear lote con continue",
+      "method": "POST",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "continue": "true"
+      },
+      "body": {
+        "resource": [
+          {
+            "_id": "f6",
+            "name": "Fede",
+            "edad": 33
+          },
+          {
+            "_id": "a1",
+            "name": "Dup"
+          },
+          {
+            "_id": "g7",
+            "name": "Gabi",
+            "edad": 28
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              1
+            ],
+            "resource": [
+              {
+                "_id": "f6"
+              },
+              {
+                "code": 11000,
+                "message": "E11000 duplicate key error collection: oftest.gente index: _id_ dup key: { _id: &quot;a1&quot; }"
+              },
+              {
+                "_id": "g7"
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be created.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo crear lote con rollback",
+      "method": "POST",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "rollback": "true"
+      },
+      "body": {
+        "resource": [
+          {
+            "_id": "h8",
+            "name": "Hugo"
+          },
+          {
+            "_id": "a1",
+            "name": "Dup"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              1
+            ],
+            "resource": [
+              {
+                "_id": "h8"
+              },
+              {
+                "code": 11000,
+                "message": "E11000 duplicate key error collection: oftest.gente index: _id_ dup key: { _id: &quot;a1&quot; }"
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be created. All changes rolled back.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo rollback y continue",
+      "method": "POST",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "rollback": "true",
+        "continue": "true"
+      },
+      "body": {
+        "resource": [
+          {
+            "_id": "i9",
+            "name": "Ines"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Rollback and continue operations can not be requested at the same time.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo leer todos",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "_id != 'nadie'",
+        "order": "_id",
+        "fields": "_id,name,edad"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Ana",
+            "edad": 30
+          },
+          {
+            "_id": "b2",
+            "name": "Bob",
+            "edad": 25
+          },
+          {
+            "_id": "c3",
+            "name": "Carla",
+            "edad": 41
+          },
+          {
+            "_id": "d4",
+            "name": "Dario",
+            "edad": 19
+          },
+          {
+            "_id": "e5",
+            "name": "Eva",
+            "edad": 52
+          },
+          {
+            "_id": "f6",
+            "name": "Fede",
+            "edad": 33
+          },
+          {
+            "_id": "g7",
+            "name": "Gabi",
+            "edad": 28
+          },
+          {
+            "_id": "6b199f46fa6077892f00aea2",
+            "name": "SinId",
+            "edad": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo leer por id",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente/a1",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "_id": "a1",
+        "name": "Ana",
+        "edad": 30,
+        "activo": true,
+        "tags": [
+          "x",
+          "y"
+        ],
+        "dir": {
+          "ciudad": "Lima",
+          "cp": 15000
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo leer por id fields",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente/a1",
+      "auth": "admin",
+      "query": {
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "_id": "a1",
+        "name": "Ana"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo leer id inexistente",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente/zz",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Record with id &#039;zz&#039; not found.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo leer ids",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "ids": "a1,c3",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Ana"
+          },
+          {
+            "_id": "c3",
+            "name": "Carla"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo leer ids con faltante",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "ids": "a1,zz"
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              1
+            ],
+            "resource": [
+              {
+                "_id": "a1",
+                "name": "Ana",
+                "edad": 30,
+                "activo": true,
+                "tags": [
+                  "x",
+                  "y"
+                ],
+                "dir": {
+                  "ciudad": "Lima",
+                  "cp": 15000
+                }
+              },
+              {
+                "code": 404,
+                "context": null,
+                "message": "Record with id &#039;zz&#039; not found.",
+                "status_code": 404
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be retrieved.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo leer ids continue",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "ids": "a1,zz",
+        "continue": "true",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              1
+            ],
+            "resource": [
+              {
+                "_id": "a1",
+                "name": "Ana"
+              },
+              {
+                "code": 404,
+                "context": null,
+                "message": "Record with identifier &#039;zz&#039; not found.",
+                "status_code": 404
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be retrieved.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo leer por registros",
+      "method": "POST",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "headers": {
+        "X-HTTP-Method": "GET"
+      },
+      "body": {
+        "resource": [
+          {
+            "_id": "b2"
+          },
+          {
+            "_id": "c3"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "b2",
+            "name": "Bob",
+            "edad": 25,
+            "activo": false,
+            "nota": null
+          },
+          {
+            "_id": "c3",
+            "name": "Carla",
+            "edad": 41,
+            "activo": true,
+            "dir": {
+              "ciudad": "Quito"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro igual",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "name = 'Bob'"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "b2",
+            "name": "Bob",
+            "edad": 25,
+            "activo": false,
+            "nota": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro numero",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "edad > 29",
+        "order": "edad",
+        "fields": "name,edad"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Ana",
+            "edad": 30
+          },
+          {
+            "_id": "f6",
+            "name": "Fede",
+            "edad": 33
+          },
+          {
+            "_id": "c3",
+            "name": "Carla",
+            "edad": 41
+          },
+          {
+            "_id": "e5",
+            "name": "Eva",
+            "edad": 52
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro mayor igual",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "edad >= 30",
+        "order": "edad desc",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "e5",
+            "name": "Eva"
+          },
+          {
+            "_id": "c3",
+            "name": "Carla"
+          },
+          {
+            "_id": "f6",
+            "name": "Fede"
+          },
+          {
+            "_id": "a1",
+            "name": "Ana"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro menor",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "(edad < 30)",
+        "order": "edad",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "6b199f46fa6077892f00aea2",
+            "name": "SinId"
+          },
+          {
+            "_id": "d4",
+            "name": "Dario"
+          },
+          {
+            "_id": "b2",
+            "name": "Bob"
+          },
+          {
+            "_id": "g7",
+            "name": "Gabi"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro distinto",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "name != 'Bob'",
+        "order": "name",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Ana"
+          },
+          {
+            "_id": "c3",
+            "name": "Carla"
+          },
+          {
+            "_id": "d4",
+            "name": "Dario"
+          },
+          {
+            "_id": "e5",
+            "name": "Eva"
+          },
+          {
+            "_id": "f6",
+            "name": "Fede"
+          },
+          {
+            "_id": "g7",
+            "name": "Gabi"
+          },
+          {
+            "_id": "6b199f46fa6077892f00aea2",
+            "name": "SinId"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro booleano",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "activo = true",
+        "order": "name",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Ana"
+          },
+          {
+            "_id": "c3",
+            "name": "Carla"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro like",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "name like 'A%'",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Ana"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro like final",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "name like '%la'",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "c3",
+            "name": "Carla"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro contains",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "name contains 'ar'",
+        "order": "name",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "c3",
+            "name": "Carla"
+          },
+          {
+            "_id": "d4",
+            "name": "Dario"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro starts with",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "name starts with 'Ev'",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "e5",
+            "name": "Eva"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro in",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "name in ('Ana','Bob')",
+        "order": "name",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Ana"
+          },
+          {
+            "_id": "b2",
+            "name": "Bob"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro and",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "(edad > 20) and (activo = true)",
+        "order": "name",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Ana"
+          },
+          {
+            "_id": "c3",
+            "name": "Carla"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro or",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "(name = 'Ana') or (name = 'Eva')",
+        "order": "name",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Ana"
+          },
+          {
+            "_id": "e5",
+            "name": "Eva"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro is null",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "nota is null",
+        "order": "name",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Ana"
+          },
+          {
+            "_id": "b2",
+            "name": "Bob"
+          },
+          {
+            "_id": "c3",
+            "name": "Carla"
+          },
+          {
+            "_id": "d4",
+            "name": "Dario"
+          },
+          {
+            "_id": "e5",
+            "name": "Eva"
+          },
+          {
+            "_id": "f6",
+            "name": "Fede"
+          },
+          {
+            "_id": "g7",
+            "name": "Gabi"
+          },
+          {
+            "_id": "6b199f46fa6077892f00aea2",
+            "name": "SinId"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro campo anidado",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "dir.ciudad = 'Lima'",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Ana"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro con params",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "name = :n",
+        "params[:n]": "Carla",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "c3",
+            "name": "Carla"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo limit y offset",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "order": "edad",
+        "limit": "2",
+        "offset": "1",
+        "fields": "name",
+        "filter": "edad > 0"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "d4",
+            "name": "Dario"
+          },
+          {
+            "_id": "b2",
+            "name": "Bob"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo include_count",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "include_count": "true",
+        "limit": "2",
+        "order": "edad",
+        "fields": "name",
+        "filter": "edad > 0"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "6b199f46fa6077892f00aea2",
+            "name": "SinId"
+          },
+          {
+            "_id": "d4",
+            "name": "Dario"
+          }
+        ],
+        "meta": {
+          "count": 8,
+          "next": 2
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo count_only",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "count_only": "true",
+        "filter": "edad > 26"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": 5
+    }
+  },
+  {
+    "case": {
+      "name": "mongo as_list",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "as_list": "true",
+        "filter": "edad > 26",
+        "order": "_id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          "Ana",
+          "Carla",
+          "Eva",
+          "Fede",
+          "Gabi"
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo put por id",
+      "method": "PUT",
+      "path": "/api/v2/mongo/_table/gente/b2",
+      "auth": "admin",
+      "body": {
+        "name": "Roberto",
+        "edad": 26
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "_id": "b2"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo leer put",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente/b2",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "_id": "b2",
+        "name": "Roberto",
+        "edad": 26
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo patch por id",
+      "method": "PATCH",
+      "path": "/api/v2/mongo/_table/gente/c3",
+      "auth": "admin",
+      "body": {
+        "edad": 42,
+        "nueva": "si"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "_id": "c3"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo leer patch",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente/c3",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "_id": "c3",
+        "name": "Carla",
+        "edad": 42,
+        "activo": true,
+        "dir": {
+          "ciudad": "Quito"
+        },
+        "nueva": "si"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo patch por id fields",
+      "method": "PATCH",
+      "path": "/api/v2/mongo/_table/gente/c3",
+      "auth": "admin",
+      "query": {
+        "fields": "name,edad"
+      },
+      "body": {
+        "edad": 43
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "_id": "c3",
+        "name": "Carla",
+        "edad": 43
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo patch id inexistente",
+      "method": "PATCH",
+      "path": "/api/v2/mongo/_table/gente/zz",
+      "auth": "admin",
+      "body": {
+        "edad": 1
+      }
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Record with id &#039;zz&#039; not found.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo patch registros",
+      "method": "PATCH",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "edad": 31
+          },
+          {
+            "_id": "d4",
+            "edad": 20
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1"
+          },
+          {
+            "_id": "d4"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo patch registros sin id",
+      "method": "PATCH",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "edad": 31
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              0
+            ],
+            "resource": [
+              {
+                "code": 400,
+                "context": null,
+                "message": "Required id field(s) not found in record 0: Array\n(\n    [edad] =&gt; 31\n)\n",
+                "status_code": 400
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be updated.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo patch por ids",
+      "method": "PATCH",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "ids": "a1,d4",
+        "fields": "name,edad"
+      },
+      "body": {
+        "resource": [
+          {
+            "activo": false
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Ana",
+            "edad": 31
+          },
+          {
+            "_id": "d4",
+            "name": "Dario",
+            "edad": 20
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo patch por filtro",
+      "method": "PATCH",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "edad > 40",
+        "fields": "name,activo"
+      },
+      "body": {
+        "resource": [
+          {
+            "activo": true
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "c3",
+            "name": "Carla",
+            "activo": true
+          },
+          {
+            "_id": "e5",
+            "name": "Eva",
+            "activo": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo patch filtro sin coincidencias",
+      "method": "PATCH",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "edad > 400"
+      },
+      "body": {
+        "resource": [
+          {
+            "activo": true
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo put registros",
+      "method": "PUT",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "_id": "e5",
+            "name": "Eva Maria",
+            "edad": 53
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "e5"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo leer put registros",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente/e5",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "_id": "e5",
+        "name": "Eva Maria",
+        "edad": 53
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo put por ids",
+      "method": "PUT",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "ids": "f6,g7"
+      },
+      "body": {
+        "resource": [
+          {
+            "name": "Igual"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 500,
+          "message": "First key in $update argument is not an update operator"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo leer put por ids",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "ids": "f6,g7"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "f6",
+            "name": "Fede",
+            "edad": 33
+          },
+          {
+            "_id": "g7",
+            "name": "Gabi",
+            "edad": 28
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo delete por id",
+      "method": "DELETE",
+      "path": "/api/v2/mongo/_table/gente/g7",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "_id": "g7"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo delete id inexistente",
+      "method": "DELETE",
+      "path": "/api/v2/mongo/_table/gente/g7",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Record with id &#039;g7&#039; not found.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo delete por ids",
+      "method": "DELETE",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "ids": "f6,e5",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "e5",
+            "name": "Eva Maria"
+          },
+          {
+            "_id": "f6",
+            "name": "Fede"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo delete por registros",
+      "method": "DELETE",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "_id": "d4"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "d4"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo delete por filtro",
+      "method": "DELETE",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "name = 'SinId'",
+        "fields": "name,edad"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "6b199f46fa6077892f00aea2",
+            "name": "SinId",
+            "edad": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo delete sin filtro",
+      "method": "DELETE",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No filter or records given for delete request.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo leer restantes",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "edad > 0",
+        "order": "_id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "a1",
+            "name": "Ana",
+            "edad": 31,
+            "activo": false,
+            "tags": [
+              "x",
+              "y"
+            ],
+            "dir": {
+              "ciudad": "Lima",
+              "cp": 15000
+            }
+          },
+          {
+            "_id": "b2",
+            "name": "Roberto",
+            "edad": 26
+          },
+          {
+            "_id": "c3",
+            "name": "Carla",
+            "edad": 43,
+            "activo": true,
+            "dir": {
+              "ciudad": "Quito"
+            },
+            "nueva": "si"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo delete force",
+      "method": "DELETE",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "force": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo vacia",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo crear con objectid",
+      "method": "POST",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "fields": "*"
+      },
+      "body": {
+        "resource": [
+          {
+            "name": "Oid",
+            "edad": 5,
+            "cuando": {
+              "$date": "2020-01-02T03:04:05Z"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "Oid",
+            "edad": 5,
+            "cuando": {
+              "$date": "2020-01-02T03:04:05+00:00"
+            },
+            "_id": "6b199f46fa6077892f00aea3"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro fecha",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "name = 'Oid'",
+        "fields": "name,cuando"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "6b199f46fa6077892f00aea3",
+            "name": "Oid",
+            "cuando": {
+              "$date": "2020-01-02T03:04:05+00:00"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo filtro json",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "{\"edad\":{\"$lt\":10}}",
+        "fields": "name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "6b199f46fa6077892f00aea3",
+            "name": "Oid"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo patch modificador",
+      "method": "PATCH",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "name = 'Oid'",
+        "fields": "name,edad"
+      },
+      "body": {
+        "resource": [
+          {
+            "$inc": {
+              "edad": 2
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "6b199f46fa6077892f00aea3",
+            "name": "Oid",
+            "edad": 7
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo leer modificado",
+      "method": "GET",
+      "path": "/api/v2/mongo/_table/gente",
+      "auth": "admin",
+      "query": {
+        "filter": "name = 'Oid'",
+        "fields": "name,edad"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "6b199f46fa6077892f00aea3",
+            "name": "Oid",
+            "edad": 7
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo max_records",
+      "method": "POST",
+      "path": "/api/v2/mongodsn/_table/gente",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "_id": "m1",
+            "n": 1
+          },
+          {
+            "_id": "m2",
+            "n": 2
+          },
+          {
+            "_id": "m3",
+            "n": 3
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "m1"
+          },
+          {
+            "_id": "m2"
+          },
+          {
+            "_id": "m3"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo max_records leer",
+      "method": "GET",
+      "path": "/api/v2/mongodsn/_table/gente",
+      "auth": "admin",
+      "query": {
+        "order": "_id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "m1",
+            "n": 1
+          },
+          {
+            "_id": "m2",
+            "n": 2
+          }
+        ],
+        "meta": {
+          "count": 4,
+          "next": 2
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo max_records include_count",
+      "method": "GET",
+      "path": "/api/v2/mongodsn/_table/gente",
+      "auth": "admin",
+      "query": {
+        "order": "_id",
+        "include_count": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "_id": "m1",
+            "n": 1
+          },
+          {
+            "_id": "m2",
+            "n": 2
+          }
+        ],
+        "meta": {
+          "count": 4,
+          "next": 2
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo upsert put",
+      "method": "PUT",
+      "path": "/api/v2/mongodsn/_table/gente/m9",
+      "auth": "admin",
+      "body": {
+        "n": 9
+      }
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Record with id &#039;m9&#039; not found.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo upsert leer",
+      "method": "GET",
+      "path": "/api/v2/mongodsn/_table/gente/m9",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "_id": "m9",
+        "n": 9
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo sin base",
+      "method": "GET",
+      "path": "/api/v2/mongonodb/_table",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Could not find a service for mongonodb",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongo borrar tabla gente",
+      "method": "DELETE",
+      "path": "/api/v2/mongo/_schema/gente",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "mongodsn borrar tabla gente",
+      "method": "DELETE",
+      "path": "/api/v2/mongodsn/_schema/gente",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  }
+]
