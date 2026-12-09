@@ -24,3 +24,4 @@ export { default as knex } from 'knex';
 import { createRequire } from 'node:module';
 /** require resuelto desde @openfactory/core: da acceso a las clases internas de knex (Client, QueryCompiler) para clientes propios. */
 export const knexRequire = createRequire(import.meta.url);
+export * from './service-cache.ts';

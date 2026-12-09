@@ -31,6 +31,8 @@ interface Case {
   contentType?: string;
   /** Encabezados de la respuesta que también se comparan. */
   checkHeaders?: string[];
+  /** No seguir redirecciones (para ver el 302 y su Location). */
+  noFollow?: boolean;
   /** Diferencia aceptada y su motivo. */
   known?: string;
 }
@@ -61,7 +63,7 @@ class Target {
       body = c.rawBase64 !== undefined ? Buffer.from(c.rawBase64, 'base64') : c.raw;
       if (c.contentType) headers['Content-Type'] = c.contentType;
     } else if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(opts.body); }
-    const res = await fetch(url, { method, headers, body });
+    const res = await fetch(url, { method, headers, body, redirect: c?.noFollow ? 'manual' : 'follow' });
     const buf = Buffer.from(await res.arrayBuffer());
     const ct = res.headers.get('content-type') ?? '';
     const text = buf.toString('utf8');
@@ -141,7 +143,7 @@ async function main(): Promise<void> {
     if (c.compare === 'status') diffs = [];
     else if (c.compare === 'error') diffs = diff(errorShape(na), errorShape(nb));
     else diffs = diff(na, nb);
-    if (c.checkHeaders) diffs.push(...diff(ra.headers ?? {}, rb.headers ?? {}, 'headers'));
+    if (c.checkHeaders) diffs.push(...diff(normalize(ra.headers ?? {}), normalize(rb.headers ?? {}), "headers"));
     const ok = ra.status === rb.status && diffs.length === 0;
     // known: diferencia aceptada (p. ej. un error de DreamFactory 2.14 sobre PHP 8); no cuenta como falla.
     if (!ok && c.known) {

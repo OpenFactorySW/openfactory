@@ -1,10 +1,13 @@
-import { Platform, createHttpServer, getConfig, loadEnv } from '@openfactory/core';
+import { Platform, createHttpServer, flushServiceCacheOnPurge, getConfig, loadEnv } from '@openfactory/core';
 import { migrate, seed } from '@openfactory/core/migrations';
 import { registerSystem } from '@openfactory/system';
 import { closeSqlDb, registerSqlDb } from '@openfactory/sqldb';
 import { registerScripting } from '@openfactory/script';
 import { registerFiles, registerStorageRoutes } from '@openfactory/file';
 import { registerEmail } from '@openfactory/email';
+import { registerCache } from '@openfactory/cache';
+import { registerRemote } from '@openfactory/remote';
+import { registerOAuth } from '@openfactory/oauth';
 import { registerPackages } from '@openfactory/package';
 import { registerSetupRoutes } from './setup.ts';
 import { registerStatic } from './static.ts';
@@ -25,9 +28,13 @@ async function main(): Promise<void> {
     if (seeded.length) console.log(`Datos iniciales: ${seeded.join(', ')}`);
   }
   registerSystem(platform);
+  flushServiceCacheOnPurge(platform);
   registerSqlDb(platform);
   registerFiles(platform);
   registerEmail(platform);
+  registerCache(platform);
+  registerRemote(platform);
+  registerOAuth(platform);
   registerPackages();
   registerScripting(platform);
   const app = await createHttpServer(platform, { logger: process.env.LOG_HTTP === 'true', publicBaseUrl: process.env.APP_URL || undefined });

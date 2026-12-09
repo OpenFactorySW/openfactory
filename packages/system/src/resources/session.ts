@@ -1,5 +1,5 @@
 import {
-  BadRequestException, BaseRestResource, checkPassword, InternalServerErrorException, NotFoundException, ServiceUnavailableException, UnauthorizedException,
+  BadRequestException, BaseRestResource, checkPassword, InternalServerErrorException, NotFoundException, NotImplementedException, ServiceTypeGroups, ServiceUnavailableException, UnauthorizedException,
   getAppIdByApiKey, hashPassword, nowString, setSessionData, toBool, verifyCredentials,
   type HandlerContext, type Row, type SessionContext,
 } from '@openfactory/core';
@@ -55,20 +55,69 @@ function loginCredentials(ctx: HandlerContext, payload: Row, isSysAdmin: boolean
   return cred;
 }
 
+/** Servicio que sabe iniciar sesión con OAuth (los tipos oauth_*). */
+interface OAuthLogin {
+  oauthLogin(ctx: HandlerContext, req: unknown): Promise<unknown>;
+  oauthCallback(ctx: HandlerContext, req: unknown): Promise<unknown>;
+}
+function isOAuthLogin(s: unknown): s is OAuthLogin {
+  return !!s && typeof (s as OAuthLogin).oauthLogin === 'function' && typeof (s as OAuthLogin).oauthCallback === 'function';
+}
+
 /** user/session y la base de system/admin/session. */
 export class UserSessionResource extends BaseRestResource {
   protected isSysAdminLogin = false;
 
   protected async handleGET(): Promise<unknown> {
+    const serviceName = await this.loginServiceName();
+    if (serviceName) {
+      const { svc, group } = await this.loginService(serviceName);
+      if (group !== ServiceTypeGroups.OAUTH || !isOAuthLogin(svc)) {
+        throw new BadRequestException('Invalid login service provided. Please use an OAuth service.');
+      }
+      return svc.oauthLogin(this.ctx, this.request);
+    }
     if (!this.ctx.session.isAuthenticated) throw new UnauthorizedException('There is no valid session for the current request.');
     return this.ctx.session.publicInfo(this.ctx.platform.host);
   }
 
+  /** UserSessionResource::getOAuthServiceName: service, o el servicio guardado para el state / oauth_token. */
+  protected async loginServiceName(): Promise<string | undefined> {
+    const input = (name: string): string | undefined => {
+      const p = this.request.payload;
+      if (p && typeof p === 'object' && !Array.isArray(p) && !Buffer.isBuffer(p)) {
+        const v = (p as Row)[name];
+        if (v !== undefined && v !== null && v !== '') return String(v);
+      }
+      return this.request.param(name);
+    };
+    const name = input('service');
+    if (name) return name;
+    const state = input('state') ?? input('oauth_token');
+    if (!state) return undefined;
+    const key = `oauth_${state}`;
+    const v = await this.ctx.platform.cache.get(key);
+    await this.ctx.platform.cache.forget(key);
+    return typeof v === 'string' && v ? v : undefined;
+  }
+
+  protected async loginService(name: string): Promise<{ svc: unknown; group: string | undefined }> {
+    const svc = await this.ctx.platform.services.getService(name, this.ctx);
+    const type = (svc as { info?: { type?: string } }).info?.type;
+    return { svc, group: type ? this.ctx.platform.services.getServiceType(type)?.group : undefined };
+  }
+
   protected async handlePOST(): Promise<unknown> {
-    const payload = this.getPayload<Row>();
-    if (payload.service || this.request.param('service')) {
+    const serviceName = this.isSysAdminLogin ? undefined : await this.loginServiceName();
+    if (serviceName) {
+      const { svc, group } = await this.loginService(serviceName);
+      if (group === ServiceTypeGroups.OAUTH && isOAuthLogin(svc)) {
+        return this.request.paramBool('oauth_callback') ? svc.oauthCallback(this.ctx, this.request) : svc.oauthLogin(this.ctx, this.request);
+      }
+      if (group === ServiceTypeGroups.LDAP) throw new NotImplementedException('AD/LDAP login is not available yet in OpenFactory.');
       throw new BadRequestException('Invalid login service provided. Please use an OAuth or AD/Ldap service.');
     }
+    const payload = this.getPayload<Row>();
     const cred = loginCredentials(this.ctx, payload, this.isSysAdminLogin);
     const appId = await getAppIdByApiKey(this.ctx.db, this.ctx.session.apiKey);
     if (await login(this.ctx, cred, toBool(payload.remember_me), appId)) return this.ctx.session.publicInfo(this.ctx.platform.host);

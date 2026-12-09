@@ -1,6 +1,6 @@
 import { nowString,
   ApiOptions, BaseRestResource, ForbiddenException, NotFoundException, NotImplementedException, ServiceTypeGroups, toBool,
-  type Knex, type ModelContext, type Row, type ServiceTypeDef,
+  type HandlerContext, type Knex, type ModelContext, type Row, type ServiceTypeDef,
 } from '@openfactory/core';
 import { SystemResource, ReadOnlyResource, WRAPPER, filterFields } from '../resource.ts';
 import { appModel, serviceModel } from '../models.ts';
@@ -35,6 +35,8 @@ export class ServiceResource extends SystemResource {
   }
 
   protected async createRecord(rec: Row, ctx: ModelContext, trx: Knex): Promise<unknown> {
+    // Servicio y configuración en una sola transacción: si la configuración falla, el servicio no queda creado.
+    if (!(trx as Knex & { isTransaction?: boolean }).isTransaction) return trx.transaction((t) => this.createRecord(rec, ctx, t));
     const { data, config } = this.splitConfig(rec, rec.type as string);
     const id = await this.model.createOne(data, ctx, trx);
     if (config) await this.typeOf(rec.type)!.config!.save(Number(id), config, { ...this.ctx, db: trx });
@@ -42,6 +44,7 @@ export class ServiceResource extends SystemResource {
   }
 
   protected async updateRecord(id: unknown, rec: Row, ctx: ModelContext, trx: Knex): Promise<void> {
+    if (!(trx as Knex & { isTransaction?: boolean }).isTransaction) return trx.transaction((t) => this.updateRecord(id, rec, ctx, t));
     const cur = await trx('service').where('id', id as number).first();
     if (!cur) throw new NotFoundException(`Record with identifier '${String(id)}' not found.`);
     const { data, config } = this.splitConfig(rec, (rec.type as string) ?? cur.type);
@@ -105,6 +108,22 @@ export class ConstantResource extends ReadOnlyResource {
   protected async list(): Promise<Row[]> { return []; }
 }
 
+/** Environment::getOAuthServices: servicios OAuth activos para la pantalla de login. */
+async function oauthLoginServices(ctx: HandlerContext): Promise<Row[]> {
+  const types = ctx.platform.services.getServiceTypes(ServiceTypeGroups.OAUTH).map((t) => t.name);
+  if (!types.length) return [];
+  const rows = (await ctx.db('service').select('id', 'name', 'type', 'label').whereIn('type', types).where('is_active', 1).orderBy('id')) as Row[];
+  const out: Row[] = [];
+  for (const o of rows) {
+    const cfg = (await ctx.db('oauth_config').select('icon_class').where('service_id', Number(o.id)).first().catch(() => undefined)) as Row | undefined;
+    out.push({
+      path: `user/session?service=${String(o.name).toLowerCase()}`, name: o.name, label: o.label,
+      verb: ['GET', 'POST'], type: o.type, icon_class: cfg?.icon_class ?? null,
+    });
+  }
+  return out;
+}
+
 /** system/environment: lo que necesita la pantalla de login y, para admins, datos de la plataforma. */
 export class EnvironmentResource extends BaseRestResource {
   protected async handleGET(): Promise<unknown> {
@@ -124,7 +143,7 @@ export class EnvironmentResource extends BaseRestResource {
       authentication: {
         admin: { path: 'system/admin/session', verb: 'POST', payload },
         user: { path: 'user/session', verb: 'POST', payload },
-        oauth: [], adldap: [], saml: [],
+        oauth: await oauthLoginServices(this.ctx), adldap: [], saml: [],
         allow_open_registration: openReg,
         open_reg_email_service_id: openRegEmail,
         allow_forever_sessions: cfg.allowForeverSessions,

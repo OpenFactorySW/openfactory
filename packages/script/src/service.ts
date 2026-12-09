@@ -1,5 +1,5 @@
 import {
-  BaseRestService, ServiceResponse, ServiceTypeGroups, toBool,
+  BaseRestService, ServiceCache, ServiceResponse, ServiceTypeGroups, toBool,
   type ConfigHandler, type HandlerContext, type Row, type ServiceInfo, type ServiceTypeDef,
 } from '@openfactory/core';
 import { catalogEntry, serviceDoc } from '@openfactory/system';
@@ -69,8 +69,7 @@ export function scriptConfigHandler(type: string): ConfigHandler {
   };
 }
 
-/** Caché de respuestas GET por servicio (cache_enabled / cache_ttl). */
-const responseCache = new Map<string, { until: number; response: ServiceResponse }>();
+interface CachedResponse { content: unknown; status: number; contentType: string; headers: Record<string, string> }
 
 export class ScriptService extends BaseRestService {
   private get cfg(): Row { return (this.info.config ?? {}) as Row; }
@@ -114,12 +113,14 @@ export class ScriptService extends BaseRestService {
       return new ServiceResponse({ success: true }, 202);
     }
 
+    // Caché de respuestas GET (cache_enabled / cache_ttl en minutos), en la caché de la plataforma.
     let cacheKey: string | null = null;
+    const cache = new ServiceCache(this.ctx.platform, this.info.name);
     if (toBool(cfg.cache_enabled) && this.action === 'GET') {
       const params = Object.entries(this.request.params ?? {}).filter(([k]) => k !== '_').map(([k, v]) => `${k}=${v}`).sort().join('&');
-      cacheKey = `${this.info.name}:${this.resourcePath}:${params}`;
-      const hit = responseCache.get(cacheKey);
-      if (hit && hit.until > Date.now()) return hit.response;
+      cacheKey = `${this.resourcePath}:${params}`;
+      const hit = await cache.get<CachedResponse>(cacheKey);
+      if (hit) return new ServiceResponse(hit.content, hit.status, hit.contentType, hit.headers);
     }
 
     let result = await handleScript(identifier, String(cfg.content ?? ''), this.info.type, scriptConfig, data, this.ctx);
@@ -133,9 +134,9 @@ export class ScriptService extends BaseRestService {
     } else {
       response = new ServiceResponse(result);
     }
-    if (cacheKey) {
-      const ttl = Number(cfg.cache_ttl ?? 0) || 0;
-      responseCache.set(cacheKey, { until: Date.now() + (ttl > 0 ? ttl * 1000 : 365 * 86400000), response });
+    if (cacheKey && !Buffer.isBuffer(response.content)) {
+      const c: CachedResponse = { content: response.content, status: response.status, contentType: response.contentType, headers: response.headers };
+      await cache.put(cacheKey, c, Number(cfg.cache_ttl ?? 0) || 0);
     }
     return response;
   }
@@ -157,8 +158,5 @@ export function scriptServiceType(name: string): ServiceTypeDef {
   };
 }
 
-/** Limpia la caché de respuestas de un servicio (al editarlo). */
-export function purgeScriptCache(service?: string): void {
-  if (!service) { responseCache.clear(); return; }
-  for (const k of responseCache.keys()) if (k.startsWith(`${service}:`)) responseCache.delete(k);
-}
+/** Compatibilidad: la caché de respuestas ahora vive en la caché de la plataforma y se vacía al purgar el servicio. */
+export function purgeScriptCache(_service?: string): void { /* sin efecto */ }

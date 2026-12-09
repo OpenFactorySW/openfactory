@@ -2,9 +2,9 @@
 
 Reimplementación de DreamFactory 2.14.2 en Node.js y TypeScript. Mantiene la API REST `/api/v2`, el esquema de la base de sistema (54 tablas), el formato de errores y las sesiones JWT, de modo que los clientes y la app de administración existentes puedan seguir funcionando.
 
-No usa código de los paquetes propietarios de DreamFactory. Los conectores propietarios (SQL Server, Oracle, DB2, Informix, SQL Anywhere, MemSQL) se escribieron desde cero; Firebird toma la lectura del catálogo de df-firebird (Apache-2.0).
+No usa código de los paquetes propietarios de DreamFactory. Los conectores propietarios (SQL Server, Oracle, DB2, Informix, SQL Anywhere, MemSQL) y SOAP se escribieron desde cero; Firebird toma la lectura del catálogo de df-firebird (Apache-2.0). Caché, servicios web HTTP y OAuth siguen el comportamiento de df-cache, df-rws y df-oauth (Apache-2.0), reescritos en TypeScript.
 
-## Estado: fase 5
+## Estado: fase 6
 
 | Pieza | Estado |
 |---|---|
@@ -30,7 +30,10 @@ No usa código de los paquetes propietarios de DreamFactory. Los conectores prop
 | Invitaciones, registro abierto con confirmación y reseteo de contraseña por correo | Listo |
 | `system/package` (exportar e importar paquetes, también cifrados), `system/import` (CSV a tabla) y paquetes de app `.dfpkg` (`system/app`) | Listo |
 | Formatos XML y CSV en peticiones y respuestas | Listo |
-| Scripts guardados en Git (GitHub, GitLab, Bitbucket), OAuth, servicios web remotos, caché y NoSQL | Fases siguientes |
+| Caché: servicios `cache_local`, `cache_redis` y `cache_memcached`; caché de respuestas en SQL, scripts y servicios web (`cache_enabled`, `cache_ttl`) | Listo |
+| Servicios web remotos: HTTP (`rws`) con parámetros, encabezados, opciones cURL, proxy, enlaces y documento OpenAPI; SOAP (`soap`) con WSDL, WSSE, Basic y encabezados SOAP | Listo |
+| OAuth: `oauth_github`, `oauth_google`, `oauth_facebook`, `oauth_linkedin`, `oauth_microsoft-live`, `oauth_bitbucket` y `oauth_twitter`; login por redirección, callback, `sso` y botones en la pantalla de login | Listo |
+| Scripts guardados en Git (GitHub, GitLab, Bitbucket), LDAP/AD, SAML y NoSQL | Fases siguientes |
 
 Prueba de contrato contra la instancia PHP de referencia:
 
@@ -44,6 +47,11 @@ Prueba de contrato contra la instancia PHP de referencia:
 | fase4 archivos (local, más S3, SFTP, FTP y WebDAV contra emuladores) | 54 de 56 | 2 errores de DF 2.14 sobre PHP 8 |
 | fase4 email (SMTP, invitaciones, registro, reseteo) | 46 de 46 | Los correos enviados también se comparan uno a uno |
 | fase4 paquetes (exportar, importar, cifrados, `.dfpkg`, CSV) | 41 de 46 | 5: archivos propios del almacenamiento de DF, tamaño del zip, `constraints`, sobrescritura (DF no aplica claves foráneas en SQLite) y descarga de app (500 en PHP 8) |
+
+| fase6 caché (local y Redis) | 57 de 57 | |
+| fase6 servicios web HTTP (`rws`, contra un servidor HTTP simulado) | 36 de 38 | 2: DF 2.14 no toma `base_url` del documento OpenAPI |
+| fase6 OAuth (configuración, redirecciones, errores, environment) | 26 de 27 | 1: LinkedIn retiró los permisos que pide DF |
+| fase6 formatos XML y CSV | 20 de 21 | 1: XML mal formado (DF responde 500 "Server Error") |
 
 Azure Blob se revisó solo con el compilador, no contra un servidor Azure o Azurite. Los paquetes que exporta OpenFactory se importan en DreamFactory 2.14 y al revés (se probó en ambos sentidos); el manifiesto declara `df_version` 2.14.2.
 
@@ -68,6 +76,44 @@ Notas por motor:
 - **Oracle**: modo Thin de oracledb; la conexión acepta `service_name`, `sid` o un descriptor `tns`.
 - **SQL Anywhere**: instalar `sqlanywhere` con `pnpm --filter @openfactory/sqldb add sqlanywhere`; necesita las bibliotecas cliente de SAP en el equipo.
 - Después de actualizar, correr `pnpm install` para traer tedious, oracledb y node-firebird.
+
+## Fase 6: caché, servicios web y OAuth
+
+Después de actualizar, correr `pnpm install` (agrega ioredis, memjs, undici, soap y yaml).
+
+### Caché
+
+`CACHE_DRIVER` elige el almacén de la plataforma: `file` (por defecto, en `CACHE_PATH`), `array` o `memory`, `redis` o `memcached`. Redis usa `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` y `REDIS_DATABASE`; Memcached usa `MEMCACHED_HOST`, `MEMCACHED_PORT`, `MEMCACHED_USERNAME` y `MEMCACHED_PASSWORD`. `CACHE_PREFIX` (por defecto `openfactory:`) separa las claves si el servidor se comparte. Los TTL van en minutos, como en DreamFactory. Un servicio `cache_local` puede elegir otro almacén con `store` (`file`, `array`, `redis` o `memcached`).
+
+### Servicios web
+
+- **HTTP (`rws`)**: igual que df-rws. La respuesta remota se negocia contra `Accept` como en DF: XML y CSV se convierten a JSON, texto plano pasa tal cual y lo que no se puede convertir responde 400.
+- **SOAP (`soap`)**: `wsdl` (obligatorio), `endpoint` para cambiar la dirección del WSDL, `options` (`login`/`password` para Basic, `wsse_username`/`wsse_password` para WS-Security, `timeout`, `headers` HTTP) y `headers` (encabezados SOAP: `name`, `namespace`, `data`). `GET /api/v2/{servicio}` lista las operaciones; `GET` o `POST /api/v2/{servicio}/{operación}` la llama con los argumentos del query o del cuerpo. Un SOAP Fault responde 400 (Client) o 500 (Server) con `faultcode` y `detail` en `context`.
+
+### OAuth
+
+1. Crear la app en el proveedor (GitHub, Google, Facebook, LinkedIn, Microsoft, Bitbucket o Twitter/X) y registrar como URL de retorno la página que va a terminar el login (por ejemplo la app de administración).
+2. Crear el servicio `oauth_*` con `client_id`, `client_secret`, `redirect_url` (la misma URL registrada), y opcionalmente `default_role` y el mapa de app a rol.
+3. El cliente llama `GET /api/v2/user/session?service={nombre}` (con `X-Requested-With: XMLHttpRequest` devuelve la URL en JSON; sin él, redirige). El proveedor vuelve a `redirect_url` con `code` y `state`, y el cliente termina con `POST /api/v2/user/session?oauth_callback=true` enviando esos parámetros. La respuesta es la sesión normal más `oauth_token` (e `id_token` si el proveedor lo da).
+4. `POST /api/v2/{servicio}/sso` con una respuesta de token (`access_token`, `token_type`...) inicia sesión sin redirección.
+
+El usuario se crea la primera vez con el correo `usuario+servicio@dominio` (o `id+servicio@servicio.com` si el proveedor no da correo) y `oauth_provider`. Cada URL del proveedor se puede cambiar con `OAUTH_<PROVEEDOR>_<AUTH|TOKEN|USER|EMAILS|REQUEST>_URL` (por ejemplo `OAUTH_GITHUB_TOKEN_URL`), y `custom_provider` en Microsoft usa `MS_LIVE_AUTH_URL`, `MS_LIVE_TOKEN_URL` y `MS_LIVE_USER_URL` como DF.
+
+### Qué se probó y cómo
+
+- Caché, `rws`, OAuth y formatos: contra DreamFactory 2.14 (tabla de arriba). Redis en Docker; los servicios web contra `packages/contract-tests/mocks/http-mock.mjs`.
+- Memcached y `cache_local` con `store` redis/memcached: a mano contra servidores reales en Docker (el PHP de referencia no tiene la extensión memcached).
+- SOAP: `scripts/smoke-soap.sh` contra `mocks/soap-mock.mjs` (operaciones, fault, WSSE, Basic, encabezado SOAP, caché, WSDL inválido). La instalación de referencia no tiene df-soap, así que no hay comparación contra DF.
+- Login OAuth completo (callback, usuario sombra, roles, `sso`, OAuth 1.0a de Twitter): `scripts/smoke-oauth.sh` contra `mocks/oauth-mock.mjs`; la firma OAuth 1.0a se verifica también con el ejemplo de la documentación de Twitter (`pnpm test`). No se probó contra los proveedores reales: hace falta registrar una app en cada uno.
+
+### Diferencias intencionales (fase 6)
+
+- Los parámetros de query de `rws` se reenvían decodificados una sola vez (DF los codifica dos veces).
+- `rws` toma `base_url` del documento OpenAPI del servicio si no está configurado (DF 2.14 no puede).
+- Crear o editar un servicio es una transacción: si la configuración falla, no queda el servicio a medias.
+- OAuth usa los endpoints vigentes donde DF usa los retirados: GitHub manda el token en el encabezado, Google usa `oauth2.googleapis.com` y `userinfo` v2, LinkedIn usa "Sign In with LinkedIn" (OpenID Connect, permisos `openid profile email`) y Bitbucket usa OAuth 2 y la API 2.0 (DF usa OAuth 1 contra la API 1.0, que ya no existe).
+- El error de `Accept` no soportado muestra el contenido con el formato de `print_r` igual que DF.
+- Login con LDAP/AD responde 501 por ahora.
 
 ## Requisitos
 
@@ -148,6 +194,9 @@ packages/
   script/        motores de script, scripts de eventos y servicios de script
   file/          servicios de archivos (local, S3, Azure, SFTP, FTP, WebDAV)
   email/         servicios de email y transportes
+  cache/         servicios de caché
+  remote/        servicios web HTTP (rws) y SOAP
+  oauth/         servicios OAuth y login con proveedores externos
   package/       exportar e importar paquetes, import CSV y paquetes de app .dfpkg
   contract-tests/ comparación de respuestas contra DreamFactory PHP
 tools/           generadores

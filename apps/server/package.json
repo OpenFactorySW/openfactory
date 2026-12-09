@@ -10,6 +10,9 @@
     "@openfactory/script": "workspace:*",
     "@openfactory/file": "workspace:*",
     "@openfactory/email": "workspace:*",
-    "@openfactory/package": "workspace:*"
+    "@openfactory/package": "workspace:*",
+    "@openfactory/cache": "workspace:*",
+    "@openfactory/remote": "workspace:*",
+    "@openfactory/oauth": "workspace:*"
   }
 }

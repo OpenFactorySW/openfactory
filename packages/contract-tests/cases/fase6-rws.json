@@ -1,0 +1,453 @@
+[
+ {
+  "name": "crear servicio web",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "web",
+     "label": "Web",
+     "type": "rws",
+     "is_active": true,
+     "config": {
+      "base_url": "http://127.0.0.1:7070",
+      "headers": [
+       {
+        "name": "X-Custom",
+        "value": "fijo",
+        "pass_from_client": false,
+        "action": 31
+       },
+       {
+        "name": "X-Pass",
+        "value": "",
+        "pass_from_client": true,
+        "action": 31
+       }
+      ],
+      "parameters": [
+       {
+        "name": "extra",
+        "value": "uno",
+        "exclude": false,
+        "outbound": true,
+        "cache_key": true,
+        "action": 1
+       },
+       {
+        "name": "secreto",
+        "value": "",
+        "exclude": true,
+        "outbound": true,
+        "cache_key": true,
+        "action": 31
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "leer servicio web",
+  "method": "GET",
+  "path": "/api/v2/system/service/8",
+  "auth": "admin"
+ },
+ {
+  "name": "web get eco",
+  "method": "GET",
+  "path": "/api/v2/web/echo/a/b",
+  "auth": "admin",
+  "query": {
+   "x": "1",
+   "y": "dos"
+  }
+ },
+ {
+  "name": "web get excluido y vacio",
+  "method": "GET",
+  "path": "/api/v2/web/echo",
+  "auth": "admin",
+  "query": {
+   "secreto": "1",
+   "z": "",
+   "cero": "0"
+  }
+ },
+ {
+  "name": "web post json",
+  "method": "POST",
+  "path": "/api/v2/web/echo",
+  "auth": "admin",
+  "body": {
+   "a": 1
+  }
+ },
+ {
+  "name": "web post texto",
+  "method": "POST",
+  "path": "/api/v2/web/echo",
+  "auth": "admin",
+  "raw": "hola",
+  "contentType": "text/plain"
+ },
+ {
+  "name": "web put json",
+  "method": "PUT",
+  "path": "/api/v2/web/echo/1",
+  "auth": "admin",
+  "body": {
+   "b": [
+    1,
+    2
+   ]
+  }
+ },
+ {
+  "name": "web patch json",
+  "method": "PATCH",
+  "path": "/api/v2/web/echo/1",
+  "auth": "admin",
+  "body": {
+   "c": true
+  }
+ },
+ {
+  "name": "web delete",
+  "method": "DELETE",
+  "path": "/api/v2/web/echo/1",
+  "auth": "admin"
+ },
+ {
+  "name": "web header del cliente",
+  "method": "GET",
+  "path": "/api/v2/web/echo",
+  "auth": "admin",
+  "headers": {
+   "X-Pass": "del cliente"
+  }
+ },
+ {
+  "name": "web texto",
+  "method": "GET",
+  "path": "/api/v2/web/text",
+  "auth": "admin"
+ },
+ {
+  "name": "web html",
+  "method": "GET",
+  "path": "/api/v2/web/html",
+  "auth": "admin"
+ },
+ {
+  "name": "web xml",
+  "method": "GET",
+  "path": "/api/v2/web/xml",
+  "auth": "admin"
+ },
+ {
+  "name": "web 404 remoto",
+  "method": "GET",
+  "path": "/api/v2/web/status/404",
+  "auth": "admin"
+ },
+ {
+  "name": "web 500 remoto texto",
+  "method": "GET",
+  "path": "/api/v2/web/status/500text",
+  "auth": "admin"
+ },
+ {
+  "name": "web redireccion",
+  "method": "GET",
+  "path": "/api/v2/web/redirect",
+  "auth": "admin"
+ },
+ {
+  "name": "web sin contenido",
+  "method": "GET",
+  "path": "/api/v2/web/empty",
+  "auth": "admin"
+ },
+ {
+  "name": "web raiz",
+  "method": "GET",
+  "path": "/api/v2/web",
+  "auth": "admin"
+ },
+ {
+  "name": "web access list",
+  "method": "GET",
+  "path": "/api/v2/web",
+  "auth": "admin",
+  "query": {
+   "as_access_list": "true"
+  }
+ },
+ {
+  "name": "crear servicio webc",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "webc",
+     "label": "Webc",
+     "type": "rws",
+     "is_active": true,
+     "config": {
+      "base_url": "http://127.0.0.1:7070",
+      "cache_enabled": true,
+      "cache_ttl": 5
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "webc contador 1",
+  "method": "GET",
+  "path": "/api/v2/webc/counter",
+  "auth": "admin"
+ },
+ {
+  "name": "webc contador 2 en cache",
+  "method": "GET",
+  "path": "/api/v2/webc/counter",
+  "auth": "admin"
+ },
+ {
+  "name": "webc contador otra clave",
+  "method": "GET",
+  "path": "/api/v2/webc/counter",
+  "auth": "admin",
+  "query": {
+   "x": "1"
+  }
+ },
+ {
+  "name": "crear servicio webl",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "webl",
+     "label": "Webl",
+     "type": "rws",
+     "is_active": true,
+     "config": {
+      "base_url": "http://127.0.0.1:7070",
+      "replace_link": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "webl enlaces",
+  "method": "GET",
+  "path": "/api/v2/webl/links",
+  "auth": "admin"
+ },
+ {
+  "name": "crear servicio nobase",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "nobase",
+     "label": "Nobase",
+     "type": "rws",
+     "is_active": true,
+     "config": {
+      "base_url": ""
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "nobase llamada",
+  "method": "GET",
+  "path": "/api/v2/nobase/x",
+  "auth": "admin"
+ },
+ {
+  "name": "crear servicio down",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "down",
+     "label": "Down",
+     "type": "rws",
+     "is_active": true,
+     "config": {
+      "base_url": "http://127.0.0.1:7999"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "down llamada",
+  "method": "GET",
+  "path": "/api/v2/down/x",
+  "auth": "admin"
+ },
+ {
+  "name": "crear rws doc",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "webdoc",
+     "label": "Webdoc",
+     "type": "rws",
+     "is_active": true,
+     "config": {
+      "base_url": ""
+     },
+     "service_doc_by_service_id": [
+      {
+       "format": 0,
+       "content": "{\"swagger\": \"2.0\", \"info\": {\"title\": \"Doc\", \"version\": \"1.0\"}, \"host\": \"127.0.0.1:7070\", \"schemes\": [\"http\"], \"basePath\": \"/echo\", \"paths\": {\"/users\": {\"get\": {\"responses\": {}}}, \"/users/{id}\": {\"get\": {\"responses\": {}}}}}"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "name": "webdoc llamada",
+  "method": "GET",
+  "path": "/api/v2/webdoc/users/5",
+  "auth": "admin",
+  "known": "DreamFactory 2.14 no toma base_url del documento OpenAPI (lee el documento antes de tenerlo); OpenFactory sí"
+ },
+ {
+  "name": "webdoc access list",
+  "method": "GET",
+  "path": "/api/v2/webdoc",
+  "auth": "admin",
+  "query": {
+   "as_access_list": "true"
+  },
+  "known": "DreamFactory 2.14 responde 500 sin base_url; OpenFactory lista las rutas del documento"
+ },
+ {
+  "name": "rws parametros invalidos",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "badp",
+     "label": "B",
+     "type": "rws",
+     "is_active": true,
+     "config": {
+      "base_url": "http://127.0.0.1:7070",
+      "parameters": "x"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "crear servicio badopt",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "badopt",
+     "label": "Badopt",
+     "type": "rws",
+     "is_active": true,
+     "config": {
+      "base_url": "http://127.0.0.1:7070",
+      "options": {
+       "FOO_BAR": "1"
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "rws opcion invalida",
+  "method": "GET",
+  "path": "/api/v2/badopt/echo",
+  "auth": "admin"
+ },
+ {
+  "name": "lookup para rws",
+  "method": "POST",
+  "path": "/api/v2/system/lookup",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "clave",
+     "value": "valor-lookup",
+     "private": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "crear servicio webk",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "webk",
+     "label": "Webk",
+     "type": "rws",
+     "is_active": true,
+     "config": {
+      "base_url": "http://127.0.0.1:7070",
+      "headers": [
+       {
+        "name": "X-Lookup",
+        "value": "{clave}",
+        "action": 31
+       }
+      ],
+      "parameters": [
+       {
+        "name": "k",
+        "value": "{clave}",
+        "outbound": true,
+        "action": 31
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "webk lookup",
+  "method": "GET",
+  "path": "/api/v2/webk/echo",
+  "auth": "admin"
+ }
+]

@@ -1,5 +1,5 @@
 import {
-  ApiOptions, BadRequestException, BaseRestResource, VerbsMask, type Knex, type Row,
+  ApiOptions, BadRequestException, BaseRestResource, ServiceCache, VerbsMask, toBool, type Knex, type Row,
 } from '@openfactory/core';
 import type { SqlConnection } from '../connection.ts';
 import { TableAccess, printR, splitList } from '../records.ts';
@@ -85,6 +85,30 @@ export class TableResource extends SqlResource {
       return { resource: names.map((name) => ({ name })) };
     }
     const t = await this.access_();
+    // Caché de lecturas (cache_enabled / cache_ttl del servicio), con las claves de BaseDbTableResource.
+    const cfg = (this.service.info.config ?? {}) as Row;
+    const records0 = unwrapRecords(this.request.payload);
+    const cacheable = toBool(cfg.cache_enabled) && !this.request.paramBool('count_only') && !(records0.length && !this.request.param(ApiOptions.IDS));
+    let cacheKey = '';
+    const cache = new ServiceCache(this.ctx.platform, this.service.info.name);
+    if (cacheable) {
+      const params = Object.entries(this.request.params)
+        .map(([k, v]) => [k.toLowerCase(), v] as const)
+        .filter(([k, v]) => k !== '_' && !(k === ApiOptions.FIELDS && v === '*') && v !== undefined)
+        .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+        .map(([k, v]) => `${k}=${v}`).join('&');
+      cacheKey = t.table.name.toLowerCase() + (this.recordId ? `:${this.recordId}` : '') + (params ? `:${params}` : '');
+      if (!this.request.paramBool('refresh')) {
+        const hit = await cache.get<unknown>(cacheKey);
+        if (hit !== undefined && hit !== null) return hit;
+      }
+    }
+    const result = await this.readRecords(t);
+    if (cacheKey) await cache.put(cacheKey, result, Number(cfg.cache_ttl ?? 0) || 0);
+    return result;
+  }
+
+  private async readRecords(t: TableAccess): Promise<unknown> {
     if (this.recordId) return t.byId(this.recordId, this.request);
     if (this.request.paramBool('count_only')) return t.count(this.request);
     const ids = this.request.param(ApiOptions.IDS);
