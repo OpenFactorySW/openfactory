@@ -26,6 +26,9 @@ importers:
       '@openfactory/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@openfactory/script':
+        specifier: workspace:*
+        version: link:../../packages/script
       '@openfactory/sqldb':
         specifier: workspace:*
         version: link:../../packages/sqldb
@@ -38,6 +41,9 @@ importers:
       '@openfactory/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@openfactory/script':
+        specifier: workspace:*
+        version: link:../../packages/script
       '@openfactory/sqldb':
         specifier: workspace:*
         version: link:../../packages/sqldb
@@ -74,6 +80,18 @@ importers:
       pg:
         specifier: ^8.0.0
         version: 8.23.1
+
+  packages/script:
+    dependencies:
+      '@openfactory/core':
+        specifier: workspace:*
+        version: link:../core
+      '@openfactory/system':
+        specifier: workspace:*
+        version: link:../system
+      esbuild:
+        specifier: ^0.28.0
+        version: 0.28.2
 
   packages/sqldb:
     dependencies:

@@ -18,6 +18,8 @@ export class Platform {
   readonly events = new EventBus();
   readonly services: ServiceManager;
   readonly host = hostname();
+  /** URL local del propio servidor (la usan los scripts externos para llamar a la API). */
+  localUrl = 'http://127.0.0.1:8080';
 
   constructor(readonly config: AppConfig, opts: { db?: Knex; cache?: CacheStore } = {}) {
     setErrorEscaping(config.escapeErrorMessages);

@@ -169,23 +169,6 @@ export class CacheResource extends BaseRestResource {
   }
 }
 
-/** system/event: lista de eventos generados (por ahora los del servicio system). */
-export class EventResource extends BaseRestResource {
-  protected async handleGET(): Promise<unknown> {
-    const svc = this.service as unknown as { resources(): { name: string; readOnly?: boolean }[]; info: { name: string } };
-    const base = svc.info.name;
-    const events: string[] = [`${base}.get`];
-    for (const r of svc.resources()) {
-      const n = `${base}.${r.name.replace(/\//g, '.')}`;
-      const verbs = r.readOnly ? ['get'] : ['get', 'post', 'patch', 'put', 'delete'];
-      for (const v of verbs) events.push(`${n}.${v}`);
-      if (!r.readOnly && !r.name.includes('/')) for (const v of ['get', 'patch', 'put', 'delete']) events.push(`${n}.{id}.${v}`);
-    }
-    if (this.request.paramBool(ApiOptions.AS_LIST)) return { [WRAPPER]: events };
-    return { [WRAPPER]: [{ name: base, type: 'service', endpoints: events }] };
-  }
-}
-
 /** system/import y system/package: llegan en una fase posterior. */
 export class NotYetResource extends BaseRestResource {
   protected async processRequest(): Promise<unknown> {
