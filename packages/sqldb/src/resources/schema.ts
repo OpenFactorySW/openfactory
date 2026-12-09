@@ -2,7 +2,7 @@ import { ApiOptions, BadRequestException, NotFoundException, type Row } from '@o
 import { Ddl } from '../ddl.ts';
 import { splitList } from '../records.ts';
 import type { TableSchema } from '../types.ts';
-import { NO_RECORDS, SqlResource, unwrapRecords } from './table.ts';
+import { NO_RECORDS, SqlResource, dfEventTargets, unwrapRecords } from './table.ts';
 
 function pick(row: Row, fields: string[]): Row {
   if (!fields.length || fields.includes('*')) return row;
@@ -18,11 +18,9 @@ export class SchemaResource extends SqlResource {
   private get sub(): string { return this.resourceParts[1] ?? ''; }
   private get subId(): string { return this.resourceParts.slice(2).join('/'); }
 
-  protected eventBase(): string {
-    const base = `${this.service.info.name}._schema`;
-    return this.tableName ? `${base}.${this.tableName}` : base;
+  protected eventTargets(): { name: string; resource: string }[] {
+    return dfEventTargets(`${this.service.info.name}._schema`, this.resourceParts, '{table_name}', '{field}');
   }
-  protected eventResource(): string { return this.resourceParts.slice(1).join('/'); }
 
   private checkSub(): void {
     if (this.sub && this.sub !== '_field' && this.sub !== '_related') {

@@ -92,11 +92,23 @@ export abstract class RestHandler {
   protected abstract eventBase(): string;
   protected eventResource(): string { return this.resourcePath; }
 
+  /**
+   * Eventos que dispara este manejador. Normalmente uno; los recursos de tablas disparan además
+   * el evento genérico ({table_name}) y el específico (nombre real), igual que DreamFactory.
+   */
+  protected eventTargets(): { name: string; resource: string }[] {
+    return [{ name: this.eventBase(), resource: this.eventResource() }];
+  }
+
   protected async fire(suffix: 'pre_process' | 'post_process' | null, response?: ServiceResponse): Promise<ServiceResponse | undefined> {
-    const name = eventName(this.eventBase(), '', this.request.method, suffix ?? undefined);
-    const ev = { name, resource: this.eventResource(), request: this.request, response, session: this.ctx.session };
-    await this.ctx.platform.events.emit(ev);
-    return ev.response;
+    let resp = response;
+    for (const t of this.eventTargets()) {
+      const name = eventName(t.name, '', this.request.method, suffix ?? undefined);
+      const ev = { name, resource: t.resource, request: this.request, response: resp, session: this.ctx.session, ctx: this.ctx, final: suffix === null };
+      await this.ctx.platform.events.emit(ev);
+      resp = ev.response;
+    }
+    return resp;
   }
 
   protected getPayload<T = Record<string, unknown>>(key?: string, def?: unknown): T {

@@ -10,10 +10,11 @@ import {
 import { AdminPasswordResource, AdminProfileResource, AdminSessionResource } from './resources/session.ts';
 import { AdminResource, UserResource } from './resources/users.ts';
 import {
-  CacheResource, ConstantResource, EnvironmentResource, EventResource, NotYetResource,
+  CacheResource, ConstantResource, EnvironmentResource, NotYetResource,
   ScriptTypeResource, ServiceResource, ServiceTypeResource,
 } from './resources/misc.ts';
 import { catalogEntry } from './catalog.ts';
+import { EventResource, EventScriptResource } from './resources/scripts.ts';
 
 // Se instancian para que sus reglas apliquen al guardar relaciones anidadas.
 void roleServiceAccessModel; void userAppRoleModel;
@@ -42,7 +43,7 @@ export const SYSTEM_RESOURCES: ResourceEntry[] = [
   R('service', 'Services', 'Allows configuration of services.', ServiceResource as never),
   R('service_type', 'Service Types', 'Read-only system service types.', ServiceTypeResource as never, { readOnly: true }),
   R('script_type', 'Script Types', 'Read-only system scripting types.', ScriptTypeResource as never, { readOnly: true }),
-  R('event_script', 'Event Scripts', 'Allows registering server-side scripts to system generated events.', NotYetResource as never),
+  R('event_script', 'Event Scripts', 'Allows registering server-side scripts to system generated events.', EventScriptResource as never),
   R('user', 'User Management', 'Allows user management capability.', UserResource as never),
 ];
 

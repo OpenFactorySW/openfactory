@@ -13,6 +13,7 @@ export * from './api-docs.ts';
 export * from './resources/session.ts';
 export * from './resources/users.ts';
 export * from './resources/misc.ts';
+export * from './resources/scripts.ts';
 
 /**
  * Registra el servicio system y, para el resto del catálogo de DreamFactory,

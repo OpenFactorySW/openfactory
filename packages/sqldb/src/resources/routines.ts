@@ -1,6 +1,6 @@
 import { ApiOptions, BadRequestException, NotFoundException, type Row } from '@openfactory/core';
 import type { Routine } from '../types.ts';
-import { SqlResource } from './table.ts';
+import { SqlResource, dfEventTargets } from './table.ts';
 
 /** Parámetros que no se pasan a la rutina. */
 const RESERVED = new Set(['api_key', 'session_token', 'wrapper', 'returns', 'schema', 'refresh', 'as_list', 'fields', 'method']);
@@ -11,6 +11,11 @@ const RESERVED = new Set(['api_key', 'session_token', 'wrapper', 'returns', 'sch
  */
 abstract class RoutineResource extends SqlResource {
   protected abstract readonly kind: 'procedure' | 'function';
+
+  protected eventTargets(): { name: string; resource: string }[] {
+    const k = this.kind === 'procedure' ? ['_proc', '{procedure_name}'] : ['_func', '{function_name}'];
+    return dfEventTargets(`${this.service.info.name}.${k[0]}`, this.resourceParts, k[1], null);
+  }
 
   private async routines(): Promise<Routine[]> {
     const conn = await this.conn();

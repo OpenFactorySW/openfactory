@@ -1,0 +1,443 @@
+[
+  {
+    "name": "tipos de script",
+    "method": "GET",
+    "path": "/api/v2/system/script_type",
+    "auth": "admin",
+    "known": "OpenFactory agrega el tipo typescript"
+  },
+  {
+    "name": "scripts vacio",
+    "method": "GET",
+    "path": "/api/v2/system/event_script",
+    "auth": "admin",
+    "query": {
+      "as_list": "true"
+    }
+  },
+  {
+    "name": "script inexistente",
+    "method": "GET",
+    "path": "/api/v2/system/event_script/db._table.get.pre_process",
+    "auth": "admin"
+  },
+  {
+    "name": "crear tabla",
+    "method": "POST",
+    "path": "/api/v2/db/_schema",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "name": "t1",
+          "field": [
+            {
+              "name": "id",
+              "type": "id"
+            },
+            {
+              "name": "n",
+              "type": "string",
+              "allow_null": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "crear registros",
+    "method": "POST",
+    "path": "/api/v2/db/_table/t1",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "n": "a"
+        },
+        {
+          "n": "b"
+        }
+      ]
+    }
+  },
+  {
+    "name": "eventos db",
+    "method": "GET",
+    "path": "/api/v2/system/event",
+    "auth": "admin",
+    "query": {
+      "service": "db",
+      "scriptable": "true"
+    }
+  },
+  {
+    "name": "eventos db sin scriptable",
+    "method": "GET",
+    "path": "/api/v2/system/event",
+    "auth": "admin",
+    "query": {
+      "service": "db"
+    }
+  },
+  {
+    "name": "eventos system",
+    "method": "GET",
+    "path": "/api/v2/system/event",
+    "auth": "admin",
+    "query": {
+      "service": "system",
+      "scriptable": "true"
+    }
+  },
+  {
+    "name": "eventos lista",
+    "method": "GET",
+    "path": "/api/v2/system/event",
+    "auth": "admin",
+    "query": {
+      "as_list": "true"
+    }
+  },
+  {
+    "name": "crear script post",
+    "method": "POST",
+    "path": "/api/v2/system/event_script/db._table.{table_name}.get.post_process",
+    "auth": "admin",
+    "body": {
+      "name": "db._table.{table_name}.get.post_process",
+      "type": "php",
+      "content": "$event[\"response\"][\"content\"][\"extra\"] = \"php\";",
+      "is_active": true,
+      "allow_event_modification": true
+    }
+  },
+  {
+    "name": "leer script",
+    "method": "GET",
+    "path": "/api/v2/system/event_script/db._table.{table_name}.get.post_process",
+    "auth": "admin"
+  },
+  {
+    "name": "actualizar script",
+    "method": "POST",
+    "path": "/api/v2/system/event_script/db._table.{table_name}.get.post_process",
+    "auth": "admin",
+    "body": {
+      "name": "db._table.{table_name}.get.post_process",
+      "type": "php",
+      "content": "$event[\"response\"][\"content\"][\"extra\"] = \"php\";",
+      "is_active": true,
+      "allow_event_modification": true
+    }
+  },
+  {
+    "name": "listar scripts",
+    "method": "GET",
+    "path": "/api/v2/system/event_script",
+    "auth": "admin"
+  },
+  {
+    "name": "listar con post_process",
+    "method": "GET",
+    "path": "/api/v2/db/_table/t1",
+    "auth": "admin"
+  },
+  {
+    "name": "crear script pre filtro",
+    "method": "POST",
+    "path": "/api/v2/system/event_script/db._table.t1.get.pre_process",
+    "auth": "admin",
+    "body": {
+      "type": "php",
+      "content": "$event[\"request\"][\"parameters\"][\"filter\"] = \"n = 'b'\";",
+      "is_active": true,
+      "allow_event_modification": true,
+      "name": "db._table.t1.get.pre_process"
+    }
+  },
+  {
+    "name": "listar con pre_process",
+    "method": "GET",
+    "path": "/api/v2/db/_table/t1",
+    "auth": "admin"
+  },
+  {
+    "name": "crear script pre corta",
+    "method": "POST",
+    "path": "/api/v2/system/event_script/db._table.t1.{id}.get.pre_process",
+    "auth": "admin",
+    "body": {
+      "type": "php",
+      "content": "return [\"response\" => [\"content\" => [\"hola\" => \"mundo\"], \"status_code\" => 202]];",
+      "is_active": true,
+      "allow_event_modification": true,
+      "name": "db._table.t1.{id}.get.pre_process"
+    }
+  },
+  {
+    "name": "respuesta desde pre_process",
+    "method": "GET",
+    "path": "/api/v2/db/_table/t1/1",
+    "auth": "admin"
+  },
+  {
+    "name": "crear script excepcion",
+    "method": "POST",
+    "path": "/api/v2/system/event_script/db._table.t1.post.pre_process",
+    "auth": "admin",
+    "body": {
+      "type": "php",
+      "content": "throw new \\Exception(\"no se permite\");",
+      "is_active": true,
+      "allow_event_modification": false,
+      "name": "db._table.t1.post.pre_process"
+    }
+  },
+  {
+    "name": "script que lanza error",
+    "method": "POST",
+    "path": "/api/v2/db/_table/t1",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "n": "c"
+        }
+      ]
+    }
+  },
+  {
+    "name": "script sin modificacion",
+    "method": "POST",
+    "path": "/api/v2/system/event_script/db._table.t1.{id}.get.pre_process",
+    "auth": "admin",
+    "body": {
+      "type": "php",
+      "content": "return [\"response\" => [\"content\" => [\"hola\" => \"mundo\"], \"status_code\" => 202]];",
+      "is_active": true,
+      "allow_event_modification": false,
+      "name": "db._table.t1.{id}.get.pre_process"
+    }
+  },
+  {
+    "name": "pre_process sin permiso de cambio",
+    "method": "GET",
+    "path": "/api/v2/db/_table/t1/2",
+    "auth": "admin"
+  },
+  {
+    "name": "script inactivo",
+    "method": "POST",
+    "path": "/api/v2/system/event_script/db._table.t1.post.pre_process",
+    "auth": "admin",
+    "body": {
+      "type": "php",
+      "content": "throw new \\Exception(\"no se permite\");",
+      "is_active": false,
+      "name": "db._table.t1.post.pre_process"
+    }
+  },
+  {
+    "name": "crear con script inactivo",
+    "method": "POST",
+    "path": "/api/v2/db/_table/t1",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "n": "c"
+        }
+      ]
+    }
+  },
+  {
+    "name": "script nodejs post",
+    "method": "POST",
+    "path": "/api/v2/system/event_script/db._table.t1.{id}.get.post_process",
+    "auth": "admin",
+    "body": {
+      "type": "nodejs",
+      "content": "event.response.content.node = true;",
+      "is_active": true,
+      "allow_event_modification": true,
+      "name": "db._table.t1.{id}.get.post_process"
+    }
+  },
+  {
+    "name": "respuesta con nodejs",
+    "method": "GET",
+    "path": "/api/v2/db/_table/t1/2",
+    "auth": "admin"
+  },
+  {
+    "name": "borrar script",
+    "method": "DELETE",
+    "path": "/api/v2/system/event_script/db._table.t1.{id}.get.post_process",
+    "auth": "admin"
+  },
+  {
+    "name": "servicio php",
+    "method": "POST",
+    "path": "/api/v2/system/service",
+    "auth": "admin",
+    "query": {
+      "fields": "name,type"
+    },
+    "body": {
+      "resource": [
+        {
+          "name": "calc",
+          "label": "Calc",
+          "type": "php",
+          "is_active": true,
+          "config": {
+            "content": "$api = $platform[\"api\"]; $get = $api->get; $r = $get(\"db/_table/t1\"); return [\"count\" => count($r[\"content\"][\"resource\"]), \"x\" => $event[\"request\"][\"parameters\"][\"x\"], \"resource\" => $event[\"resource\"]];"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "llamar servicio php",
+    "method": "GET",
+    "path": "/api/v2/calc/uno/dos",
+    "auth": "admin",
+    "query": {
+      "x": "5"
+    }
+  },
+  {
+    "name": "servicio nodejs",
+    "method": "POST",
+    "path": "/api/v2/system/service",
+    "auth": "admin",
+    "query": {
+      "fields": "name,type"
+    },
+    "body": {
+      "resource": [
+        {
+          "name": "nod",
+          "label": "Nod",
+          "type": "nodejs",
+          "is_active": true,
+          "config": {
+            "content": "return {a: 1, path: event.resource, verb: event.request.method};"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "llamar servicio nodejs",
+    "method": "POST",
+    "path": "/api/v2/nod/foo/bar",
+    "auth": "admin",
+    "body": {
+      "q": 1
+    }
+  },
+  {
+    "name": "servicio nodejs status",
+    "method": "POST",
+    "path": "/api/v2/system/service",
+    "auth": "admin",
+    "query": {
+      "fields": "name,type"
+    },
+    "body": {
+      "resource": [
+        {
+          "name": "nod2",
+          "label": "Nod2",
+          "type": "nodejs",
+          "is_active": true,
+          "config": {
+            "content": "event.setResponse({creado: true}, 201); return;"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "llamar nodejs status",
+    "method": "GET",
+    "path": "/api/v2/nod2",
+    "auth": "admin",
+    "known": "DreamFactory 2.14 responde 500 cuando el script llama a event.setResponse; OpenFactory devuelve la respuesta indicada"
+  },
+  {
+    "name": "servicio v8js",
+    "method": "POST",
+    "path": "/api/v2/system/service",
+    "auth": "admin",
+    "query": {
+      "fields": "name,type"
+    },
+    "body": {
+      "resource": [
+        {
+          "name": "v8",
+          "label": "V8",
+          "type": "v8js",
+          "is_active": true,
+          "config": {
+            "content": "return {v8: true, n: event.request.parameters.n};"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "llamar v8js",
+    "method": "GET",
+    "path": "/api/v2/v8",
+    "auth": "admin",
+    "query": {
+      "n": "3"
+    },
+    "known": "La instancia PHP de referencia no tiene la extensión v8js; OpenFactory ejecuta V8js con el motor V8 de Node"
+  },
+  {
+    "name": "servicio python",
+    "method": "POST",
+    "path": "/api/v2/system/service",
+    "auth": "admin",
+    "query": {
+      "fields": "name,type"
+    },
+    "body": {
+      "resource": [
+        {
+          "name": "py",
+          "label": "Py",
+          "type": "python",
+          "is_active": true,
+          "config": {
+            "content": "return {\"py\": True, \"n\": event.request.parameters.n}"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "llamar python",
+    "method": "GET",
+    "path": "/api/v2/py",
+    "auth": "admin",
+    "query": {
+      "n": "4"
+    },
+    "known": "DreamFactory 2.14 usa Python 2 con el paquete bunch; OpenFactory usa Python 3"
+  },
+  {
+    "name": "scripts al final",
+    "method": "GET",
+    "path": "/api/v2/system/event_script",
+    "auth": "admin",
+    "query": {
+      "as_list": "true"
+    }
+  }
+]

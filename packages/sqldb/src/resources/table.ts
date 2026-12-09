@@ -17,6 +17,16 @@ export function unwrapRecords(payload: unknown): Row[] {
   return v && typeof v === 'object' ? [v as Row] : [];
 }
 
+/**
+ * Eventos de DreamFactory para recursos por tabla: primero el genérico ({table_name}) y luego
+ * el del nombre real; con un segundo segmento se agrega su comodín ({id}, {field}).
+ */
+export function dfEventTargets(base: string, parts: string[], ident: string, second: string | null): { name: string; resource: string }[] {
+  if (parts.length === 0 || (parts.length > 2) || (parts.length === 2 && !second)) return [{ name: base, resource: parts.join('/') }];
+  if (parts.length === 1) return [{ name: `${base}.${ident}`, resource: parts[0] }, { name: `${base}.${parts[0]}`, resource: parts[0] }];
+  return [{ name: `${base}.${ident}.${second}`, resource: parts.join('/') }, { name: `${base}.${parts[0]}.${second}`, resource: parts[1] }];
+}
+
 /** Base de los recursos del servicio SQL: acceso a la conexión del servicio. */
 export abstract class SqlResource extends BaseRestResource {
   protected get sql(): SqlDbService { return this.service as unknown as SqlDbService; }
@@ -46,11 +56,9 @@ export class TableResource extends SqlResource {
   private get tableName(): string { return this.resourceParts[0] ?? ''; }
   private get recordId(): string { return this.resourceParts.slice(1).join('/'); }
 
-  protected eventBase(): string {
-    const base = `${this.service.info.name}._table`;
-    return this.tableName ? `${base}.${this.tableName}` : base;
+  protected eventTargets(): { name: string; resource: string }[] {
+    return dfEventTargets(`${this.service.info.name}._table`, this.resourceParts, '{table_name}', '{id}');
   }
-  protected eventResource(): string { return this.recordId; }
 
   private async access_(): Promise<TableAccess> {
     const conn = await this.conn();

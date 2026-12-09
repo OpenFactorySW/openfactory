@@ -1,5 +1,6 @@
 import type { ServiceRequest, ServiceResponse } from './request.ts';
 import type { SessionContext } from './session.ts';
+import type { HandlerContext } from './service.ts';
 
 /**
  * Bus de eventos de la API, con los mismos nombres que DreamFactory:
@@ -14,6 +15,10 @@ export interface ApiEvent {
   request: ServiceRequest;
   response?: ServiceResponse;
   session: SessionContext;
+  /** Contexto de la petición (plataforma, BD, URL base). */
+  ctx?: HandlerContext;
+  /** Evento final (sin sufijo), que se dispara después de responder. */
+  final?: boolean;
 }
 
 export type EventListener = (event: ApiEvent) => void | Promise<void>;
