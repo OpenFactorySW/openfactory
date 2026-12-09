@@ -1,0 +1,779 @@
+[
+  {
+    "case": {
+      "name": "crear servicio gfs",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "gfs",
+            "label": "Gfs",
+            "type": "gridfs",
+            "is_active": true,
+            "config": {
+              "host": "127.0.0.1",
+              "port": 27017,
+              "database": "oftest",
+              "bucket_name": "b1"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 8
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "leer servicio gfs",
+      "method": "GET",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "filter": "name='gfs'"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 8,
+            "name": "gfs",
+            "label": "Gfs",
+            "description": null,
+            "is_active": true,
+            "type": "gridfs",
+            "mutable": true,
+            "deletable": true,
+            "created_date": "2026-12-09 18:44:21",
+            "last_modified_date": "2026-12-09 18:44:21",
+            "created_by_id": 1,
+            "last_modified_by_id": null,
+            "config": {
+              "service_id": 8,
+              "dsn": null,
+              "options": null,
+              "driver_options": null,
+              "host": "127.0.0.1",
+              "port": 27017,
+              "database": "oftest",
+              "username": null,
+              "password": null,
+              "bucket_name": "b1",
+              "cache_enabled": false,
+              "cache_ttl": 0,
+              "allow_upsert": false,
+              "max_records": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear servicio gfs2",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "gfs2",
+            "label": "Gfs2",
+            "type": "gridfs",
+            "is_active": true,
+            "config": {
+              "dsn": "127.0.0.1:27017/oftest"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              0
+            ],
+            "resource": [
+              {
+                "code": 400,
+                "context": {
+                  "container": [
+                    "The container field is required."
+                  ]
+                },
+                "message": "Invalid data supplied. The container field is required.",
+                "status_code": 400
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be created.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "leer servicio gfs2",
+      "method": "GET",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "filter": "name='gfs2'"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs raiz vacia",
+      "method": "GET",
+      "path": "/api/v2/gfs/",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs raiz sin barra",
+      "method": "GET",
+      "path": "/api/v2/gfs",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs access list",
+      "method": "GET",
+      "path": "/api/v2/gfs",
+      "auth": "admin",
+      "query": {
+        "as_access_list": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          "",
+          "*"
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs crear archivo",
+      "method": "POST",
+      "path": "/api/v2/gfs/hola.txt",
+      "auth": "admin",
+      "raw": "hola mundo",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "hola.txt",
+        "path": "hola.txt",
+        "type": "file"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs leer archivo",
+      "method": "GET",
+      "path": "/api/v2/gfs/hola.txt",
+      "auth": "admin",
+      "checkHeaders": [
+        "content-type",
+        "content-length"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "body": "hola mundo",
+      "headers": {
+        "content-type": "text/plain",
+        "content-length": "10"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs propiedades",
+      "method": "GET",
+      "path": "/api/v2/gfs/hola.txt",
+      "auth": "admin",
+      "query": {
+        "include_properties": "true",
+        "content": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "oid": "6b19a18590b6afbe9d0a5542",
+        "name": "hola.txt",
+        "content_type": "text/plain",
+        "content_length": 10,
+        "last_modified": "2026-12-09T18:44:21+00:00",
+        "path": "hola.txt",
+        "content": "aG9sYSBtdW5kbw=="
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs propiedades texto",
+      "method": "GET",
+      "path": "/api/v2/gfs/hola.txt",
+      "auth": "admin",
+      "query": {
+        "include_properties": "true",
+        "content": "true",
+        "is_base64": "false"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "oid": "6b19a18590b6afbe9d0a5542",
+        "name": "hola.txt",
+        "content_type": "text/plain",
+        "content_length": 10,
+        "last_modified": "2026-12-09T18:44:21+00:00",
+        "path": "hola.txt",
+        "content": "hola mundo"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs listar",
+      "method": "GET",
+      "path": "/api/v2/gfs/",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "oid": "6b19a18590b6afbe9d0a5542",
+            "name": "hola.txt",
+            "content_type": "text/plain",
+            "content_length": 10,
+            "last_modified": "2026-12-09T18:44:21+00:00",
+            "path": "hola.txt",
+            "type": "file"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs crear carpeta",
+      "method": "POST",
+      "path": "/api/v2/gfs/d/",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "d",
+        "path": "d/"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs crear en carpeta",
+      "method": "POST",
+      "path": "/api/v2/gfs/d/x.txt",
+      "auth": "admin",
+      "raw": "equis",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "x.txt",
+        "path": "d/x.txt",
+        "type": "file"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs crear json",
+      "method": "POST",
+      "path": "/api/v2/gfs/a.json",
+      "auth": "admin",
+      "raw": "{\"a\":1}",
+      "contentType": "application/json"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "a.json",
+        "path": "a.json",
+        "type": "file"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs listar despues",
+      "method": "GET",
+      "path": "/api/v2/gfs/",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "oid": "6b19a18590b6afbe9d0a5542",
+            "name": "hola.txt",
+            "content_type": "text/plain",
+            "content_length": 10,
+            "last_modified": "2026-12-09T18:44:21+00:00",
+            "path": "hola.txt",
+            "type": "file"
+          },
+          {
+            "oid": "6b19a18590b6afbe9d0a5544",
+            "name": "d",
+            "content_type": "application/x-directory",
+            "content_length": 0,
+            "last_modified": "2026-12-09T18:44:21+00:00",
+            "path": "d/",
+            "type": "folder"
+          },
+          {
+            "oid": "6b19a18590b6afbe9d0a5547",
+            "name": "a.json",
+            "content_type": "application/json",
+            "content_length": 7,
+            "last_modified": "2026-12-09T18:44:21+00:00",
+            "path": "a.json",
+            "type": "file"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs listar arbol",
+      "method": "GET",
+      "path": "/api/v2/gfs/",
+      "auth": "admin",
+      "query": {
+        "full_tree": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "oid": "6b19a18590b6afbe9d0a5542",
+            "name": "hola.txt",
+            "content_type": "text/plain",
+            "content_length": 10,
+            "last_modified": "2026-12-09T18:44:21+00:00",
+            "path": "hola.txt",
+            "type": "file"
+          },
+          {
+            "oid": "6b19a18590b6afbe9d0a5544",
+            "name": "d",
+            "content_type": "application/x-directory",
+            "content_length": 0,
+            "last_modified": "2026-12-09T18:44:21+00:00",
+            "path": "d/",
+            "type": "folder"
+          },
+          {
+            "oid": "6b19a18590b6afbe9d0a5545",
+            "name": "d/x.txt",
+            "content_type": "text/plain",
+            "content_length": 5,
+            "last_modified": "2026-12-09T18:44:21+00:00",
+            "path": "d/x.txt",
+            "type": "file"
+          },
+          {
+            "oid": "6b19a18590b6afbe9d0a5547",
+            "name": "a.json",
+            "content_type": "application/json",
+            "content_length": 7,
+            "last_modified": "2026-12-09T18:44:21+00:00",
+            "path": "a.json",
+            "type": "file"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs listar lista",
+      "method": "GET",
+      "path": "/api/v2/gfs/",
+      "auth": "admin",
+      "query": {
+        "as_list": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          "hola.txt",
+          "d/",
+          "a.json"
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs listar carpeta",
+      "method": "GET",
+      "path": "/api/v2/gfs/d/",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "oid": "6b19a18590b6afbe9d0a5545",
+            "name": "x.txt",
+            "content_type": "text/plain",
+            "content_length": 5,
+            "last_modified": "2026-12-09T18:44:21+00:00",
+            "path": "d/x.txt",
+            "type": "file"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs archivo inexistente",
+      "method": "GET",
+      "path": "/api/v2/gfs/nada.txt",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "The specified file &#039;nada.txt&#039; was not found in storage.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs carpeta inexistente",
+      "method": "GET",
+      "path": "/api/v2/gfs/nada/",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Folder &#039;nada/&#039; does not exist in storage.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs ya existe",
+      "method": "POST",
+      "path": "/api/v2/gfs/hola.txt",
+      "auth": "admin",
+      "query": {
+        "check_exist": "true"
+      },
+      "raw": "otro",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "File &#039;hola.txt&#039; already exists.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs reemplazar",
+      "method": "PUT",
+      "path": "/api/v2/gfs/hola.txt",
+      "auth": "admin",
+      "raw": "nuevo",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "hola.txt",
+        "path": "hola.txt",
+        "type": "file"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs leer reemplazado",
+      "method": "GET",
+      "path": "/api/v2/gfs/hola.txt",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": "nuevo"
+    }
+  },
+  {
+    "case": {
+      "name": "gfs crear por lista",
+      "method": "POST",
+      "path": "/api/v2/gfs/",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "type": "file",
+            "name": "b.txt",
+            "content": "abc"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "b.txt",
+            "path": "b.txt",
+            "type": "file"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs copiar",
+      "method": "POST",
+      "path": "/api/v2/gfs/",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "type": "file",
+            "name": "copia.txt",
+            "source_path": "hola.txt"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "copia.txt",
+            "path": "copia.txt",
+            "type": "file",
+            "error": {
+              "message": "Method DreamFactory\\Core\\MongoDb\\Components\\GridFsSystem::copyBlob not applicable for current file system."
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs otro bucket",
+      "method": "GET",
+      "path": "/api/v2/gfs2/",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Could not find a service for gfs2",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs borrar archivo",
+      "method": "DELETE",
+      "path": "/api/v2/gfs/hola.txt",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "hola.txt",
+        "path": "hola.txt"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs borrar inexistente",
+      "method": "DELETE",
+      "path": "/api/v2/gfs/hola.txt",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Failed to delete GridFS file &quot;hola.txt&quot;: File &quot;{ &quot;_id&quot; : null }&quot; not found in &quot;oftest.b1.files&quot;",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs borrar por lista",
+      "method": "DELETE",
+      "path": "/api/v2/gfs/",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "type": "file",
+            "path": "a.json"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": null,
+            "path": "a.json",
+            "type": "file"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs borrar carpeta",
+      "method": "DELETE",
+      "path": "/api/v2/gfs/d/",
+      "auth": "admin",
+      "query": {
+        "force": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "d",
+        "path": "d/"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "gfs listar final",
+      "method": "GET",
+      "path": "/api/v2/gfs/",
+      "auth": "admin",
+      "query": {
+        "full_tree": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "oid": "6b19a18590b6afbe9d0a554b",
+            "name": "b.txt",
+            "content_type": "text/plain",
+            "content_length": 3,
+            "last_modified": "2026-12-09T18:44:21+00:00",
+            "path": "b.txt",
+            "type": "file"
+          }
+        ]
+      }
+    }
+  }
+]
