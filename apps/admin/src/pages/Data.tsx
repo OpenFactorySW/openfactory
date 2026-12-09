@@ -11,11 +11,13 @@ function cellText(v: unknown): string {
   return String(v);
 }
 
-function FieldInput({ f }: { f: Row }) {
-  if (f.type === 'boolean') return <Checkbox />;
-  if (['integer', 'bigint', 'smallint', 'float', 'double', 'decimal', 'money', 'id'].includes(f.type)) return <InputNumber style={{ width: '100%' }} disabled={f.auto_increment} />;
-  if (f.type === 'text' || f.type === 'array') return <Input.TextArea autoSize={{ minRows: 2, maxRows: 8 }} />;
-  return <Input disabled={f.auto_increment || /^timestamp_on|^user_id_on/.test(f.type)} />;
+/** Form.Item le pasa id, value/checked y onChange: hay que reenviarlos al control. */
+function FieldInput({ f, ...rest }: { f: Row } & Record<string, unknown>) {
+  const p = rest as Record<string, never>;
+  if (f.type === 'boolean') return <Checkbox {...p} />;
+  if (['integer', 'bigint', 'smallint', 'float', 'double', 'decimal', 'money', 'id'].includes(f.type)) return <InputNumber {...p} style={{ width: '100%' }} disabled={f.auto_increment} />;
+  if (f.type === 'text' || f.type === 'array') return <Input.TextArea {...p} autoSize={{ minRows: 2, maxRows: 8 }} />;
+  return <Input {...p} disabled={f.auto_increment || /^timestamp_on|^user_id_on/.test(f.type)} />;
 }
 
 export default function Data() {

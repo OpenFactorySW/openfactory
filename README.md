@@ -4,7 +4,7 @@ Reimplementación de DreamFactory 2.14.2 en Node.js y TypeScript. Mantiene la AP
 
 No usa código de los paquetes propietarios de DreamFactory. Los conectores propietarios (SQL Server, Oracle, DB2, Informix, SQL Anywhere, MemSQL) y SOAP se escribieron desde cero; Firebird toma la lectura del catálogo de df-firebird (Apache-2.0). Caché, servicios web HTTP, OAuth y NoSQL siguen el comportamiento de df-cache, df-rws, df-oauth, df-mongodb, df-couchdb, df-aws, df-azure, df-cassandra y df-couchbase (Apache-2.0), reescritos en TypeScript. LDAP y Active Directory (df-adldap es propietario) se escribieron desde cero.
 
-## Estado: fase 7
+## Estado: fase 8
 
 | Pieza | Estado |
 |---|---|
@@ -82,6 +82,25 @@ Notas por motor:
 - **Oracle**: modo Thin de oracledb; la conexión acepta `service_name`, `sid` o un descriptor `tns`.
 - **SQL Anywhere**: instalar `sqlanywhere` con `pnpm --filter @openfactory/sqldb add sqlanywhere`; necesita las bibliotecas cliente de SAP en el equipo.
 - Después de actualizar, correr `pnpm install` para traer tedious, oracledb y node-firebird.
+
+## Fase 8: nueva app de administración
+
+`apps/admin` es una app de administración nueva, escrita desde cero en React 19 + TypeScript + Vite, con Ant Design 6 y el editor Monaco (empaquetado localmente, sin CDN). El servidor la sirve en **`/admin/`** y la raíz `/` lleva ahí cuando está compilada. La app anterior de DreamFactory sigue disponible en **`/dreamfactory`** mientras se termina la migración.
+
+Compilarla (después de `pnpm install`):
+
+```bash
+pnpm --filter @openfactory/admin build   # genera apps/admin/dist, que sirve el servidor
+pnpm --filter @openfactory/admin dev     # modo desarrollo en :5173, con proxy de /api a :8080
+```
+
+`ADMIN_DIR` permite servirla desde otra carpeta. Si `apps/admin/dist` no existe, `/` sigue llevando a la app anterior.
+
+Pantallas: Inicio, Apps (API key con copiar y regenerar, exportar .dfpkg), Administradores, Usuarios (rol por app, claves, invitación), Roles (acceso por servicio, componente, verbos, origen y filtros), Servicios (formulario generado desde `config_schema` de cada tipo y definición OpenAPI para servicios de script y remotos), Esquema, Datos, Archivos (con editor de texto), Scripts (árbol de eventos, editor Monaco con tipos de `event` y `platform` para TypeScript y JavaScript), API Docs (Swagger UI con la sesión del admin), Paquetes (exportar e importar), Configuración (sistema, caché, CORS, plantillas de correo, claves globales) y Perfil.
+
+Probado en Chrome (headless, contra el servidor): login; las 14 pantallas cargan sin errores de consola; crear rol con acceso a servicio y quitar el acceso; crear app, regenerar API key y borrarla; crear usuario con clave y borrar la clave; crear administrador; crear servicio de archivos y editarlo; crear carpeta, subir, editar y borrar archivo; crear tabla y agregar campo; crear, editar y borrar registro; crear un script TypeScript que modifica la respuesta de `system/environment` y borrarlo; crear CORS y clave global; vaciar caché; exportar paquete; editar perfil; ejecutar una llamada desde API Docs.
+
+Falta: launchpad para usuarios finales, pantalla de límites (en DF es comercial; `system/limit` no existe), importar paquete y descargar .dfpkg probados solo por API, y el pulido de producción (división del bundle, accesibilidad, temas).
 
 ## Fase 7: NoSQL y LDAP/AD
 
@@ -192,7 +211,7 @@ curl -X POST http://localhost:8080/api/v2/system/admin/session \
   -d '{"email":"admin@ejemplo.com","password":"UnaClave123"}'
 ```
 
-Abre http://localhost:8080 en el navegador: carga la app de administración de DreamFactory (df-admin-app, Apache-2.0), que se sirve desde `apps/server/public/dreamfactory/dist`. Si no creas el administrador por CLI, el servidor redirige `/` a `/setup` hasta que exista uno.
+Abre http://localhost:8080 en el navegador: carga la nueva app de administración (`/admin/`, ver fase 8) si está compilada; la app de DreamFactory (df-admin-app, Apache-2.0) sigue en `/dreamfactory`, servida desde `apps/server/public/dreamfactory/dist`. Si no creas el administrador por CLI, el servidor redirige `/` a `/setup` hasta que exista uno.
 
 La app de administración funciona para roles, apps, usuarios, admins, CORS, lookups, plantillas, configuración, servicios SQL (Schema, Data, API Docs), Scripts, Files y Packages.
 
@@ -240,6 +259,7 @@ Si migras una instalación existente, usa la misma `APP_KEY` (y `JWT_SECRET` si 
 ```
 apps/
   server/        servidor HTTP (Fastify) y página /setup
+  admin/         app de administración (React + Vite), servida en /admin/
   cli/           comandos de administración
 packages/
   core/          pipeline, errores, sesión, JWT, permisos, modelos, migraciones
