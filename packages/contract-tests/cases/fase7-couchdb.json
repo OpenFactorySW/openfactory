@@ -1,0 +1,929 @@
+[
+ {
+  "name": "crear servicio couch",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "couch",
+     "label": "Couch",
+     "type": "couchdb",
+     "is_active": true,
+     "config": {
+      "dsn": "http://admin:couchpw@127.0.0.1:5984"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "leer servicio couch",
+  "method": "GET",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "query": {
+   "filter": "name='couch'"
+  }
+ },
+ {
+  "name": "crear servicio couchmal",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "couchmal",
+     "label": "Couchmal",
+     "type": "couchdb",
+     "is_active": true,
+     "config": {
+      "options": {
+       "x": "1"
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "crear servicio couchopt",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "couchopt",
+     "label": "Couchopt",
+     "type": "couchdb",
+     "is_active": true,
+     "config": {
+      "dsn": "http://admin:couchpw@127.0.0.1:5984/gente",
+      "options": {
+       "db": "gente"
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch raiz",
+  "method": "GET",
+  "path": "/api/v2/couch",
+  "auth": "admin"
+ },
+ {
+  "name": "couch access list",
+  "method": "GET",
+  "path": "/api/v2/couch",
+  "auth": "admin",
+  "query": {
+   "as_access_list": "true"
+  }
+ },
+ {
+  "name": "couch schema vacio",
+  "method": "GET",
+  "path": "/api/v2/couch/_schema",
+  "auth": "admin"
+ },
+ {
+  "name": "couch crear tablas",
+  "method": "POST",
+  "path": "/api/v2/couch/_schema",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "gente"
+    },
+    {
+     "name": "otra",
+     "label": "Otra tabla"
+    },
+    {
+     "name": "lote"
+    },
+    {
+     "name": "auto"
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch crear tabla repetida",
+  "method": "POST",
+  "path": "/api/v2/couch/_schema",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "gente"
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch schema as_list",
+  "method": "GET",
+  "path": "/api/v2/couch/_schema",
+  "auth": "admin",
+  "query": {
+   "as_list": "true"
+  }
+ },
+ {
+  "name": "couch schema campos",
+  "method": "GET",
+  "path": "/api/v2/couch/_schema/gente/_field",
+  "auth": "admin"
+ },
+ {
+  "name": "couch schema fields",
+  "method": "GET",
+  "path": "/api/v2/couch/_schema",
+  "auth": "admin",
+  "query": {
+   "fields": "name,label"
+  }
+ },
+ {
+  "name": "couch schema inexistente",
+  "method": "GET",
+  "path": "/api/v2/couch/_schema/nada",
+  "auth": "admin"
+ },
+ {
+  "name": "couch borrar tabla",
+  "method": "DELETE",
+  "path": "/api/v2/couch/_schema/otra",
+  "auth": "admin"
+ },
+ {
+  "name": "couch borrar tabla inexistente",
+  "method": "DELETE",
+  "path": "/api/v2/couch/_schema/otra",
+  "auth": "admin"
+ },
+ {
+  "name": "couch tablas",
+  "method": "GET",
+  "path": "/api/v2/couch/_table",
+  "auth": "admin"
+ },
+ {
+  "name": "couch tabla inexistente",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/nada",
+  "auth": "admin"
+ },
+ {
+  "name": "couch crear sin registros",
+  "method": "POST",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "body": {}
+ },
+ {
+  "name": "couch crear",
+  "method": "POST",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "_id": "a1",
+     "name": "Ana",
+     "edad": 30,
+     "activo": true,
+     "tags": [
+      "x",
+      "y"
+     ],
+     "dir": {
+      "ciudad": "Lima",
+      "cp": 15000
+     }
+    },
+    {
+     "_id": "b2",
+     "name": "Bob",
+     "edad": 25,
+     "activo": false,
+     "nota": null
+    },
+    {
+     "_id": "c3",
+     "name": "Carla",
+     "edad": 41,
+     "activo": true,
+     "dir": {
+      "ciudad": "Quito"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch crear con fields",
+  "method": "POST",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "fields": "*"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "d4",
+     "name": "Dario",
+     "edad": 19
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch crear con fields lista",
+  "method": "POST",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "fields": "name"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "e5",
+     "name": "Eva",
+     "edad": 52
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch crear sin id",
+  "method": "POST",
+  "path": "/api/v2/couch/_table/auto",
+  "auth": "admin",
+  "query": {
+   "fields": "name"
+  },
+  "body": {
+   "resource": [
+    {
+     "name": "SinId",
+     "edad": 1
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch crear duplicado",
+  "method": "POST",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "_id": "a1",
+     "name": "Otra Ana"
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch crear lote con continue",
+  "method": "POST",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "continue": "true"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "f6",
+     "name": "Fede",
+     "edad": 33
+    },
+    {
+     "_id": "a1",
+     "name": "Dup"
+    },
+    {
+     "_id": "g7",
+     "name": "Gabi",
+     "edad": 28
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch rollback y continue",
+  "method": "POST",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "rollback": "true",
+   "continue": "true"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "i9",
+     "name": "Ines"
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch filtro",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "name = 'Bob'"
+  }
+ },
+ {
+  "name": "couch leer sin filtro",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin"
+ },
+ {
+  "name": "couch leer include_docs",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "include_docs": "true"
+  }
+ },
+ {
+  "name": "couch leer fields",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "fields": "name"
+  }
+ },
+ {
+  "name": "couch leer fields todos",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "fields": "*"
+  }
+ },
+ {
+  "name": "couch leer ids solo",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "fields": "_id"
+  }
+ },
+ {
+  "name": "couch limit",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "limit": "1",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "couch offset",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "offset": "1",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "couch offset con docs",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "offset": "1",
+   "include_docs": "true",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "couch include_count",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "include_count": "true",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "couch as_list",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "as_list": "true"
+  }
+ },
+ {
+  "name": "couch leer por id",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente/a1",
+  "auth": "admin"
+ },
+ {
+  "name": "couch leer por id fields",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente/a1",
+  "auth": "admin",
+  "query": {
+   "fields": "name"
+  }
+ },
+ {
+  "name": "couch leer id inexistente",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente/zz",
+  "auth": "admin"
+ },
+ {
+  "name": "couch leer ids",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "a1,c3",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "couch leer ids con faltante",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "a1,zz"
+  }
+ },
+ {
+  "name": "couch leer ids continue",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "a1,zz",
+   "continue": "true",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "couch leer por registros",
+  "method": "POST",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "headers": {
+   "X-HTTP-Method": "GET"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "b2"
+    },
+    {
+     "_id": "c3"
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch patch por id",
+  "method": "PATCH",
+  "path": "/api/v2/couch/_table/gente/c3",
+  "auth": "admin",
+  "body": {
+   "edad": 42,
+   "nueva": "si"
+  }
+ },
+ {
+  "name": "couch leer patch",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente/c3",
+  "auth": "admin"
+ },
+ {
+  "name": "couch patch por id fields",
+  "method": "PATCH",
+  "path": "/api/v2/couch/_table/gente/c3",
+  "auth": "admin",
+  "query": {
+   "fields": "name,edad"
+  },
+  "body": {
+   "edad": 43
+  }
+ },
+ {
+  "name": "couch patch id inexistente",
+  "method": "PATCH",
+  "path": "/api/v2/couch/_table/gente/zz",
+  "auth": "admin",
+  "body": {
+   "edad": 1
+  }
+ },
+ {
+  "name": "couch patch registros sin id",
+  "method": "PATCH",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "edad": 31
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch patch por filtro",
+  "method": "PATCH",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "edad > 40"
+  },
+  "body": {
+   "resource": [
+    {
+     "activo": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch patch un registro",
+  "method": "PATCH",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "_id": "a1",
+     "edad": 31
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch patch con continue",
+  "method": "PATCH",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "continue": "true",
+   "fields": "edad"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "a1",
+     "edad": 32
+    },
+    {
+     "_id": "zz",
+     "edad": 1
+    },
+    {
+     "_id": "d4",
+     "edad": 20
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch put registros",
+  "method": "PUT",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "_id": "e5",
+     "name": "Eva Maria",
+     "edad": 53
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch leer put registros",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente/e5",
+  "auth": "admin"
+ },
+ {
+  "name": "couch put con fields",
+  "method": "PUT",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "fields": "*"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "e5",
+     "name": "Eva M",
+     "edad": 54
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch put continue",
+  "method": "PUT",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "continue": "true"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "f6",
+     "name": "Fede II"
+    },
+    {
+     "_id": "g7",
+     "name": "Gabi II"
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch delete por id",
+  "method": "DELETE",
+  "path": "/api/v2/couch/_table/gente/g7",
+  "auth": "admin"
+ },
+ {
+  "name": "couch delete id inexistente",
+  "method": "DELETE",
+  "path": "/api/v2/couch/_table/gente/g7",
+  "auth": "admin"
+ },
+ {
+  "name": "couch delete por registros",
+  "method": "DELETE",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "_id": "d4"
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch delete continue",
+  "method": "DELETE",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "continue": "true",
+   "fields": "name"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "f6"
+    },
+    {
+     "_id": "zz"
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch delete por filtro",
+  "method": "DELETE",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "name = 'x'"
+  }
+ },
+ {
+  "name": "couch delete sin filtro",
+  "method": "DELETE",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin"
+ },
+ {
+  "name": "couch leer restantes",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "include_docs": "true"
+  }
+ },
+ {
+  "name": "couch crear vista",
+  "method": "POST",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "_id": "_design/d",
+     "views": {
+      "por_edad": {
+       "map": "function(doc){ if(doc.edad) emit(doc.edad, doc.name); }"
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch leer vista",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "design": "d",
+   "view": "por_edad"
+  }
+ },
+ {
+  "name": "couch leer vista con limite",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/gente",
+  "auth": "admin",
+  "query": {
+   "design": "d",
+   "view": "por_edad",
+   "limit": "1",
+   "include_count": "true"
+  }
+ },
+ {
+  "name": "couchopt tablas",
+  "method": "GET",
+  "path": "/api/v2/couchopt/_table",
+  "auth": "admin"
+ },
+ {
+  "name": "couch lote crear",
+  "method": "POST",
+  "path": "/api/v2/couch/_table/lote",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "_id": "l1",
+     "n": 1
+    },
+    {
+     "_id": "l2",
+     "n": 2
+    },
+    {
+     "_id": "l3",
+     "n": 3
+    }
+   ]
+  }
+ },
+ {
+  "name": "couch lote crear con rollback",
+  "method": "POST",
+  "path": "/api/v2/couch/_table/lote",
+  "auth": "admin",
+  "query": {
+   "rollback": "true"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "l4",
+     "n": 4
+    },
+    {
+     "_id": "l1",
+     "n": 9
+    }
+   ]
+  },
+  "known": "DreamFactory usa _bulk_docs con all_or_nothing, que CouchDB 2+ rechaza con 417; OpenFactory hace el lote sin esa opción y la operación funciona."
+ },
+ {
+  "name": "couch lote patch registros",
+  "method": "PATCH",
+  "path": "/api/v2/couch/_table/lote",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "_id": "l1",
+     "n": 10
+    },
+    {
+     "_id": "l2",
+     "n": 20
+    }
+   ]
+  },
+  "known": "DreamFactory usa _bulk_docs con all_or_nothing, que CouchDB 2+ rechaza con 417; OpenFactory hace el lote sin esa opción y la operación funciona."
+ },
+ {
+  "name": "couch lote patch por ids",
+  "method": "PATCH",
+  "path": "/api/v2/couch/_table/lote",
+  "auth": "admin",
+  "query": {
+   "ids": "l1,l2",
+   "fields": "n"
+  },
+  "body": {
+   "resource": [
+    {
+     "x": true
+    }
+   ]
+  },
+  "known": "DreamFactory usa _bulk_docs con all_or_nothing, que CouchDB 2+ rechaza con 417; OpenFactory hace el lote sin esa opción y la operación funciona."
+ },
+ {
+  "name": "couch lote put por id",
+  "method": "PUT",
+  "path": "/api/v2/couch/_table/lote/l3",
+  "auth": "admin",
+  "body": {
+   "n": 33
+  },
+  "known": "DreamFactory pierde el id en PUT por id/ids y crea un documento nuevo con id aleatorio; OpenFactory reemplaza el documento indicado."
+ },
+ {
+  "name": "couch lote leer",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/lote",
+  "auth": "admin",
+  "query": {
+   "include_docs": "true"
+  },
+  "known": "DreamFactory pierde el id en PUT por id/ids y crea un documento nuevo con id aleatorio; OpenFactory reemplaza el documento indicado."
+ },
+ {
+  "name": "couch lote delete por ids",
+  "method": "DELETE",
+  "path": "/api/v2/couch/_table/lote",
+  "auth": "admin",
+  "query": {
+   "ids": "l1,l2"
+  },
+  "known": "DreamFactory usa _bulk_docs con all_or_nothing, que CouchDB 2+ rechaza con 417; OpenFactory hace el lote sin esa opción y la operación funciona."
+ },
+ {
+  "name": "couch lote delete force",
+  "method": "DELETE",
+  "path": "/api/v2/couch/_table/lote",
+  "auth": "admin",
+  "query": {
+   "force": "true"
+  },
+  "known": "DreamFactory usa _bulk_docs con all_or_nothing, que CouchDB 2+ rechaza con 417; OpenFactory hace el lote sin esa opción y la operación funciona."
+ },
+ {
+  "name": "couch lote vacio",
+  "method": "GET",
+  "path": "/api/v2/couch/_table/lote",
+  "auth": "admin",
+  "known": "DreamFactory usa _bulk_docs con all_or_nothing, que CouchDB 2+ rechaza con 417; OpenFactory hace el lote sin esa opción y la operación funciona."
+ },
+ {
+  "name": "couch borrar tabla gente",
+  "method": "DELETE",
+  "path": "/api/v2/couch/_schema/gente",
+  "auth": "admin"
+ }
+]

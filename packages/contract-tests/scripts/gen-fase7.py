@@ -170,3 +170,98 @@ gridfs = [
 ]
 json.dump(gridfs, open(os.path.join(CASES, 'fase7-gridfs.json'), 'w'), indent=1, ensure_ascii=False)
 print('ok', len(gridfs))
+
+# ---------------------------------------------------------------- CouchDB
+CDSN = 'http://admin:couchpw@127.0.0.1:5984'
+cp = '/api/v2/couch'
+ct = cp + '/_table/gente'
+cl = cp + '/_table/lote'
+BULK = ('DreamFactory usa _bulk_docs con all_or_nothing, que CouchDB 2+ rechaza con 417; '
+        'OpenFactory hace el lote sin esa opción y la operación funciona.')
+PUTID = ('DreamFactory pierde el id en PUT por id/ids y crea un documento nuevo con id aleatorio; '
+         'OpenFactory reemplaza el documento indicado.')
+couch = [
+    svc('couch', 'couchdb', {'dsn': CDSN}),
+    case('leer servicio couch', 'GET', '/api/v2/system/service', query={'filter': "name='couch'"}),
+    svc('couchmal', 'couchdb', {'options': {'x': '1'}}),
+    svc('couchopt', 'couchdb', {'dsn': CDSN + '/gente', 'options': {'db': 'gente'}}),
+    case('couch raiz', 'GET', cp),
+    case('couch access list', 'GET', cp, query={'as_access_list': 'true'}),
+    case('couch schema vacio', 'GET', cp + '/_schema'),
+    case('couch crear tablas', 'POST', cp + '/_schema', body={'resource': [{'name': 'gente'}, {'name': 'otra', 'label': 'Otra tabla'}, {'name': 'lote'}, {'name': 'auto'}]}),
+    case('couch crear tabla repetida', 'POST', cp + '/_schema', body={'resource': [{'name': 'gente'}]}),
+    case('couch schema as_list', 'GET', cp + '/_schema', query={'as_list': 'true'}),
+    case('couch schema campos', 'GET', cp + '/_schema/gente/_field'),
+    case('couch schema fields', 'GET', cp + '/_schema', query={'fields': 'name,label'}),
+    case('couch schema inexistente', 'GET', cp + '/_schema/nada'),
+    case('couch borrar tabla', 'DELETE', cp + '/_schema/otra'),
+    case('couch borrar tabla inexistente', 'DELETE', cp + '/_schema/otra'),
+    case('couch tablas', 'GET', cp + '/_table'),
+    case('couch tabla inexistente', 'GET', cp + '/_table/nada'),
+    case('couch crear sin registros', 'POST', ct, body={}),
+    case('couch crear', 'POST', ct, body={'resource': [
+        {'_id': 'a1', 'name': 'Ana', 'edad': 30, 'activo': True, 'tags': ['x', 'y'], 'dir': {'ciudad': 'Lima', 'cp': 15000}},
+        {'_id': 'b2', 'name': 'Bob', 'edad': 25, 'activo': False, 'nota': None},
+        {'_id': 'c3', 'name': 'Carla', 'edad': 41, 'activo': True, 'dir': {'ciudad': 'Quito'}},
+    ]}),
+    case('couch crear con fields', 'POST', ct, query={'fields': '*'}, body={'resource': [{'_id': 'd4', 'name': 'Dario', 'edad': 19}]}),
+    case('couch crear con fields lista', 'POST', ct, query={'fields': 'name'}, body={'resource': [{'_id': 'e5', 'name': 'Eva', 'edad': 52}]}),
+    case('couch crear sin id', 'POST', cp + '/_table/auto', query={'fields': 'name'}, body={'resource': [{'name': 'SinId', 'edad': 1}]}),
+    case('couch crear duplicado', 'POST', ct, body={'resource': [{'_id': 'a1', 'name': 'Otra Ana'}]}),
+    case('couch crear lote con continue', 'POST', ct, query={'continue': 'true'}, body={'resource': [{'_id': 'f6', 'name': 'Fede', 'edad': 33}, {'_id': 'a1', 'name': 'Dup'}, {'_id': 'g7', 'name': 'Gabi', 'edad': 28}]}),
+    case('couch rollback y continue', 'POST', ct, query={'rollback': 'true', 'continue': 'true'}, body={'resource': [{'_id': 'i9', 'name': 'Ines'}]}),
+    case('couch filtro', 'GET', ct, query={'filter': "name = 'Bob'"}),
+    case('couch leer sin filtro', 'GET', ct),
+    case('couch leer include_docs', 'GET', ct, query={'include_docs': 'true'}),
+    case('couch leer fields', 'GET', ct, query={'fields': 'name'}),
+    case('couch leer fields todos', 'GET', ct, query={'fields': '*'}),
+    case('couch leer ids solo', 'GET', ct, query={'fields': '_id'}),
+    case('couch limit', 'GET', ct, query={'limit': '1', 'fields': 'name'}),
+    case('couch offset', 'GET', ct, query={'offset': '1', 'fields': 'name'}),
+    case('couch offset con docs', 'GET', ct, query={'offset': '1', 'include_docs': 'true', 'fields': 'name'}),
+    case('couch include_count', 'GET', ct, query={'include_count': 'true', 'fields': 'name'}),
+    case('couch as_list', 'GET', ct, query={'as_list': 'true'}),
+    case('couch leer por id', 'GET', ct + '/a1'),
+    case('couch leer por id fields', 'GET', ct + '/a1', query={'fields': 'name'}),
+    case('couch leer id inexistente', 'GET', ct + '/zz'),
+    case('couch leer ids', 'GET', ct, query={'ids': 'a1,c3', 'fields': 'name'}),
+    case('couch leer ids con faltante', 'GET', ct, query={'ids': 'a1,zz'}),
+    case('couch leer ids continue', 'GET', ct, query={'ids': 'a1,zz', 'continue': 'true', 'fields': 'name'}),
+    case('couch leer por registros', 'POST', ct, headers={'X-HTTP-Method': 'GET'}, body={'resource': [{'_id': 'b2'}, {'_id': 'c3'}]}),
+    case('couch patch por id', 'PATCH', ct + '/c3', body={'edad': 42, 'nueva': 'si'}),
+    case('couch leer patch', 'GET', ct + '/c3'),
+    case('couch patch por id fields', 'PATCH', ct + '/c3', query={'fields': 'name,edad'}, body={'edad': 43}),
+    case('couch patch id inexistente', 'PATCH', ct + '/zz', body={'edad': 1}),
+    case('couch patch registros sin id', 'PATCH', ct, body={'resource': [{'edad': 31}]}),
+    case('couch patch por filtro', 'PATCH', ct, query={'filter': 'edad > 40'}, body={'resource': [{'activo': True}]}),
+    case('couch patch un registro', 'PATCH', ct, body={'resource': [{'_id': 'a1', 'edad': 31}]}),
+    case('couch patch con continue', 'PATCH', ct, query={'continue': 'true', 'fields': 'edad'}, body={'resource': [{'_id': 'a1', 'edad': 32}, {'_id': 'zz', 'edad': 1}, {'_id': 'd4', 'edad': 20}]}),
+    case('couch put registros', 'PUT', ct, body={'resource': [{'_id': 'e5', 'name': 'Eva Maria', 'edad': 53}]}),
+    case('couch leer put registros', 'GET', ct + '/e5'),
+    case('couch put con fields', 'PUT', ct, query={'fields': '*'}, body={'resource': [{'_id': 'e5', 'name': 'Eva M', 'edad': 54}]}),
+    case('couch put continue', 'PUT', ct, query={'continue': 'true'}, body={'resource': [{'_id': 'f6', 'name': 'Fede II'}, {'_id': 'g7', 'name': 'Gabi II'}]}),
+    case('couch delete por id', 'DELETE', ct + '/g7'),
+    case('couch delete id inexistente', 'DELETE', ct + '/g7'),
+    case('couch delete por registros', 'DELETE', ct, body={'resource': [{'_id': 'd4'}]}),
+    case('couch delete continue', 'DELETE', ct, query={'continue': 'true', 'fields': 'name'}, body={'resource': [{'_id': 'f6'}, {'_id': 'zz'}]}),
+    case('couch delete por filtro', 'DELETE', ct, query={'filter': "name = 'x'"}),
+    case('couch delete sin filtro', 'DELETE', ct),
+    case('couch leer restantes', 'GET', ct, query={'include_docs': 'true'}),
+    case('couch crear vista', 'POST', ct, body={'resource': [{'_id': '_design/d', 'views': {'por_edad': {'map': 'function(doc){ if(doc.edad) emit(doc.edad, doc.name); }'}}}]}),
+    case('couch leer vista', 'GET', ct, query={'design': 'd', 'view': 'por_edad'}),
+    case('couch leer vista con limite', 'GET', ct, query={'design': 'd', 'view': 'por_edad', 'limit': '1', 'include_count': 'true'}),
+    case('couchopt tablas', 'GET', '/api/v2/couchopt/_table'),
+    # Lote: operaciones que en DreamFactory fallan contra CouchDB 2+ (diferencias conocidas).
+    case('couch lote crear', 'POST', cl, body={'resource': [{'_id': 'l1', 'n': 1}, {'_id': 'l2', 'n': 2}, {'_id': 'l3', 'n': 3}]}),
+    case('couch lote crear con rollback', 'POST', cl, query={'rollback': 'true'}, body={'resource': [{'_id': 'l4', 'n': 4}, {'_id': 'l1', 'n': 9}]}, known=BULK),
+    case('couch lote patch registros', 'PATCH', cl, body={'resource': [{'_id': 'l1', 'n': 10}, {'_id': 'l2', 'n': 20}]}, known=BULK),
+    case('couch lote patch por ids', 'PATCH', cl, query={'ids': 'l1,l2', 'fields': 'n'}, body={'resource': [{'x': True}]}, known=BULK),
+    case('couch lote put por id', 'PUT', cl + '/l3', body={'n': 33}, known=PUTID),
+    case('couch lote leer', 'GET', cl, query={'include_docs': 'true'}, known=PUTID),
+    case('couch lote delete por ids', 'DELETE', cl, query={'ids': 'l1,l2'}, known=BULK),
+    case('couch lote delete force', 'DELETE', cl, query={'force': 'true'}, known=BULK),
+    case('couch lote vacio', 'GET', cl, known=BULK),
+    case('couch borrar tabla gente', 'DELETE', cp + '/_schema/gente'),
+]
+json.dump(couch, open(os.path.join(CASES, 'fase7-couchdb.json'), 'w'), indent=1, ensure_ascii=False)
+print('ok', len(couch))

@@ -35,6 +35,8 @@ export abstract class NoSqlService extends BaseRestService {
   abstract dropTable(ctx: HandlerContext, name: string): Promise<void>;
   /** Cambios de una tabla existente (la mayoría de los motores no hace nada). */
   async updateTable(_ctx: HandlerContext, _name: string, _def: Row): Promise<void> { /* nada */ }
+  /** Datos nativos de la tabla que DreamFactory devuelve en "native" al describirla. */
+  async tableNative(_ctx: HandlerContext, _name: string): Promise<unknown> { return []; }
 
   /** Configuración leída de la base de sistema, sin enmascarar y con lookups reemplazados. */
   async config(ctx: HandlerContext): Promise<Row> {
@@ -87,8 +89,7 @@ export abstract class NoSqlService extends BaseRestService {
       const m = /^(_schema|_table)\/\*$/.exec(item);
       if (!m) continue;
       for (const t of tables) {
-        if (m[1] === '_table') out.push(`_table/${t}/`, `_table/${t}/*`);
-        else out.push(`_schema/${t}`);
+        out.push(`${m[1]}/${t}/`, `${m[1]}/${t}/*`);
       }
     }
     return out;
@@ -114,7 +115,7 @@ export abstract class NoSqlService extends BaseRestService {
     const fields = await this.tableFields(ctx, name);
     const ex = (await ctx.db('db_table_extras').where({ service_id: this.info.id, table: name }).first().catch(() => undefined)) as Row | undefined;
     const fex = (await ctx.db('db_field_extras').where({ service_id: this.info.id, table: name }).catch(() => [])) as Row[];
-    const label = (ex?.label as string) || labelize(name);
+    const label = (ex?.label as string) || fieldLabel(name);
     const access = ctx.session.isSysAdmin ? 31 : ctx.session.getServicePermissions(this.info.name, `_schema/${name}`);
     const extraNames = fex.map((f) => String(f.field)).filter((n) => !fields.some((f) => f.name === n));
     const all: NoSqlField[] = [...fields, ...extraNames.map((n) => ({ name: n }))];
@@ -123,7 +124,7 @@ export abstract class NoSqlService extends BaseRestService {
       name,
       label,
       description: ex?.description ?? null,
-      native: [],
+      native: await this.tableNative(ctx, name),
       plural: (ex?.plural as string) || pluralize(label),
       is_view: false,
       primary_key: fields.filter((f) => f.is_primary_key).map((f) => f.name),

@@ -12,6 +12,8 @@ const HTTPDATE = /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GM
 export function normalize(value: unknown, key = ''): unknown {
   if (VOLATILE.has(key) && value !== null && value !== undefined) return `<${key}>`;
   if (typeof value === 'string' && (DATETIME.test(value) || HTTPDATE.test(value))) return '<datetime>';
+  // ids generados por CouchDB (uuid de 32 hex)
+  if (typeof value === 'string' && /^[0-9a-f]{32}$/.test(value)) return '<uuid>';
   if (Array.isArray(value)) return value.map((v) => normalize(v));
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
