@@ -2,11 +2,13 @@
   "name": "openfactory",
   "private": true,
   "version": "0.1.0",
-  "description": "Reimplementación de DreamFactory 2.14.2 en Node.js y TypeScript, compatible con su API REST /api/v2.",
+  "description": "Reimplementaci\u00f3n de DreamFactory 2.14.2 en Node.js y TypeScript, compatible con su API REST /api/v2.",
   "license": "Apache-2.0",
   "type": "module",
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "tsx watch apps/server/src/main.ts",
     "start": "tsx apps/server/src/main.ts",
@@ -20,5 +22,19 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "packageExtensions": {
+      "knex": {
+        "peerDependencies": {
+          "oracledb": "*"
+        },
+        "peerDependenciesMeta": {
+          "oracledb": {
+            "optional": true
+          }
+        }
+      }
+    }
   }
 }

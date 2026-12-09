@@ -71,7 +71,9 @@ export function toRestException(e: unknown): RestException {
   const err = e as { code?: string; message?: string; sqlState?: string };
   const msg = err?.message ?? String(e);
   // Errores de BD: DreamFactory devuelve el SQLSTATE como code.
-  if (typeof err?.code === 'string' && /^SQLITE_|^ER_|^\d{5}$/.test(err.code)) {
+  const dbErr = typeof err?.code === 'string' && /^SQLITE_|^ER_|^\d{5}$|^ORA-\d+$|^EREQUEST$/.test(err.code)
+    || typeof (e as { gdscode?: unknown })?.gdscode === 'number' || (typeof err?.sqlState === 'string' && /^[0-9A-Z]{5}$/.test(err.sqlState));
+  if (dbErr) {
     const state = sqlState(err);
     // Formato de Laravel: "SQLSTATE[23000]: Integrity constraint violation: ..." (sin repetir el SQL).
     const detail = msg.includes(' - ') ? msg.slice(msg.lastIndexOf(' - ') + 3) : msg;
@@ -81,8 +83,16 @@ export function toRestException(e: unknown): RestException {
   return new InternalServerErrorException(msg);
 }
 
-function sqlState(err: { code?: string; sqlState?: string }): string {
+/** Errores de motor que indican una restricción violada (llave única, foránea, NOT NULL). */
+const ORA_CONSTRAINT = new Set(['ORA-00001', 'ORA-02291', 'ORA-02292', 'ORA-01400', 'ORA-02290']);
+const MSSQL_CONSTRAINT = new Set([2627, 2601, 547, 515]);
+
+function sqlState(err: { code?: string; sqlState?: string; number?: number; gdscode?: number }): string {
   if (err.sqlState) return err.sqlState;
+  if (err.code?.startsWith('ORA-')) return ORA_CONSTRAINT.has(err.code) ? '23000' : 'HY000';
+  if (err.code === 'EREQUEST') return MSSQL_CONSTRAINT.has(Number(err.number)) ? '23000' : '42000';
+  // PDO_Firebird informa HY000 en todos los errores del motor.
+  if (typeof err.gdscode === 'number') return 'HY000';
   if (err.code && /^\d{5}$/.test(err.code)) return err.code;
   if (err.code?.startsWith('SQLITE_CONSTRAINT')) return '23000';
   return 'HY000';

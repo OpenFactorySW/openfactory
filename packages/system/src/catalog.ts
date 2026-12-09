@@ -20,7 +20,11 @@ export interface CatalogEntry {
 
 let cache: CatalogEntry[] | null = null;
 export function catalog(): CatalogEntry[] {
-  cache ??= JSON.parse(readFileSync(new URL('./catalog/service_types.json', import.meta.url), 'utf8')) as CatalogEntry[];
+  if (!cache) {
+    const read = (f: string) => JSON.parse(readFileSync(new URL(`./catalog/${f}`, import.meta.url), 'utf8')) as CatalogEntry[];
+    // service_types_extra.json: motores que la instancia de referencia no tenía instalados (escritos para OpenFactory).
+    cache = [...read('service_types.json'), ...read('service_types_extra.json')].sort((a, b) => a.name.localeCompare(b.name));
+  }
   return cache;
 }
 
