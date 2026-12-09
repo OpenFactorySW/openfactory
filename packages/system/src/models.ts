@@ -96,7 +96,7 @@ export const userAppRoleModel = new SystemModel({
   },
 });
 
-export const roleServiceAccessModel = new SystemModel({ table: 'role_service_access' });
+export const roleServiceAccessModel = new SystemModel({ table: 'role_service_access', casts: { filters: 'array' } });
 
 export const roleModel = new SystemModel({
   table: 'role',
@@ -168,11 +168,25 @@ export const corsModel = new SystemModel({
   },
 });
 
+const LOOKUP_MASK = '**********';
+
 /** Lookups globales (sin app, rol ni usuario). */
 export const lookupModel = new SystemModel({
   table: 'lookup',
   hidden: ['app_id', 'role_id', 'user_id'],
   casts: { value: 'encrypted' },
+  alwaysFields: ['private'],
+  // BaseSystemLookup: el valor de un lookup privado se devuelve enmascarado y la máscara no se guarda.
+  afterRead(row) {
+    if (row.private === true && row.value !== null && row.value !== undefined) row.value = LOOKUP_MASK;
+    return row;
+  },
+  beforeSave(rec) {
+    if (rec.value !== LOOKUP_MASK) return rec;
+    const out = { ...rec };
+    delete out.value;
+    return out;
+  },
   scope: (qb) => { qb.whereNull('app_id').whereNull('role_id').whereNull('user_id'); },
   required: { name: '' },
   async validate(rec, op) {

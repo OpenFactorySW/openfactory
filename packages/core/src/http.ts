@@ -7,6 +7,65 @@ import { isAccessException, type HandlerContext } from './service.ts';
 import { ApiOptions, RequestorTypes, verbToMask } from './enums.ts';
 import type { SessionContext } from './session.ts';
 import { toBool } from './model.ts';
+import Busboy from 'busboy';
+import { Readable } from 'node:stream';
+import { csvToArray, formatResponse, xmlPayload } from './formats.ts';
+import type { UploadedFile } from './request.ts';
+
+interface RawRequest { rawBody?: Buffer; uploadedFiles?: Record<string, UploadedFile[]> }
+
+/** Cuerpo según su tipo, como ServiceRequest::getPayloadData de df-core. */
+function parseBody(buf: Buffer, contentType: string): unknown {
+  const ct = contentType.toLowerCase();
+  const text = () => buf.toString('utf8');
+  if (!buf.length) return undefined;
+  if (ct.includes('xml')) return xmlPayload(text()) ?? undefined;
+  if (ct.includes('csv')) {
+    const rows = csvToArray(text());
+    return rows.length ? { resource: rows } : undefined;
+  }
+  if (ct.startsWith('text/plain')) {
+    const s = text();
+    try { return s.trim() ? JSON.parse(s) : undefined; } catch { return s; }
+  }
+  // Otros tipos: JSON si se puede leer como JSON, si no el texto (o nada si es binario).
+  const s = text();
+  try { return s.trim() ? JSON.parse(s) : undefined; } catch { /* no es JSON */ }
+  if (!ct || ct.startsWith('text/') || ct.includes('json') || ct.includes('javascript')) {
+    const x = xmlPayload(s);
+    if (x) return x;
+    return s;
+  }
+  return undefined;
+}
+
+function parseMultipart(req: FastifyRequest, buf: Buffer): Promise<{ fields: Record<string, unknown>; files: Record<string, UploadedFile[]> }> {
+  return new Promise((resolve, reject) => {
+    const fields: Record<string, unknown> = {};
+    const files: Record<string, UploadedFile[]> = {};
+    let bb: Busboy.Busboy;
+    try {
+      bb = Busboy({ headers: req.headers as Record<string, string>, limits: { fileSize: 1024 * 1024 * 1024 } });
+    } catch (e) { reject(new BadRequestException(`Invalid multipart request: ${(e as Error).message}`)); return; }
+    bb.on('field', (name, value) => {
+      const key = name.replace(/\[\]$/, '');
+      if (name.endsWith('[]')) fields[key] = [...((fields[key] as unknown[]) ?? []), value];
+      else fields[key] = value;
+    });
+    bb.on('file', (name, stream, info) => {
+      const chunks: Buffer[] = [];
+      stream.on('data', (c: Buffer) => chunks.push(c));
+      stream.on('end', () => {
+        const data = Buffer.concat(chunks);
+        const key = name.replace(/\[\]$/, '');
+        (files[key] ??= []).push({ name: info.filename ?? '', type: info.mimeType, size: data.length, data, error: 0 });
+      });
+    });
+    bb.on('close', () => resolve({ fields, files }));
+    bb.on('error', (e) => reject(new BadRequestException(`Invalid multipart request: ${(e as Error).message}`)));
+    bb.end(buf);
+  });
+}
 
 const VERBS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'];
 const AUTH_APIS = ['user/session', 'system/admin/session'];
@@ -19,17 +78,24 @@ export async function createHttpServer(platform: Platform, opts: HttpOptions = {
 
   // Cuerpos: JSON (vacío permitido), form-urlencoded y texto plano.
   app.removeAllContentTypeParsers();
-  app.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {
-    const s = String(body ?? '').trim();
+  app.addContentTypeParser('application/json', { parseAs: 'buffer' }, (req, body, done) => {
+    (req as unknown as RawRequest).rawBody = body as Buffer;
+    const s = (body as Buffer).toString('utf8').trim();
     if (!s) return done(null, undefined);
     try { done(null, JSON.parse(s)); } catch { done(new BadRequestException('Invalid JSON in request body.') as unknown as Error, undefined); }
   });
   app.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string' }, (_req, body, done) => {
     done(null, Object.fromEntries(new URLSearchParams(String(body))));
   });
-  app.addContentTypeParser('*', { parseAs: 'string' }, (_req, body, done) => {
-    const s = String(body ?? '');
-    try { done(null, s.trim() ? JSON.parse(s) : undefined); } catch { done(null, s); }
+  app.addContentTypeParser('multipart/form-data', { parseAs: 'buffer' }, (req, body, done) => {
+    parseMultipart(req, body as Buffer).then(({ fields, files }) => {
+      (req as unknown as RawRequest).uploadedFiles = files;
+      done(null, Object.keys(fields).length ? fields : undefined);
+    }, (e) => done(e as Error, undefined));
+  });
+  app.addContentTypeParser('*', { parseAs: 'buffer' }, (req, body, done) => {
+    (req as unknown as RawRequest).rawBody = body as Buffer;
+    done(null, parseBody(body as Buffer, String(req.headers['content-type'] ?? '')));
   });
 
   app.setErrorHandler((err, _req, reply) => {
@@ -45,20 +111,31 @@ export async function createHttpServer(platform: Platform, opts: HttpOptions = {
   const handler = async (req: FastifyRequest, reply: FastifyReply) => {
     await applyCors(platform, req, reply, false);
     const res = await handleApi(platform, req, prefix, opts);
-    reply.status(res.status);
     for (const [k, v] of Object.entries(res.headers)) reply.header(k, v);
-    if (res.contentType === 'application/json') {
-      reply.header('content-type', 'application/json');
-      return reply.send(req.method === 'HEAD' ? '' : JSON.stringify(res.content ?? null));
+    if (res.contentType === 'application/json' && !Buffer.isBuffer(res.content) && !isStream(res.content)) {
+      const q = flatQuery(req.query);
+      const f = formatResponse(res.content, res.status, q.accept ?? header(req, 'Accept'), q.file, platform.config.resourcesWrapper);
+      reply.status(f.status);
+      for (const [k, v] of Object.entries(f.headers)) reply.header(k, v);
+      reply.header('content-type', f.contentType.startsWith('text/') ? `${f.contentType}; charset=UTF-8` : f.contentType);
+      return reply.send(req.method === 'HEAD' ? '' : f.body);
     }
-    reply.header('content-type', res.contentType);
-    return reply.send(res.content as string | Buffer);
+    reply.status(res.status);
+    if (res.contentType) reply.header('content-type', res.contentType);
+    if (req.method === 'HEAD') return reply.send('');
+    if (res.content === null || res.content === undefined) return reply.send('');
+    if (typeof res.content === 'string' || Buffer.isBuffer(res.content) || isStream(res.content)) return reply.send(res.content as never);
+    return reply.send(JSON.stringify(res.content));
   };
   app.route({ method: VERBS as never, url: `/${prefix}`, handler });
   app.route({ method: VERBS as never, url: `/${prefix}/*`, handler });
 
   app.get('/status', async () => ({ platform: { version: platform.config.version, name: 'OpenFactory' } }));
   return app;
+}
+
+function isStream(v: unknown): boolean {
+  return !!v && typeof v === 'object' && typeof (v as { pipe?: unknown }).pipe === 'function';
 }
 
 function flatQuery(q: unknown): Record<string, string> {
@@ -119,6 +196,10 @@ async function handleApi(platform: Platform, req: FastifyRequest, prefix: string
     sreq.resource = resource;
     sreq.uri = url.pathname + url.search;
     sreq.apiVersion = version;
+    const raw = req as unknown as RawRequest;
+    if (raw.rawBody) sreq.content = raw.rawBody;
+    if (raw.uploadedFiles) sreq.files = raw.uploadedFiles;
+    sreq.contentType = header(req, 'Content-Type')?.split(';')[0].trim();
 
     if (!service) return await index(platform, sreq, ctx);
 
@@ -258,7 +339,15 @@ export async function internalRequest(ctx: HandlerContext, method: string, path:
     const sub: HandlerContext = { ...ctx, session };
     await accessCheck(ctx.platform, session, verb, service, resource.replace(/\/+$/, '').toLowerCase() || null);
     const svc = await ctx.platform.services.getService(service, sub);
-    return await svc.handle(sreq, resource, sub);
+    const res = await svc.handle(sreq, resource, sub);
+    // Los archivos llegan como stream o Buffer; para el script son texto, como el contenido crudo en PHP.
+    if (res.content instanceof Readable) {
+      const parts: Buffer[] = [];
+      for await (const c of res.content) parts.push(Buffer.isBuffer(c) ? c : Buffer.from(c));
+      res.content = Buffer.concat(parts);
+    }
+    if (Buffer.isBuffer(res.content)) res.content = res.content.toString('utf8');
+    return res;
   } catch (e) {
     const r = toRestException(e);
     return new ServiceResponse(r.toJSON(), r.statusCode);

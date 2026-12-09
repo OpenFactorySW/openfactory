@@ -1,5 +1,8 @@
 import { RequestorTypes } from './enums.ts';
 
+/** Archivo subido en un formulario multipart (equivale a una entrada de $_FILES). */
+export interface UploadedFile { name: string; type: string; size: number; data: Buffer; error: number }
+
 /** Petición interna, independiente de HTTP (equivale a ServiceRequestInterface). */
 export class ServiceRequest {
   constructor(
@@ -36,6 +39,29 @@ export class ServiceRequest {
   resource = '';
   uri = '';
   apiVersion = 'v2';
+  /** Cuerpo sin procesar (para subir archivos con X-File-Name) y su tipo. */
+  content?: Buffer;
+  contentType?: string;
+  /** Archivos de un formulario multipart, por nombre de campo. */
+  files?: Record<string, UploadedFile[]>;
+
+  header(name: string): string | undefined {
+    const v = this.headers[name.toLowerCase()];
+    return v === undefined || v === '' ? undefined : v;
+  }
+
+  /** getFile de DreamFactory: archivos de un campo ("files" o "files[]"). */
+  getFiles(field: string): UploadedFile[] | undefined {
+    return this.files?.[field] ?? this.files?.[`${field}[]`];
+  }
+
+  /** El cuerpo como Buffer: el original o el payload serializado. */
+  rawContent(): Buffer {
+    if (this.content) return this.content;
+    if (this.payload === undefined || this.payload === null) return Buffer.alloc(0);
+    if (Buffer.isBuffer(this.payload)) return this.payload;
+    return Buffer.from(typeof this.payload === 'string' ? this.payload : JSON.stringify(this.payload));
+  }
 
   /** Datos del cuerpo; si es un objeto plano también acepta parámetros allí (DreamFactory lo permite). */
   data<T = unknown>(): T { return this.payload as T; }

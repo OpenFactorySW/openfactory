@@ -125,7 +125,7 @@ export abstract class RestHandler {
       else {
         const result = await this.processRequest();
         if (result === false) {
-          throw new BadRequestException(`${capitalize(this.action)} requests without a resource are not currently supported by the '${this.serviceName}' service.`);
+          throw new BadRequestException(`${this.action} requests without a resource are not currently supported by the '${this.serviceName}' service.`);
         }
         response = isResponse(result) ? result : new ServiceResponse(result);
       }

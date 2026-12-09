@@ -1,6 +1,7 @@
 import { ServiceResponse, toBool, type ApiEvent, type HandlerContext, type Platform, type Row } from '@openfactory/core';
 import { onEventScriptChange } from '@openfactory/system';
 import { handleScript, isEmpty } from './runner.ts';
+import { loadStoredScript } from './storage.ts';
 
 /**
  * ScriptableEventHandler de df-script: busca un script activo con el nombre del evento y lo ejecuta.
@@ -34,6 +35,9 @@ async function getEventScript(name: string, ctx: HandlerContext): Promise<EventS
         name: String(row.name), type: String(row.type), content: String(row.content ?? ''),
         config: parseConfig(row.config), allow_event_modification: toBool(row.allow_event_modification),
       };
+      const stored = await loadStoredScript(ctx, row.storage_service_id, row.storage_path, row.scm_repository, row.scm_reference)
+        .catch((e) => { console.error(`Failed to fetch remote script. ${(e as Error).message}`); throw e; });
+      if (stored !== null) script.content = stored;
     }
   } catch (e) {
     console.error(`Error occurred while loading event script. ${(e as Error).message}`);

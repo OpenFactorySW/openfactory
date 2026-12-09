@@ -216,5 +216,17 @@
       "cache_enabled": 0,
       "cache_ttl": 0
     }
+  ],
+  "file_service_config": [
+    {
+      "service_id": 3,
+      "public_path": null,
+      "container": "app"
+    },
+    {
+      "service_id": 4,
+      "public_path": null,
+      "container": "logs"
+    }
   ]
 }

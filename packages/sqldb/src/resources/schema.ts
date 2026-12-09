@@ -42,27 +42,34 @@ export class SchemaResource extends SqlResource {
       const names = await this.visibleTables(conn, '_schema/', refresh);
       if (this.request.paramBool(ApiOptions.AS_LIST)) return { resource: names };
       const ids = splitList(this.request.param(ApiOptions.IDS));
-      const list = ids.length ? names.filter((n) => ids.includes(n)) : names;
+      if (ids.length) {
+        // Con ids DF describe cada tabla completa (describeTables), sin aplicar "fields".
+        const out: Row[] = [];
+        for (const n of ids) out.push((await this.describe(n)) as unknown as Row);
+        return { resource: out };
+      }
+      const list = names;
       if (!fields.length || (fields.length === 1 && fields[0] === 'name')) return { resource: list.map((name) => ({ name })) };
       const out: Row[] = [];
       for (const n of list) out.push(pick((await this.describe(n)) as unknown as Row, fields));
       return { resource: out };
     }
+    // DF no aplica "fields" al describir una tabla, sus campos o sus relaciones.
     this.checkSub();
     const s = await this.describe(this.tableName, refresh);
     if (this.sub === '_field') {
-      if (!this.subId) return { resource: s.field.map((f) => pick(f as unknown as Row, fields)) };
+      if (!this.subId) return { resource: s.field };
       const f = s.field.find((x) => x.name === this.subId) ?? s.field.find((x) => x.name.toLowerCase() === this.subId.toLowerCase());
       if (!f) throw new NotFoundException(`Field '${this.subId}' not found.`);
-      return pick(f as unknown as Row, fields);
+      return f;
     }
     if (this.sub === '_related') {
-      if (!this.subId) return { resource: s.related.map((r) => pick(r as unknown as Row, fields)) };
+      if (!this.subId) return { resource: s.related };
       const r = s.related.find((x) => x.name === this.subId || x.alias === this.subId);
       if (!r) throw new NotFoundException(`Relationship '${this.subId}' not found.`);
-      return pick(r as unknown as Row, fields);
+      return r;
     }
-    return pick(s as unknown as Row, fields);
+    return s;
   }
 
   /** Crea o actualiza una tabla según su definición. */

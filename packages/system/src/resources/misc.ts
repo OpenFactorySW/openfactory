@@ -1,4 +1,4 @@
-import {
+import { nowString,
   ApiOptions, BaseRestResource, ForbiddenException, NotFoundException, NotImplementedException, ServiceTypeGroups, toBool,
   type Knex, type ModelContext, type Row, type ServiceTypeDef,
 } from '@openfactory/core';
@@ -47,7 +47,13 @@ export class ServiceResource extends SystemResource {
     const { data, config } = this.splitConfig(rec, (rec.type as string) ?? cur.type);
     if (Object.keys(data).length) await this.model.updateOne(id, data, ctx, trx);
     else if (!config) await this.model.updateOne(id, data, ctx, trx);
-    if (config) await this.typeOf((rec.type as string) ?? cur.type)!.config!.save(Number(id), config, { ...this.ctx, db: trx });
+    if (config) {
+      await this.typeOf((rec.type as string) ?? cur.type)!.config!.save(Number(id), config, { ...this.ctx, db: trx });
+      // Como Eloquent al guardar la configuración: el servicio queda modificado por el usuario actual.
+      if (!Object.keys(data).length && ctx.session.user) {
+        await trx('service').where('id', id as number).update({ last_modified_date: nowString(), last_modified_by_id: ctx.session.user.id });
+      }
+    }
     this.ctx.platform.services.purge(cur.name);
   }
 

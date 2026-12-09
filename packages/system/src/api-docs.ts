@@ -18,6 +18,9 @@ type Doc = Record<string, unknown> & { paths?: Record<string, Record<string, Row
 const TEMPLATE_ALIAS: Record<string, string> = {
   mysql: 'sqlite', pgsql: 'sqlite', sqlsrv: 'sqlite', oracle: 'sqlite', ibmdb2: 'sqlite', sqlanywhere: 'sqlite',
   firebird: 'sqlite', aws_redshift_db: 'sqlite', snowflake: 'sqlite', informix: 'sqlite',
+  aws_s3: 'local_file', azure_blob: 'local_file', ftp_file: 'local_file', sftp_file: 'local_file', webdav_file: 'local_file',
+  openstack_object_storage: 'local_file', rackspace_cloud_files: 'local_file', gridfs: 'local_file',
+  smtp_email: 'local_email', mailgun_email: 'local_email', mandrill_email: 'local_email', sparkpost_email: 'local_email', aws_ses: 'local_email',
 };
 /** Tipos SQL con procedimientos almacenados y funciones (_proc y _func). */
 const ROUTINE_TYPES = new Set(['mysql', 'pgsql', 'sqlsrv', 'oracle', 'ibmdb2', 'sqlanywhere', 'firebird', 'aws_redshift_db', 'informix']);

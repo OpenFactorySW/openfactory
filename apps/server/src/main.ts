@@ -3,6 +3,9 @@ import { migrate, seed } from '@openfactory/core/migrations';
 import { registerSystem } from '@openfactory/system';
 import { closeSqlDb, registerSqlDb } from '@openfactory/sqldb';
 import { registerScripting } from '@openfactory/script';
+import { registerFiles, registerStorageRoutes } from '@openfactory/file';
+import { registerEmail } from '@openfactory/email';
+import { registerPackages } from '@openfactory/package';
 import { registerSetupRoutes } from './setup.ts';
 import { registerStatic } from './static.ts';
 
@@ -23,10 +26,15 @@ async function main(): Promise<void> {
   }
   registerSystem(platform);
   registerSqlDb(platform);
+  registerFiles(platform);
+  registerEmail(platform);
+  registerPackages();
   registerScripting(platform);
   const app = await createHttpServer(platform, { logger: process.env.LOG_HTTP === 'true', publicBaseUrl: process.env.APP_URL || undefined });
   registerSetupRoutes(app, platform);
-  registerStatic(app);
+  const serveStatic = registerStatic(app);
+  // Rutas públicas de los servicios de archivos (/{servicio}/{ruta}); lo demás, archivos estáticos.
+  registerStorageRoutes(app, platform, serveStatic);
   const port = Number(process.env.PORT ?? 8080);
   const host = process.env.HOST ?? '0.0.0.0';
   await app.listen({ port, host });

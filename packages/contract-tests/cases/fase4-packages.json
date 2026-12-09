@@ -1,0 +1,479 @@
+[
+ {
+  "name": "manifest",
+  "method": "GET",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "known": "El almacenamiento de referencia tiene .gitignore y dreamfactory.log que OpenFactory no crea"
+ },
+ {
+  "name": "manifest system_only",
+  "method": "GET",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "query": {
+   "system_only": "true"
+  }
+ },
+ {
+  "name": "manifest full_tree",
+  "method": "GET",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "query": {
+   "full_tree": "true"
+  },
+  "known": "El almacenamiento de referencia tiene .gitignore y dreamfactory.log que OpenFactory no crea"
+ },
+ {
+  "name": "export sin manifiesto",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "body": {}
+ },
+ {
+  "name": "export servicio inexistente",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "body": {
+   "service": {
+    "noexiste": {
+     "_table": [
+      "x"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "export system",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "body": {
+   "service": {
+    "system": {
+     "role": [],
+     "lookup": [],
+     "email_template": []
+    }
+   },
+   "storage": {
+    "name": "files",
+    "folder": "exp",
+    "filename": "p1"
+   }
+  }
+ },
+ {
+  "name": "export sin items",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "body": {
+   "service": {
+    "system": {}
+   }
+  }
+ },
+ {
+  "name": "export seguro password corta",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "body": {
+   "secured": true,
+   "password": "abc",
+   "service": {
+    "system": {
+     "role": [
+      "x"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "export storage invalido",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "body": {
+   "service": {
+    "system": {
+     "lookup": []
+    }
+   },
+   "storage": {
+    "name": "noexiste"
+   }
+  }
+ },
+ {
+  "name": "listar exp",
+  "method": "GET",
+  "path": "/api/v2/files/exp/",
+  "auth": "admin",
+  "known": "El zip pesa distinto: otra biblioteca de compresión"
+ },
+ {
+  "name": "import sin archivo",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "body": {
+   "import_url": ""
+  }
+ },
+ {
+  "name": "import txt",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlcyI7IGZpbGVuYW1lPSJuYWRhLnR4dCINCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbg0KDQpob2xhDQotLS0tLS1vZnBrZ2JvdW5kYXJ5LS0NCg==",
+  "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+ },
+ {
+  "name": "import zip sin package.json",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlcyI7IGZpbGVuYW1lPSJtYWxvLnppcCINCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vemlwDQoNClBLAwQUAAAACAAiPYldgxbcjAMAAAABAAAACAAAAG90cm8udHh0qwAAUEsBAhQDFAAAAAgAIj2JXYMW3IwDAAAAAQAAAAgAAAAAAAAAAAAAAIABAAAAAG90cm8udHh0UEsFBgAAAAABAAEANgAAACkAAAAAAA0KLS0tLS0tb2Zwa2dib3VuZGFyeS0tDQo=",
+  "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+ },
+ {
+  "name": "import paquete",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "rawBase64": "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",
+  "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+ },
+ {
+  "name": "rol importado",
+  "method": "GET",
+  "path": "/api/v2/system/role",
+  "auth": "admin",
+  "query": {
+   "filter": "name='importado'",
+   "related": "role_service_access_by_role_id",
+   "fields": "name,description,is_active"
+  }
+ },
+ {
+  "name": "rol importado con id",
+  "method": "GET",
+  "path": "/api/v2/system/role",
+  "auth": "admin",
+  "query": {
+   "filter": "name='importado'",
+   "related": "role_service_access_by_role_id",
+   "fields": "id,name"
+  }
+ },
+ {
+  "name": "servicio importado",
+  "method": "GET",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "query": {
+   "filter": "name='mail2'",
+   "related": "service_doc_by_service_id",
+   "fields": "name,label,type,is_active,description"
+  }
+ },
+ {
+  "name": "config servicio importado",
+  "method": "GET",
+  "path": "/api/v2/system/service_type/smtp_email",
+  "auth": "admin",
+  "compare": "status"
+ },
+ {
+  "name": "app importada",
+  "method": "GET",
+  "path": "/api/v2/system/app",
+  "auth": "admin",
+  "query": {
+   "filter": "name='miapp'",
+   "fields": "name,description,is_active,type,requires_fullscreen,toggle_location"
+  }
+ },
+ {
+  "name": "user importado",
+  "method": "GET",
+  "path": "/api/v2/system/user",
+  "auth": "admin",
+  "query": {
+   "filter": "email='imp@example.com'",
+   "fields": "name,first_name,last_name,email,is_active,username"
+  }
+ },
+ {
+  "name": "template importado",
+  "method": "GET",
+  "path": "/api/v2/system/email_template",
+  "auth": "admin",
+  "query": {
+   "filter": "name='Plantilla Imp'",
+   "fields": "name,subject,body_text,body_html,from_name,from_email"
+  }
+ },
+ {
+  "name": "lookup importado",
+  "method": "GET",
+  "path": "/api/v2/system/lookup",
+  "auth": "admin",
+  "query": {
+   "filter": "name='clave_imp'",
+   "fields": "name,value,private,description"
+  }
+ },
+ {
+  "name": "event script importado",
+  "method": "GET",
+  "path": "/api/v2/system/event_script/db._table.imp_tabla.get.pre_process",
+  "auth": "admin",
+  "query": {
+   "fields": "name,type,content,is_active"
+  }
+ },
+ {
+  "name": "tabla importada schema",
+  "method": "GET",
+  "path": "/api/v2/db/_schema/imp_tabla",
+  "auth": "admin",
+  "query": {
+   "fields": "name,label,plural,description"
+  },
+  "known": "OpenFactory aún no publica \"constraints\" en la descripción de la tabla"
+ },
+ {
+  "name": "tabla importada datos",
+  "method": "GET",
+  "path": "/api/v2/db/_table/imp_tabla",
+  "auth": "admin"
+ },
+ {
+  "name": "archivo importado",
+  "method": "GET",
+  "path": "/api/v2/files/imp.txt",
+  "auth": "admin",
+  "compare": "status"
+ },
+ {
+  "name": "carpeta importada",
+  "method": "GET",
+  "path": "/api/v2/files/impdir/",
+  "auth": "admin",
+  "query": {
+   "include_folders": "true",
+   "include_files": "true",
+   "full_tree": "true"
+  }
+ },
+ {
+  "name": "contenido importado",
+  "method": "GET",
+  "path": "/api/v2/files/impdir/sub/b.txt",
+  "auth": "admin",
+  "query": {
+   "content": "true",
+   "include_properties": "true"
+  },
+  "compare": "status"
+ },
+ {
+  "name": "reimport duplicados",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlcyI7IGZpbGVuYW1lPSJwYXF1ZXRlLnppcCINCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vemlwDQoNClBLAwQUAAAACAAiPYld7nK7vfgAAACdAQAADAAAAHBhY2thZ2UuanNvbl1PzWrEIBB+lWXOu9ZIKW1OvfbWe1jE6KSVahQ1YcuSd+9oAi0FkZnvb2busGLKNszQA2cdnMFM8hcSrHtkgtCMeklooJ+Uy0gqzDrZWHYZCXRCVdBIQ381cvF06cSFv5z4c885vZaSVquJv0P+zgV9rVJwhAxgfQypKBPg+kc5gFfWiYqpGFtva0H9QqLD+Io35aNDpoOvFFaTpAHRtX0GeHdqLtY5dXrzze1C+FpaoHZqRWl3GFeci9yPq6QZmSxqpGgStEqxDywsJpQxBY05w3U7w2Qd5mMbY9MDXUsVK7dSU81YL6XYT9rsUO1hld0H/IO3bfsBUEsDBBQAAAAIACI9iV14ySOm1QAAAAYCAAAQAAAAc3lzdGVtL3JvbGUuanNvbqWQzWoDMQyEX6XoWAxpuiSQvRV67guExTi2AqJeeytrF0rIu0dOsvTnsIf2qNGMvrH3J6AA7fbJQHI9QgvUD5nFhQwGAhbPNAjlpBvO8eH7lop1XmjSlPCIBjyjEwz28Gnr0bWB6IrYPgc60peexhhNvYa2IE/kUe94LKUarnJ17W/N1nfn3HJO1Hmjs8/aKGESLfiopSbkg+1deYe2qVn8GLFI5rum0pGiIBcldPNg86Dxl7dXOJsb9nkB2/yk6pcE4tUv+D/YzQJ7t1t88l+o3bm7AFBLAwQUAAAACAAiPYld9OBjAeEAAAB0AQAAEwAAAHN5c3RlbS9zZXJ2aWNlLmpzb25lUEtrwzAM/itDZzOaQBjLeZcdCruXYhxb3QR+BFtOCSX/fTJr9mDo9D2kT9LpBuRgHA4KogkIIwRDvgcF3kzoBR8FP7ykIpTDYjPNTCmKQGFOmY1LolDRxjItMoBzRQW8zm1YCTxrbCPFFCqbyX9bHHr8Q9iMhtHpadVtp67tUFiH5OhCP3ys3os5xQu9w3iDgnkhi3q/4yMVluiuf3o8SHWS3BaFsR/6QQFGm9f9BtGq9N9Pb05TyjVlt6MsCmMuMJ6+PvWs/gXeu20Ks4mrtC3G18a8Ht8E/X7Mdt628ydQSwMEFAAAAAgAIj2JXYWtQlbEAAAAdgEAAA8AAABzeXN0ZW0vYXBwLmpzb26lkMFOwzAMhl8F+ZwDu4DUV0EoMqlbLNw4OO6mCvHuuINp25mc7P9X/H/2yxfwCMPzY4KKC8EAC2NrkAAb5w/aQjn888WwkXoxbs5aY2AEPPDS1BxHDJd7xuJ8jHi3lRL41qIOpob+DkNdRRKsJpeyuxrOlDvZkQvlfYV7p2h15Ep2MYw+VzbqeYo2YIiCZELpEYcieroxsus8y5Xm3GXRgn8LuO4XMpXf6KcgjY/oNOa37SwdEgh2z4uOPPFV32G+X38AUEsDBBQAAAAIACI9iV3jBHasEwEAAPYBAAAQAAAAc3lzdGVtL3VzZXIuanNvbnVRyWrDMBT8lSJ8NMVySG1y6i00FHoqhYYgZFlO1Gqzlrai5N/7vBECzUma0cx7w2j/i0SLNnWRI00VRxv0pOzdq+cO5agTzgdy4YGS9MLMKq6okACFso/8hyor+T0zCl6EJ5QF8QXi4CLPkT0ZDUBHKXPkOYtOhET6yH0QRi8PzGjYrAgz7bAmwaSWdzTKQKi1ZMg7Cx2ngbekSSOJ53jKtKITV3yEqHNqiDkgjCaWBDNOhcMZyQfPSA/G/VTO7CdLUUuICu6jZwAPxTmf5OUNOf5Xvbo1vLqWH6A96v23cYBRVqYMFxltGDRzPImPT6m0sT38V4y7lXrpMcNN6Z+rbZ22u7pZh7fav6dCrwU6H/4AUEsDBBQAAAAIACI9iV1MnC3AygAAAFEBAAAaAAAAc3lzdGVtL2VtYWlsX3RlbXBsYXRlLmpzb25FkMFqAzEMRH+l+Ly09NglhB7bW++lGK2tJS6SZbxaSAj598jxJjl5eOORxv49uxTd+DG4DIxudD8EWRMRvHxzcYOLuISaiibJ5iYuUhUimKPixrwSDS6Eu5qeclmnfwxqoS+xaec51UV923Kx8CTx5BWPzW+H3NlBmYztyr6p3VvZmzNXYb8V7LVuBBkS9VafeAQuhK9B2OyKhWy+bKHe6AG3XKcRZ1hJl8djKoJi9NPJt595HxyBFWeJaU5P3i+DKoQDY9ZOLn9XUEsDBBQAAAAIACI9iV35EorhaAAAAIQAAAASAAAAc3lzdGVtL2xvb2t1cC5qc29uRYw7CsQwDETvotpNIFWusgSjWAoI5A+yYwjL3n2VKtUwjzfz+YIQbGuAgplhg6Q4OUpuEGCiXg/zrOa9mUwcTk7UzgGIezJpQ2pxyzfVBhK6mYxdpHjc8blfAij2EXMlOeXl5VL97X9QSwMEFAAAAAgAIj2JXdYxdzCrAAAAIAEAABgAAABzeXN0ZW0vZXZlbnRfc2NyaXB0Lmpzb25djNtqxDAMRH+l6Dlk6Wt+pRSh2JOsimMZW00Jpf9e74Ze36QzZ+bpnbJsoIniPLLLnDDqVu6XjCt8LBVcqgW0RgP5UW5ytoiX2x8sO7J3dLk89KJVl2hnsOhKU35NaSBtLMF1791FUsNAkpK9MfZe5s2iLhrE1fK3ECrEEXk+WCNNjwMlaV/uDz/3m1uVFdxQdw34nYSNK4o17crxly6oyAH/R4r49WQfz59QSwMEFAAAAAgAIj2JXVrLvT+CAAAAwgAAAA8AAABkYi9fc2NoZW1hLmpzb25VjssKwkAMRX+lZN2FGzf9A/fuSikZJ0og82Amg6jMvxulWNzlnsNNMr8gYiCYgENeFZ0gjCDoSIydQh7OG8vSCv7BatRTvRTOyima+vYH25SKov+0rkziYZr3M96oPvI29/FnYgqu0G6rFo43y5Wflo+HEVAk3dfYxP7Q0qgvfXkDUEsDBBQAAAAIACI9iV3Lquk6QgAAAFEAAAAOAAAAZGIvX3RhYmxlLmpzb26LrlbKS8xNVbJSyswtiC9JTMpJVNJRKkpNzi9KUbKKrlbKBFKGOkp5+blJRSBlpXn5SrU6EHEjJPGU/GKl2tjaWABQSwMEFAAAAAgAIj2JXQug3/pqAAAA8AAAADEAAABmaWxlcy9pbXBkaXIvNzUzOTkyYmQzMjJiMWMxZmU3M2E1OTBmNThiN2IyYzEuemlwC/BmZhFhYGDgYFCy7YxdbrggjRXIYwZiHiDOzC1IySzST9QrqSgpLilhYQhAUd7ee+gaTLkAQnlxaZJ+ElhLURETUAsjkwgzbjtgoIGRAc1GdJ3o1iF06mOxPMCblQ0kywSEFUA6CawWAFBLAwQUAAAACAAiPYldq8jvGxMAAAARAAAADQAAAGZpbGVzL2ltcC50eHRLLErOyCzLV8jMLcgvKklMyQcAUEsBAhQDFAAAAAgAIj2JXe5yu734AAAAnQEAAAwAAAAAAAAAAAAAAIABAAAAAHBhY2thZ2UuanNvblBLAQIUAxQAAAAIACI9iV14ySOm1QAAAAYCAAAQAAAAAAAAAAAAAACAASIBAABzeXN0ZW0vcm9sZS5qc29uUEsBAhQDFAAAAAgAIj2JXfTgYwHhAAAAdAEAABMAAAAAAAAAAAAAAIABJQIAAHN5c3RlbS9zZXJ2aWNlLmpzb25QSwECFAMUAAAACAAiPYldha1CVsQAAAB2AQAADwAAAAAAAAAAAAAAgAE3AwAAc3lzdGVtL2FwcC5qc29uUEsBAhQDFAAAAAgAIj2JXeMEdqwTAQAA9gEAABAAAAAAAAAAAAAAAIABKAQAAHN5c3RlbS91c2VyLmpzb25QSwECFAMUAAAACAAiPYldTJwtwMoAAABRAQAAGgAAAAAAAAAAAAAAgAFpBQAAc3lzdGVtL2VtYWlsX3RlbXBsYXRlLmpzb25QSwECFAMUAAAACAAiPYld+RKK4WgAAACEAAAAEgAAAAAAAAAAAAAAgAFrBgAAc3lzdGVtL2xvb2t1cC5qc29uUEsBAhQDFAAAAAgAIj2JXdYxdzCrAAAAIAEAABgAAAAAAAAAAAAAAIABAwcAAHN5c3RlbS9ldmVudF9zY3JpcHQuanNvblBLAQIUAxQAAAAIACI9iV1ay70/ggAAAMIAAAAPAAAAAAAAAAAAAACAAeQHAABkYi9fc2NoZW1hLmpzb25QSwECFAMUAAAACAAiPYldy6rpOkIAAABRAAAADgAAAAAAAAAAAAAAgAGTCAAAZGIvX3RhYmxlLmpzb25QSwECFAMUAAAACAAiPYldC6Df+moAAADwAAAAMQAAAAAAAAAAAAAAgAEBCQAAZmlsZXMvaW1wZGlyLzc1Mzk5MmJkMzIyYjFjMWZlNzNhNTkwZjU4YjdiMmMxLnppcFBLAQIUAxQAAAAIACI9iV2ryO8bEwAAABEAAAANAAAAAAAAAAAAAACAAboJAABmaWxlcy9pbXAudHh0UEsFBgAAAAAMAAwAFQMAAPgJAAAAAA0KLS0tLS0tb2Zwa2dib3VuZGFyeS0tDQo=",
+  "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+ },
+ {
+  "name": "reimport overwrite",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "rawBase64": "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",
+  "contentType": "multipart/form-data; boundary=----ofpkgboundary",
+  "query": {
+   "overwrite": "true"
+  },
+  "compare": "status",
+  "known": "DF no aplica claves foráneas en SQLite y reasigna accesos a servicios inexistentes; OpenFactory falla antes, al sobrescribir el rol"
+ },
+ {
+  "name": "lookup tras overwrite",
+  "method": "GET",
+  "path": "/api/v2/system/lookup",
+  "auth": "admin",
+  "query": {
+   "filter": "name='clave_imp'",
+   "fields": "name,value"
+  }
+ },
+ {
+  "name": "seguro sin password",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlcyI7IGZpbGVuYW1lPSJzZWd1cm8uemlwIg0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi96aXANCg0KUEsDBBQACQAIACI9iV1ReywTgQAAAJUAAAAMABwAcGFja2FnZS5qc29uVVQJAAMQBhlrEAYZa3V4CwABBAAAAAAEAAAAACGctjtuRpoppR2SjCM1nyTw0khbPxx7K6WTPgcjpSySGPV6VddIYgJNg6w4PXfiJTuu6QemxaIP+k22ZN9FxImYDAtgMtCp3vcpRxBacMJBpzKxgyZpitYNG4xOMqIYHFDlL9hZQoOdhBk3huBzeCxKcZ2JLVIzLMYXaFb8urFDZFBLBwhReywTgQAAAJUAAABQSwMECgAAAAAAIj2JXQAAAAAAAAAAAAAAAAcAHABzeXN0ZW0vVVQJAAMQBhlrEAYZa3V4CwABBAAAAAAEAAAAAFBLAwQUAAkACAAiPYldIeMh+2YAAABrAAAAEAAcAHN5c3RlbS9yb2xlLmpzb25VVAkAAxAGGWsQBhlrdXgLAAEEAAAAAAQAAAAAosJ9RCBn5UzvPb8L8M1D1DoEKyi3svBWkHq3vQN6v4JiXaKYESmdpMqu7s1ydTixb0YzWOS8BHvcg+uYPVbTT719PZrracsqYHkAj+0xInOUXd5wgNgOvlKjsp/ST+FuGTTL5f+rUEsHCCHjIftmAAAAawAAAFBLAQIeAxQACQAIACI9iV1ReywTgQAAAJUAAAAMABgAAAAAAAEAAACkgQAAAABwYWNrYWdlLmpzb25VVAUAAxAGGWt1eAsAAQQAAAAABAAAAABQSwECHgMKAAAAAAAiPYldAAAAAAAAAAAAAAAABwAYAAAAAAAAABAA7UHXAAAAc3lzdGVtL1VUBQADEAYZa3V4CwABBAAAAAAEAAAAAFBLAQIeAxQACQAIACI9iV0h4yH7ZgAAAGsAAAAQABgAAAAAAAEAAACkgRgBAABzeXN0ZW0vcm9sZS5qc29uVVQFAAMQBhlrdXgLAAEEAAAAAAQAAAAAUEsFBgAAAAADAAMA9QAAANgBAAAAAA0KLS0tLS0tb2Zwa2dib3VuZGFyeS0tDQo=",
+  "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+ },
+ {
+  "name": "seguro password mala",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlcyI7IGZpbGVuYW1lPSJzZWd1cm8uemlwIg0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi96aXANCg0KUEsDBBQACQAIACI9iV1ReywTgQAAAJUAAAAMABwAcGFja2FnZS5qc29uVVQJAAMQBhlrEAYZa3V4CwABBAAAAAAEAAAAACGctjtuRpoppR2SjCM1nyTw0khbPxx7K6WTPgcjpSySGPV6VddIYgJNg6w4PXfiJTuu6QemxaIP+k22ZN9FxImYDAtgMtCp3vcpRxBacMJBpzKxgyZpitYNG4xOMqIYHFDlL9hZQoOdhBk3huBzeCxKcZ2JLVIzLMYXaFb8urFDZFBLBwhReywTgQAAAJUAAABQSwMECgAAAAAAIj2JXQAAAAAAAAAAAAAAAAcAHABzeXN0ZW0vVVQJAAMQBhlrEAYZa3V4CwABBAAAAAAEAAAAAFBLAwQUAAkACAAiPYldIeMh+2YAAABrAAAAEAAcAHN5c3RlbS9yb2xlLmpzb25VVAkAAxAGGWsQBhlrdXgLAAEEAAAAAAQAAAAAosJ9RCBn5UzvPb8L8M1D1DoEKyi3svBWkHq3vQN6v4JiXaKYESmdpMqu7s1ydTixb0YzWOS8BHvcg+uYPVbTT719PZrracsqYHkAj+0xInOUXd5wgNgOvlKjsp/ST+FuGTTL5f+rUEsHCCHjIftmAAAAawAAAFBLAQIeAxQACQAIACI9iV1ReywTgQAAAJUAAAAMABgAAAAAAAEAAACkgQAAAABwYWNrYWdlLmpzb25VVAUAAxAGGWt1eAsAAQQAAAAABAAAAABQSwECHgMKAAAAAAAiPYldAAAAAAAAAAAAAAAABwAYAAAAAAAAABAA7UHXAAAAc3lzdGVtL1VUBQADEAYZa3V4CwABBAAAAAAEAAAAAFBLAQIeAxQACQAIACI9iV0h4yH7ZgAAAGsAAAAQABgAAAAAAAEAAACkgRgBAABzeXN0ZW0vcm9sZS5qc29uVVQFAAMQBhlrdXgLAAEEAAAAAAQAAAAAUEsFBgAAAAADAAMA9QAAANgBAAAAAA0KLS0tLS0tb2Zwa2dib3VuZGFyeS0tDQo=",
+  "contentType": "multipart/form-data; boundary=----ofpkgboundary",
+  "query": {
+   "password": "otraclave"
+  }
+ },
+ {
+  "name": "seguro password ok",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlcyI7IGZpbGVuYW1lPSJzZWd1cm8uemlwIg0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi96aXANCg0KUEsDBBQACQAIACI9iV1ReywTgQAAAJUAAAAMABwAcGFja2FnZS5qc29uVVQJAAMQBhlrEAYZa3V4CwABBAAAAAAEAAAAACGctjtuRpoppR2SjCM1nyTw0khbPxx7K6WTPgcjpSySGPV6VddIYgJNg6w4PXfiJTuu6QemxaIP+k22ZN9FxImYDAtgMtCp3vcpRxBacMJBpzKxgyZpitYNG4xOMqIYHFDlL9hZQoOdhBk3huBzeCxKcZ2JLVIzLMYXaFb8urFDZFBLBwhReywTgQAAAJUAAABQSwMECgAAAAAAIj2JXQAAAAAAAAAAAAAAAAcAHABzeXN0ZW0vVVQJAAMQBhlrEAYZa3V4CwABBAAAAAAEAAAAAFBLAwQUAAkACAAiPYldIeMh+2YAAABrAAAAEAAcAHN5c3RlbS9yb2xlLmpzb25VVAkAAxAGGWsQBhlrdXgLAAEEAAAAAAQAAAAAosJ9RCBn5UzvPb8L8M1D1DoEKyi3svBWkHq3vQN6v4JiXaKYESmdpMqu7s1ydTixb0YzWOS8BHvcg+uYPVbTT719PZrracsqYHkAj+0xInOUXd5wgNgOvlKjsp/ST+FuGTTL5f+rUEsHCCHjIftmAAAAawAAAFBLAQIeAxQACQAIACI9iV1ReywTgQAAAJUAAAAMABgAAAAAAAEAAACkgQAAAABwYWNrYWdlLmpzb25VVAUAAxAGGWt1eAsAAQQAAAAABAAAAABQSwECHgMKAAAAAAAiPYldAAAAAAAAAAAAAAAABwAYAAAAAAAAABAA7UHXAAAAc3lzdGVtL1VUBQADEAYZa3V4CwABBAAAAAAEAAAAAFBLAQIeAxQACQAIACI9iV0h4yH7ZgAAAGsAAAAQABgAAAAAAAEAAACkgRgBAABzeXN0ZW0vcm9sZS5qc29uVVQFAAMQBhlrdXgLAAEEAAAAAAQAAAAAUEsFBgAAAAADAAMA9QAAANgBAAAAAA0KLS0tLS0tb2Zwa2dib3VuZGFyeS0tDQo=",
+  "contentType": "multipart/form-data; boundary=----ofpkgboundary",
+  "query": {
+   "password": "secreto123"
+  }
+ },
+ {
+  "name": "rol seguro",
+  "method": "GET",
+  "path": "/api/v2/system/role",
+  "auth": "admin",
+  "query": {
+   "filter": "name='seguro'",
+   "fields": "name,description"
+  }
+ },
+ {
+  "name": "export paquete importado",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "body": {
+   "service": {
+    "system": {
+     "role": [
+      "importado"
+     ],
+     "lookup": [
+      "clave_imp"
+     ],
+     "app": [
+      "miapp"
+     ]
+    },
+    "db": {
+     "_schema": [
+      "imp_tabla"
+     ]
+    },
+    "files": [
+     "imp.txt"
+    ]
+   },
+   "storage": {
+    "name": "files",
+    "folder": "exp",
+    "filename": "p2"
+   }
+  }
+ },
+ {
+  "name": "manifest tras import",
+  "method": "GET",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "query": {
+   "system_only": "true"
+  }
+ },
+ {
+  "name": "dfpkg por package",
+  "method": "POST",
+  "path": "/api/v2/system/package",
+  "auth": "admin",
+  "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlcyI7IGZpbGVuYW1lPSJwa2dhcHAuZGZwa2ciDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL29jdGV0LXN0cmVhbQ0KDQpQSwMEFAAAAAgAIj2JXSdr8dFSAAAAXgAAABAAAABkZXNjcmlwdGlvbi5qc29uDcrRCoAgDEDRX5E9S9BrPxNDR47Uls4oon9vr/eeFyoWggVk31AEPETqobEoH9WyNRfJCZ6DlGzrI8ZnD4KaDHCNdE9JS7bJfcWgfJnQNuj7AVBLAwQUAAAACAAiPYldxR2mDw8AAAAPAAAACgAAAGluZGV4Lmh0bWyzyTC0K8hOTywosNEHMgFQSwMEFAAAAAgAIj2JXWj+AUMQAAAADgAAAAkAAABqcy9hcHAuanNLzs8rzs9J1cvJT9cw1AQAUEsBAhQDFAAAAAgAIj2JXSdr8dFSAAAAXgAAABAAAAAAAAAAAAAAAIABAAAAAGRlc2NyaXB0aW9uLmpzb25QSwECFAMUAAAACAAiPYldxR2mDw8AAAAPAAAACgAAAAAAAAAAAAAAgAGAAAAAaW5kZXguaHRtbFBLAQIUAxQAAAAIACI9iV1o/gFDEAAAAA4AAAAJAAAAAAAAAAAAAACAAbcAAABqcy9hcHAuanNQSwUGAAAAAAMAAwCtAAAA7gAAAAAADQotLS0tLS1vZnBrZ2JvdW5kYXJ5LS0NCg==",
+  "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+ },
+ {
+  "name": "app dfpkg",
+  "method": "GET",
+  "path": "/api/v2/system/app",
+  "auth": "admin",
+  "query": {
+   "filter": "name='pkgapp'",
+   "fields": "name,description,type,path,is_active,storage_container"
+  }
+ },
+ {
+  "name": "dfpkg por app",
+  "method": "POST",
+  "path": "/api/v2/system/app",
+  "auth": "admin",
+  "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlIjsgZmlsZW5hbWU9InBrZ2FwcDIuZGZwa2ciDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL29jdGV0LXN0cmVhbQ0KDQpQSwMEFAAAAAgAIj2JXU/gjnZPAAAAWQAAABAAAABkZXNjcmlwdGlvbi5qc29uDcpBCoAwDADBr0jORdCjn5HQBhu0aWijKOLfzXVnXxAsBAvovqHqDAES9dhYjat4r9ZwcHGwR/2cAihadmJJdI/ZyuHIfcVofPlh7aTvB1BLAwQUAAAACAAiPYldUoceBxAAAAAQAAAACgAAAGluZGV4Lmh0bWyzyTC0K8hOTywoMLLRB7IBUEsBAhQDFAAAAAgAIj2JXU/gjnZPAAAAWQAAABAAAAAAAAAAAAAAAIABAAAAAGRlc2NyaXB0aW9uLmpzb25QSwECFAMUAAAACAAiPYldUoceBxAAAAAQAAAACgAAAAAAAAAAAAAAgAF9AAAAaW5kZXguaHRtbFBLBQYAAAAAAgACAHYAAAC1AAAAAAANCi0tLS0tLW9mcGtnYm91bmRhcnktLQ0K",
+  "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+ },
+ {
+  "name": "app dfpkg 2",
+  "method": "GET",
+  "path": "/api/v2/system/app",
+  "auth": "admin",
+  "query": {
+   "filter": "name='pkgapp2'",
+   "fields": "name,description,type,path,is_active,storage_container"
+  }
+ },
+ {
+  "name": "app export pkg",
+  "method": "GET",
+  "path": "/api/v2/system/app/1",
+  "auth": "admin",
+  "query": {
+   "pkg": "true"
+  },
+  "compare": "status",
+  "known": "DF 2.14 en PHP 8 responde 500; OpenFactory descarga el paquete"
+ },
+ {
+  "name": "import csv sin archivo",
+  "method": "POST",
+  "path": "/api/v2/system/import",
+  "auth": "admin",
+  "body": {}
+ },
+ {
+  "name": "import csv",
+  "method": "POST",
+  "path": "/api/v2/system/import",
+  "auth": "admin",
+  "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlIjsgZmlsZW5hbWU9ImRhdG9zLmNzdiINCkNvbnRlbnQtVHlwZTogdGV4dC9jc3YNCg0Kbm9tYnJlLGVkYWQKQW5hLDMwCkx1aXMsNDAKIlDDqXJleiwgSnVhbiIsNTAKDQotLS0tLS1vZnBrZ2JvdW5kYXJ5LS0NCg==",
+  "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+ },
+ {
+  "name": "import csv numerico",
+  "method": "POST",
+  "path": "/api/v2/system/import",
+  "auth": "admin",
+  "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlIjsgZmlsZW5hbWU9Im51bS5jc3YiDQpDb250ZW50LVR5cGU6IHRleHQvY3N2DQoNCjEsMgozLDQKDQotLS0tLS1vZnBrZ2JvdW5kYXJ5LS0NCg==",
+  "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+ },
+ {
+  "name": "tablas import",
+  "method": "GET",
+  "path": "/api/v2/db/_table",
+  "auth": "admin",
+  "compare": "status"
+ }
+]

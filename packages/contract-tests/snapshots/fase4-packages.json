@@ -1,0 +1,1656 @@
+[
+  {
+    "case": {
+      "name": "manifest",
+      "method": "GET",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "known": "El almacenamiento de referencia tiene .gitignore y dreamfactory.log que OpenFactory no crea"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "version": "0.1",
+        "df_version": "2.14.2",
+        "secured": false,
+        "description": "",
+        "created_date": "2026-12-09 07:46:01",
+        "service": {
+          "system": {
+            "service": [
+              "system",
+              "api_docs",
+              "files",
+              "logs",
+              "db",
+              "email",
+              "user"
+            ],
+            "app": [
+              "admin",
+              "api_docs",
+              "file_manager"
+            ],
+            "admin": [
+              {
+                "username": "admin@local.test",
+                "email": "admin@local.test",
+                "first_name": "Admin",
+                "last_name": "Ref"
+              }
+            ],
+            "email_template": [
+              "User Invite Default",
+              "User Registration Default",
+              "Password Reset Default"
+            ]
+          },
+          "files": [
+            ".gitignore"
+          ],
+          "logs": [
+            ".gitignore",
+            "dreamfactory.log"
+          ],
+          "db": {
+            "reachable": true,
+            "_schema": [],
+            "_table": []
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "manifest system_only",
+      "method": "GET",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "query": {
+        "system_only": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "version": "0.1",
+        "df_version": "2.14.2",
+        "secured": false,
+        "description": "",
+        "created_date": "2026-12-09 07:46:01",
+        "service": {
+          "system": {
+            "service": [
+              "system",
+              "api_docs",
+              "files",
+              "logs",
+              "db",
+              "email",
+              "user"
+            ],
+            "app": [
+              "admin",
+              "api_docs",
+              "file_manager"
+            ],
+            "admin": [
+              {
+                "username": "admin@local.test",
+                "email": "admin@local.test",
+                "first_name": "Admin",
+                "last_name": "Ref"
+              }
+            ],
+            "email_template": [
+              "User Invite Default",
+              "User Registration Default",
+              "Password Reset Default"
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "manifest full_tree",
+      "method": "GET",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "query": {
+        "full_tree": "true"
+      },
+      "known": "El almacenamiento de referencia tiene .gitignore y dreamfactory.log que OpenFactory no crea"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "version": "0.1",
+        "df_version": "2.14.2",
+        "secured": false,
+        "description": "",
+        "created_date": "2026-12-09 07:46:01",
+        "service": {
+          "system": {
+            "service": [
+              "system",
+              "api_docs",
+              "files",
+              "logs",
+              "db",
+              "email",
+              "user"
+            ],
+            "app": [
+              "admin",
+              "api_docs",
+              "file_manager"
+            ],
+            "admin": [
+              {
+                "username": "admin@local.test",
+                "email": "admin@local.test",
+                "first_name": "Admin",
+                "last_name": "Ref"
+              }
+            ],
+            "email_template": [
+              "User Invite Default",
+              "User Registration Default",
+              "Password Reset Default"
+            ]
+          },
+          "files": [
+            ".gitignore"
+          ],
+          "logs": [
+            ".gitignore",
+            "dreamfactory.log"
+          ],
+          "db": {
+            "reachable": true,
+            "_schema": [],
+            "_table": []
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "export sin manifiesto",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "body": {}
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true,
+        "path": "http://127.0.0.1:8080/api/v2/files/__EXPORTS/vm_2026-12-09_07.46.01.zip",
+        "is_public": false
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "export servicio inexistente",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "body": {
+        "service": {
+          "noexiste": {
+            "_table": [
+              "x"
+            ]
+          }
+        }
+      }
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Resource not found for noexiste/_table/x",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "export system",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "body": {
+        "service": {
+          "system": {
+            "role": [],
+            "lookup": [],
+            "email_template": []
+          }
+        },
+        "storage": {
+          "name": "files",
+          "folder": "exp",
+          "filename": "p1"
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true,
+        "path": "http://127.0.0.1:8080/api/v2/files/exp/p1.zip",
+        "is_public": false
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "export sin items",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "body": {
+        "service": {
+          "system": {}
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true,
+        "path": "http://127.0.0.1:8080/api/v2/files/__EXPORTS/vm_2026-12-09_07.46.01.zip",
+        "is_public": false
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "export seguro password corta",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "body": {
+        "secured": true,
+        "password": "abc",
+        "service": {
+          "system": {
+            "role": [
+              "x"
+            ]
+          }
+        }
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 500,
+          "context": null,
+          "message": "Failed to save the exported package using storage service files. Password must be at least 6 characters long for secured package.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "export storage invalido",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "body": {
+        "service": {
+          "system": {
+            "lookup": []
+          }
+        },
+        "storage": {
+          "name": "noexiste"
+        }
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 500,
+          "context": null,
+          "message": "Failed to save the exported package using storage service noexiste. Could not find a service for noexiste",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar exp",
+      "method": "GET",
+      "path": "/api/v2/files/exp/",
+      "auth": "admin",
+      "known": "El zip pesa distinto: otra biblioteca de compresión"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "path": "exp/p1.zip",
+            "content_type": "application/zip",
+            "last_modified": "Wed, 09 Dec 2026 07:46:01 GMT",
+            "content_length": 567,
+            "name": "p1.zip",
+            "type": "file"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "import sin archivo",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "body": {
+        "import_url": ""
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 500,
+          "context": null,
+          "message": "No items found in package manifest.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "import txt",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlcyI7IGZpbGVuYW1lPSJuYWRhLnR4dCINCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbg0KDQpob2xhDQotLS0tLS1vZnBrZ2JvdW5kYXJ5LS0NCg==",
+      "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 500,
+          "context": null,
+          "message": "No items found in package manifest.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "import zip sin package.json",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlcyI7IGZpbGVuYW1lPSJtYWxvLnppcCINCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vemlwDQoNClBLAwQUAAAACAAiPYldgxbcjAMAAAABAAAACAAAAG90cm8udHh0qwAAUEsBAhQDFAAAAAgAIj2JXYMW3IwDAAAAAQAAAAgAAAAAAAAAAAAAAIABAAAAAG90cm8udHh0UEsFBgAAAAABAAEANgAAACkAAAAAAA0KLS0tLS0tb2Zwa2dib3VuZGFyeS0tDQo=",
+      "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Cannot read package manifest. A valid password is required if this is a secured package.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "import paquete",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "rawBase64": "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",
+      "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "success": true,
+        "log": {
+          "warning": [
+            "Skipping relation role_service_access_by_role_id with id 3 for Role importado. Service not found for 99",
+            "Skipping relation user_to_app_to_role_by_user_id with id 3 for user imp@example.com. App not found for id 77"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rol importado",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "filter": "name='importado'",
+        "related": "role_service_access_by_role_id",
+        "fields": "name,description,is_active"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "importado",
+            "description": "rol importado",
+            "is_active": true,
+            "role_service_access_by_role_id": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rol importado con id",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "filter": "name='importado'",
+        "related": "role_service_access_by_role_id",
+        "fields": "id,name"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "name": "importado",
+            "role_service_access_by_role_id": [
+              {
+                "id": 1,
+                "role_id": 1,
+                "service_id": 8,
+                "component": "*",
+                "verb_mask": 31,
+                "requestor_mask": 1,
+                "filters": [],
+                "filter_op": "AND",
+                "created_date": "2026-12-09 07:46:01",
+                "last_modified_date": "2026-12-09 07:46:01",
+                "created_by_id": null,
+                "last_modified_by_id": null
+              },
+              {
+                "id": 2,
+                "role_id": 1,
+                "service_id": 3,
+                "component": "impdir/*",
+                "verb_mask": 1,
+                "requestor_mask": 1,
+                "filters": [],
+                "filter_op": "AND",
+                "created_date": "2026-12-09 07:46:01",
+                "last_modified_date": "2026-12-09 07:46:01",
+                "created_by_id": null,
+                "last_modified_by_id": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "servicio importado",
+      "method": "GET",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "filter": "name='mail2'",
+        "related": "service_doc_by_service_id",
+        "fields": "name,label,type,is_active,description"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "mail2",
+            "label": "Mail Dos",
+            "type": "smtp_email",
+            "is_active": true,
+            "description": "importado",
+            "service_doc_by_service_id": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "config servicio importado",
+      "method": "GET",
+      "path": "/api/v2/system/service_type/smtp_email",
+      "auth": "admin",
+      "compare": "status"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "smtp_email",
+        "label": "SMTP",
+        "description": "SMTP-based email service",
+        "group": "Email",
+        "singleton": false,
+        "dependencies_required": null,
+        "subscription_required": null,
+        "service_definition_editable": false,
+        "config_schema": [
+          {
+            "alias": null,
+            "name": "host",
+            "label": "Host",
+            "description": "SMTP Host.",
+            "native": [],
+            "type": "string",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": true,
+            "allow_null": false,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "port",
+            "label": "Port",
+            "description": "SMTP Port (default: 587).",
+            "native": [],
+            "type": "string",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": "587",
+            "required": false,
+            "allow_null": false,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "encryption",
+            "label": "Encryption",
+            "description": "SMTP Encryption: tls/ssl.",
+            "native": [],
+            "type": "string",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "username",
+            "label": "Username",
+            "description": "SMTP Username.",
+            "native": [],
+            "type": "text",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "password",
+            "label": "Password",
+            "description": "SMTP Password.",
+            "native": [],
+            "type": "text",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "name": "parameters",
+            "label": "Parameters",
+            "description": "Supply additional parameters to be replace in the email body.",
+            "type": "array",
+            "required": false,
+            "allow_null": true,
+            "items": [
+              {
+                "alias": null,
+                "name": "name",
+                "label": "Name",
+                "description": null,
+                "native": [],
+                "type": "string",
+                "length": null,
+                "precision": null,
+                "scale": null,
+                "default": null,
+                "required": true,
+                "allow_null": false,
+                "fixed_length": false,
+                "supports_multibyte": false,
+                "is_primary_key": false,
+                "is_unique": false,
+                "is_foreign_key": false,
+                "ref_table": null,
+                "ref_field": null,
+                "ref_on_update": null,
+                "ref_on_delete": null,
+                "picklist": null,
+                "validation": null,
+                "db_function": null,
+                "is_virtual": false,
+                "is_aggregate": false
+              },
+              {
+                "alias": null,
+                "name": "value",
+                "label": "Value",
+                "description": null,
+                "native": [],
+                "type": "text",
+                "length": null,
+                "precision": null,
+                "scale": null,
+                "default": null,
+                "required": false,
+                "allow_null": true,
+                "fixed_length": false,
+                "supports_multibyte": false,
+                "is_primary_key": false,
+                "is_unique": false,
+                "is_foreign_key": false,
+                "ref_table": null,
+                "ref_field": null,
+                "ref_on_update": null,
+                "ref_on_delete": null,
+                "picklist": null,
+                "validation": null,
+                "db_function": null,
+                "is_virtual": false,
+                "is_aggregate": false
+              },
+              {
+                "alias": null,
+                "name": "active",
+                "label": "Active",
+                "description": null,
+                "native": [],
+                "type": "boolean",
+                "length": 1,
+                "precision": null,
+                "scale": null,
+                "default": true,
+                "required": false,
+                "allow_null": false,
+                "fixed_length": false,
+                "supports_multibyte": false,
+                "is_primary_key": false,
+                "is_unique": false,
+                "is_foreign_key": false,
+                "ref_table": null,
+                "ref_field": null,
+                "ref_on_update": null,
+                "ref_on_delete": null,
+                "picklist": null,
+                "validation": null,
+                "db_function": null,
+                "is_virtual": false,
+                "is_aggregate": false
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "app importada",
+      "method": "GET",
+      "path": "/api/v2/system/app",
+      "auth": "admin",
+      "query": {
+        "filter": "name='miapp'",
+        "fields": "name,description,is_active,type,requires_fullscreen,toggle_location"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "miapp",
+            "description": "app importada",
+            "is_active": true,
+            "type": 0,
+            "requires_fullscreen": false,
+            "toggle_location": "top",
+            "launch_url": ""
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "user importado",
+      "method": "GET",
+      "path": "/api/v2/system/user",
+      "auth": "admin",
+      "query": {
+        "filter": "email='imp@example.com'",
+        "fields": "name,first_name,last_name,email,is_active,username"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "Imp User",
+            "first_name": "Imp",
+            "last_name": "User",
+            "email": "imp@example.com",
+            "is_active": true,
+            "username": "impuser1",
+            "confirmed": true,
+            "expired": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "template importado",
+      "method": "GET",
+      "path": "/api/v2/system/email_template",
+      "auth": "admin",
+      "query": {
+        "filter": "name='Plantilla Imp'",
+        "fields": "name,subject,body_text,body_html,from_name,from_email"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "Plantilla Imp",
+            "subject": "Hola {first_name}",
+            "body_text": "texto",
+            "body_html": "<p>html</p>",
+            "from_name": "Imp",
+            "from_email": "imp@example.com"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lookup importado",
+      "method": "GET",
+      "path": "/api/v2/system/lookup",
+      "auth": "admin",
+      "query": {
+        "filter": "name='clave_imp'",
+        "fields": "name,value,private,description"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "clave_imp",
+            "value": "valor",
+            "private": false,
+            "description": "importada"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "event script importado",
+      "method": "GET",
+      "path": "/api/v2/system/event_script/db._table.imp_tabla.get.pre_process",
+      "auth": "admin",
+      "query": {
+        "fields": "name,type,content,is_active"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "db._table.imp_tabla.get.pre_process",
+        "type": "nodejs",
+        "content": "// importado",
+        "is_active": false
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "tabla importada schema",
+      "method": "GET",
+      "path": "/api/v2/db/_schema/imp_tabla",
+      "auth": "admin",
+      "query": {
+        "fields": "name,label,plural,description"
+      },
+      "known": "OpenFactory aún no publica \"constraints\" en la descripción de la tabla"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "alias": null,
+        "name": "imp_tabla",
+        "label": "Imp Tabla",
+        "description": "tabla importada",
+        "native": [],
+        "plural": "Imp Tablas",
+        "is_view": false,
+        "primary_key": [
+          "id"
+        ],
+        "name_field": null,
+        "field": [
+          {
+            "alias": null,
+            "name": "id",
+            "label": "Id",
+            "description": null,
+            "native": [],
+            "type": "id",
+            "db_type": "integer",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": false,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": true,
+            "is_primary_key": true,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "nombre",
+            "label": "Nombre",
+            "description": null,
+            "native": [],
+            "type": "string",
+            "db_type": "varchar(50)",
+            "length": 50,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "auto_increment": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_index": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          }
+        ],
+        "related": [],
+        "constraints": [],
+        "access": 31
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "tabla importada datos",
+      "method": "GET",
+      "path": "/api/v2/db/_table/imp_tabla",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "nombre": "uno"
+          },
+          {
+            "id": 2,
+            "nombre": "dos"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "archivo importado",
+      "method": "GET",
+      "path": "/api/v2/files/imp.txt",
+      "auth": "admin",
+      "compare": "status"
+    },
+    "response": {
+      "status": 200,
+      "body": "archivo importado"
+    }
+  },
+  {
+    "case": {
+      "name": "carpeta importada",
+      "method": "GET",
+      "path": "/api/v2/files/impdir/",
+      "auth": "admin",
+      "query": {
+        "include_folders": "true",
+        "include_files": "true",
+        "full_tree": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "path": "impdir/a.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:46:01 GMT",
+            "content_length": 3,
+            "name": "a.txt",
+            "type": "file"
+          },
+          {
+            "path": "impdir/sub/",
+            "last_modified": "Wed, 09 Dec 2026 07:46:01 GMT",
+            "name": "sub",
+            "type": "folder"
+          },
+          {
+            "path": "impdir/sub/b.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:46:01 GMT",
+            "content_length": 3,
+            "name": "sub/b.txt",
+            "type": "file"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "contenido importado",
+      "method": "GET",
+      "path": "/api/v2/files/impdir/sub/b.txt",
+      "auth": "admin",
+      "query": {
+        "content": "true",
+        "include_properties": "true"
+      },
+      "compare": "status"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "path": "impdir/sub/b.txt",
+        "name": "b.txt",
+        "content_type": "text/plain",
+        "last_modified": "Wed, 09 Dec 2026 07:46:01 GMT",
+        "content_length": 3,
+        "content": "QkJC"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "reimport duplicados",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "rawBase64": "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",
+      "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "success": true,
+        "log": {
+          "notice": [
+            "Ignored duplicate found for system/role with name importado",
+            "Ignored duplicate found for system/service with name mail2",
+            "Skipping duplicate role_service_access relation with id 1.",
+            "Skipping duplicate role_service_access relation with id 2.",
+            "Ignored duplicate found for system/app with name miapp",
+            "Ignored duplicate found for system/user with email imp@example.com",
+            "Skipping duplicate user_to_app_to_role relation with id 1.",
+            "Skipping duplicate user_to_app_to_role relation with id 2.",
+            "Ignored duplicate found for system/email_template with name Plantilla Imp",
+            "Ignored duplicate found for system/lookup with name clave_imp",
+            "Ignored duplicate found for db/_schema with name imp_tabla",
+            "Ignored duplicate found for db/_table/imp_tabla with id 1",
+            "Ignored duplicate found for db/_table/imp_tabla with id 2",
+            "Ignored duplicate found for system/event_script with name db._table.imp_tabla.get.pre_process"
+          ],
+          "warning": [
+            "Skipping relation role_service_access_by_role_id with id 3 for Role importado. Service not found for 99",
+            "Skipping relation user_to_app_to_role_by_user_id with id 3 for user imp@example.com. App not found for id 77",
+            "Skipping storage resource files/imp.txt. File 'imp.txt' already exists."
+          ]
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "reimport overwrite",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "rawBase64": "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",
+      "contentType": "multipart/form-data; boundary=----ofpkgboundary",
+      "query": {
+        "overwrite": "true"
+      },
+      "compare": "status",
+      "known": "DF no aplica claves foráneas en SQLite y reasigna accesos a servicios inexistentes; OpenFactory falla antes, al sobrescribir el rol"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 500,
+          "context": null,
+          "message": "Failed to insert user_to_app_to_role_by_user_id relation for users. Multiple user-to-app-to-role assignment. You can only have a single user-to-app-to-role assignment.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lookup tras overwrite",
+      "method": "GET",
+      "path": "/api/v2/system/lookup",
+      "auth": "admin",
+      "query": {
+        "filter": "name='clave_imp'",
+        "fields": "name,value"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "clave_imp",
+            "value": "valor",
+            "private": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "seguro sin password",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlcyI7IGZpbGVuYW1lPSJzZWd1cm8uemlwIg0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi96aXANCg0KUEsDBBQACQAIACI9iV1ReywTgQAAAJUAAAAMABwAcGFja2FnZS5qc29uVVQJAAMQBhlrEAYZa3V4CwABBAAAAAAEAAAAACGctjtuRpoppR2SjCM1nyTw0khbPxx7K6WTPgcjpSySGPV6VddIYgJNg6w4PXfiJTuu6QemxaIP+k22ZN9FxImYDAtgMtCp3vcpRxBacMJBpzKxgyZpitYNG4xOMqIYHFDlL9hZQoOdhBk3huBzeCxKcZ2JLVIzLMYXaFb8urFDZFBLBwhReywTgQAAAJUAAABQSwMECgAAAAAAIj2JXQAAAAAAAAAAAAAAAAcAHABzeXN0ZW0vVVQJAAMQBhlrEAYZa3V4CwABBAAAAAAEAAAAAFBLAwQUAAkACAAiPYldIeMh+2YAAABrAAAAEAAcAHN5c3RlbS9yb2xlLmpzb25VVAkAAxAGGWsQBhlrdXgLAAEEAAAAAAQAAAAAosJ9RCBn5UzvPb8L8M1D1DoEKyi3svBWkHq3vQN6v4JiXaKYESmdpMqu7s1ydTixb0YzWOS8BHvcg+uYPVbTT719PZrracsqYHkAj+0xInOUXd5wgNgOvlKjsp/ST+FuGTTL5f+rUEsHCCHjIftmAAAAawAAAFBLAQIeAxQACQAIACI9iV1ReywTgQAAAJUAAAAMABgAAAAAAAEAAACkgQAAAABwYWNrYWdlLmpzb25VVAUAAxAGGWt1eAsAAQQAAAAABAAAAABQSwECHgMKAAAAAAAiPYldAAAAAAAAAAAAAAAABwAYAAAAAAAAABAA7UHXAAAAc3lzdGVtL1VUBQADEAYZa3V4CwABBAAAAAAEAAAAAFBLAQIeAxQACQAIACI9iV0h4yH7ZgAAAGsAAAAQABgAAAAAAAEAAACkgRgBAABzeXN0ZW0vcm9sZS5qc29uVVQFAAMQBhlrdXgLAAEEAAAAAAQAAAAAUEsFBgAAAAADAAMA9QAAANgBAAAAAA0KLS0tLS0tb2Zwa2dib3VuZGFyeS0tDQo=",
+      "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Cannot read package manifest. A valid password is required if this is a secured package.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "seguro password mala",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlcyI7IGZpbGVuYW1lPSJzZWd1cm8uemlwIg0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi96aXANCg0KUEsDBBQACQAIACI9iV1ReywTgQAAAJUAAAAMABwAcGFja2FnZS5qc29uVVQJAAMQBhlrEAYZa3V4CwABBAAAAAAEAAAAACGctjtuRpoppR2SjCM1nyTw0khbPxx7K6WTPgcjpSySGPV6VddIYgJNg6w4PXfiJTuu6QemxaIP+k22ZN9FxImYDAtgMtCp3vcpRxBacMJBpzKxgyZpitYNG4xOMqIYHFDlL9hZQoOdhBk3huBzeCxKcZ2JLVIzLMYXaFb8urFDZFBLBwhReywTgQAAAJUAAABQSwMECgAAAAAAIj2JXQAAAAAAAAAAAAAAAAcAHABzeXN0ZW0vVVQJAAMQBhlrEAYZa3V4CwABBAAAAAAEAAAAAFBLAwQUAAkACAAiPYldIeMh+2YAAABrAAAAEAAcAHN5c3RlbS9yb2xlLmpzb25VVAkAAxAGGWsQBhlrdXgLAAEEAAAAAAQAAAAAosJ9RCBn5UzvPb8L8M1D1DoEKyi3svBWkHq3vQN6v4JiXaKYESmdpMqu7s1ydTixb0YzWOS8BHvcg+uYPVbTT719PZrracsqYHkAj+0xInOUXd5wgNgOvlKjsp/ST+FuGTTL5f+rUEsHCCHjIftmAAAAawAAAFBLAQIeAxQACQAIACI9iV1ReywTgQAAAJUAAAAMABgAAAAAAAEAAACkgQAAAABwYWNrYWdlLmpzb25VVAUAAxAGGWt1eAsAAQQAAAAABAAAAABQSwECHgMKAAAAAAAiPYldAAAAAAAAAAAAAAAABwAYAAAAAAAAABAA7UHXAAAAc3lzdGVtL1VUBQADEAYZa3V4CwABBAAAAAAEAAAAAFBLAQIeAxQACQAIACI9iV0h4yH7ZgAAAGsAAAAQABgAAAAAAAEAAACkgRgBAABzeXN0ZW0vcm9sZS5qc29uVVQFAAMQBhlrdXgLAAEEAAAAAAQAAAAAUEsFBgAAAAADAAMA9QAAANgBAAAAAA0KLS0tLS0tb2Zwa2dib3VuZGFyeS0tDQo=",
+      "contentType": "multipart/form-data; boundary=----ofpkgboundary",
+      "query": {
+        "password": "otraclave"
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Cannot read package manifest. A valid password is required if this is a secured package.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "seguro password ok",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlcyI7IGZpbGVuYW1lPSJzZWd1cm8uemlwIg0KQ29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi96aXANCg0KUEsDBBQACQAIACI9iV1ReywTgQAAAJUAAAAMABwAcGFja2FnZS5qc29uVVQJAAMQBhlrEAYZa3V4CwABBAAAAAAEAAAAACGctjtuRpoppR2SjCM1nyTw0khbPxx7K6WTPgcjpSySGPV6VddIYgJNg6w4PXfiJTuu6QemxaIP+k22ZN9FxImYDAtgMtCp3vcpRxBacMJBpzKxgyZpitYNG4xOMqIYHFDlL9hZQoOdhBk3huBzeCxKcZ2JLVIzLMYXaFb8urFDZFBLBwhReywTgQAAAJUAAABQSwMECgAAAAAAIj2JXQAAAAAAAAAAAAAAAAcAHABzeXN0ZW0vVVQJAAMQBhlrEAYZa3V4CwABBAAAAAAEAAAAAFBLAwQUAAkACAAiPYldIeMh+2YAAABrAAAAEAAcAHN5c3RlbS9yb2xlLmpzb25VVAkAAxAGGWsQBhlrdXgLAAEEAAAAAAQAAAAAosJ9RCBn5UzvPb8L8M1D1DoEKyi3svBWkHq3vQN6v4JiXaKYESmdpMqu7s1ydTixb0YzWOS8BHvcg+uYPVbTT719PZrracsqYHkAj+0xInOUXd5wgNgOvlKjsp/ST+FuGTTL5f+rUEsHCCHjIftmAAAAawAAAFBLAQIeAxQACQAIACI9iV1ReywTgQAAAJUAAAAMABgAAAAAAAEAAACkgQAAAABwYWNrYWdlLmpzb25VVAUAAxAGGWt1eAsAAQQAAAAABAAAAABQSwECHgMKAAAAAAAiPYldAAAAAAAAAAAAAAAABwAYAAAAAAAAABAA7UHXAAAAc3lzdGVtL1VUBQADEAYZa3V4CwABBAAAAAAEAAAAAFBLAQIeAxQACQAIACI9iV0h4yH7ZgAAAGsAAAAQABgAAAAAAAEAAACkgRgBAABzeXN0ZW0vcm9sZS5qc29uVVQFAAMQBhlrdXgLAAEEAAAAAAQAAAAAUEsFBgAAAAADAAMA9QAAANgBAAAAAA0KLS0tLS0tb2Zwa2dib3VuZGFyeS0tDQo=",
+      "contentType": "multipart/form-data; boundary=----ofpkgboundary",
+      "query": {
+        "password": "secreto123"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "success": true,
+        "log": {
+          "notice": [
+            "No Role Service Access for role seguro"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rol seguro",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "filter": "name='seguro'",
+        "fields": "name,description"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "seguro",
+            "description": "rol seguro"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "export paquete importado",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "body": {
+        "service": {
+          "system": {
+            "role": [
+              "importado"
+            ],
+            "lookup": [
+              "clave_imp"
+            ],
+            "app": [
+              "miapp"
+            ]
+          },
+          "db": {
+            "_schema": [
+              "imp_tabla"
+            ]
+          },
+          "files": [
+            "imp.txt"
+          ]
+        },
+        "storage": {
+          "name": "files",
+          "folder": "exp",
+          "filename": "p2"
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true,
+        "path": "http://127.0.0.1:8080/api/v2/files/exp/p2.zip",
+        "is_public": false
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "manifest tras import",
+      "method": "GET",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "query": {
+        "system_only": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "version": "0.1",
+        "df_version": "2.14.2",
+        "secured": false,
+        "description": "",
+        "created_date": "2026-12-09 07:46:02",
+        "service": {
+          "system": {
+            "role": [
+              "importado",
+              "seguro"
+            ],
+            "service": [
+              "system",
+              "api_docs",
+              "files",
+              "logs",
+              "db",
+              "email",
+              "user",
+              "mail2"
+            ],
+            "app": [
+              "admin",
+              "api_docs",
+              "file_manager",
+              "miapp"
+            ],
+            "user": [
+              {
+                "username": "impuser1",
+                "email": "imp@example.com",
+                "first_name": "Imp",
+                "last_name": "User"
+              }
+            ],
+            "admin": [
+              {
+                "username": "admin@local.test",
+                "email": "admin@local.test",
+                "first_name": "Admin",
+                "last_name": "Ref"
+              }
+            ],
+            "email_template": [
+              "User Invite Default",
+              "User Registration Default",
+              "Password Reset Default",
+              "Plantilla Imp"
+            ],
+            "event_script": [
+              "db._table.imp_tabla.get.pre_process"
+            ],
+            "lookup": [
+              "clave_imp"
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "dfpkg por package",
+      "method": "POST",
+      "path": "/api/v2/system/package",
+      "auth": "admin",
+      "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlcyI7IGZpbGVuYW1lPSJwa2dhcHAuZGZwa2ciDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL29jdGV0LXN0cmVhbQ0KDQpQSwMEFAAAAAgAIj2JXSdr8dFSAAAAXgAAABAAAABkZXNjcmlwdGlvbi5qc29uDcrRCoAgDEDRX5E9S9BrPxNDR47Uls4oon9vr/eeFyoWggVk31AEPETqobEoH9WyNRfJCZ6DlGzrI8ZnD4KaDHCNdE9JS7bJfcWgfJnQNuj7AVBLAwQUAAAACAAiPYldxR2mDw8AAAAPAAAACgAAAGluZGV4Lmh0bWyzyTC0K8hOTywosNEHMgFQSwMEFAAAAAgAIj2JXWj+AUMQAAAADgAAAAkAAABqcy9hcHAuanNLzs8rzs9J1cvJT9cw1AQAUEsBAhQDFAAAAAgAIj2JXSdr8dFSAAAAXgAAABAAAAAAAAAAAAAAAIABAAAAAGRlc2NyaXB0aW9uLmpzb25QSwECFAMUAAAACAAiPYldxR2mDw8AAAAPAAAACgAAAAAAAAAAAAAAgAGAAAAAaW5kZXguaHRtbFBLAQIUAxQAAAAIACI9iV1o/gFDEAAAAA4AAAAJAAAAAAAAAAAAAACAAbcAAABqcy9hcHAuanNQSwUGAAAAAAMAAwCtAAAA7gAAAAAADQotLS0tLS1vZnBrZ2JvdW5kYXJ5LS0NCg==",
+      "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 5,
+        "name": "pkgapp",
+        "api_key": "618cf35f241d9b8f5029fc15d764f429613091c6ed93decc367a60c1244dda28",
+        "description": "app de paquete",
+        "is_active": true,
+        "type": 1,
+        "path": "index.html",
+        "url": "index.html",
+        "storage_service_id": 3,
+        "storage_container": "Pkgapp",
+        "requires_fullscreen": false,
+        "allow_fullscreen_toggle": true,
+        "toggle_location": "top",
+        "role_id": null,
+        "created_date": "2026-12-09 07:46:02",
+        "last_modified_date": "2026-12-09 07:46:02",
+        "created_by_id": 1,
+        "last_modified_by_id": null,
+        "launch_url": "http://127.0.0.1:8080/files/Pkgapp/index.html"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "app dfpkg",
+      "method": "GET",
+      "path": "/api/v2/system/app",
+      "auth": "admin",
+      "query": {
+        "filter": "name='pkgapp'",
+        "fields": "name,description,type,path,is_active,storage_container"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "pkgapp",
+            "description": "app de paquete",
+            "type": 1,
+            "path": "index.html",
+            "is_active": true,
+            "storage_container": "Pkgapp",
+            "launch_url": ""
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "dfpkg por app",
+      "method": "POST",
+      "path": "/api/v2/system/app",
+      "auth": "admin",
+      "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlIjsgZmlsZW5hbWU9InBrZ2FwcDIuZGZwa2ciDQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL29jdGV0LXN0cmVhbQ0KDQpQSwMEFAAAAAgAIj2JXU/gjnZPAAAAWQAAABAAAABkZXNjcmlwdGlvbi5qc29uDcpBCoAwDADBr0jORdCjn5HQBhu0aWijKOLfzXVnXxAsBAvovqHqDAES9dhYjat4r9ZwcHGwR/2cAihadmJJdI/ZyuHIfcVofPlh7aTvB1BLAwQUAAAACAAiPYldUoceBxAAAAAQAAAACgAAAGluZGV4Lmh0bWyzyTC0K8hOTywoMLLRB7IBUEsBAhQDFAAAAAgAIj2JXU/gjnZPAAAAWQAAABAAAAAAAAAAAAAAAIABAAAAAGRlc2NyaXB0aW9uLmpzb25QSwECFAMUAAAACAAiPYldUoceBxAAAAAQAAAACgAAAAAAAAAAAAAAgAF9AAAAaW5kZXguaHRtbFBLBQYAAAAAAgACAHYAAAC1AAAAAAANCi0tLS0tLW9mcGtnYm91bmRhcnktLQ0K",
+      "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 6,
+        "name": "pkgapp2",
+        "api_key": "451def8936bdca95522c59eda2380f95280ac440109674f501ccd9bcad388c79",
+        "description": "otra app",
+        "is_active": true,
+        "type": 1,
+        "path": "index.html",
+        "url": "index.html",
+        "storage_service_id": 3,
+        "storage_container": "Pkgapp2",
+        "requires_fullscreen": false,
+        "allow_fullscreen_toggle": true,
+        "toggle_location": "top",
+        "role_id": null,
+        "created_date": "2026-12-09 07:46:02",
+        "last_modified_date": "2026-12-09 07:46:02",
+        "created_by_id": 1,
+        "last_modified_by_id": null,
+        "launch_url": "http://127.0.0.1:8080/files/Pkgapp2/index.html"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "app dfpkg 2",
+      "method": "GET",
+      "path": "/api/v2/system/app",
+      "auth": "admin",
+      "query": {
+        "filter": "name='pkgapp2'",
+        "fields": "name,description,type,path,is_active,storage_container"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "pkgapp2",
+            "description": "otra app",
+            "type": 1,
+            "path": "index.html",
+            "is_active": true,
+            "storage_container": "Pkgapp2",
+            "launch_url": ""
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "app export pkg",
+      "method": "GET",
+      "path": "/api/v2/system/app/1",
+      "auth": "admin",
+      "query": {
+        "pkg": "true"
+      },
+      "compare": "status",
+      "known": "DF 2.14 en PHP 8 responde 500; OpenFactory descarga el paquete"
+    },
+    "response": {
+      "status": 500,
+      "body": "PK\u0003\u0004\u0014\u0000\u0002\u0000\b\u0000�=�]�lR��\u0000\u0000\u0000�\u0000\u0000\u0000\u0010\u0000\u0000\u0000description.jsonMN;\u000e�0\f�J乢\u0003\u001b\u001b'���m-�Np\\�B�\u001d\u0003\u0003l~���\u0000ŕ�\u0004�WV� S\u001b��s�`Ϛ�V�\u0011�D����������\u0017n��9�H��s\u001bpt�F��F\u001d�^�>vPї��F�N�)��9�z�L��⫄3��n\"\u001d\u0018]66j�\u00140V\u0011Ť\t�E*����c�2��+��A�wx�z��|\u0001PK\u0001\u0002?\u0003\u0014\u0000\u0002\u0000\b\u0000�=�]�lR��\u0000\u0000\u0000�\u0000\u0000\u0000\u0010\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000��\u0000\u0000\u0000\u0000description.jsonPK\u0005\u0006\u0000\u0000\u0000\u0000\u0001\u0000\u0001\u0000>\u0000\u0000\u0000�\u0000\u0000\u0000\u0000\u0000"
+    }
+  },
+  {
+    "case": {
+      "name": "import csv sin archivo",
+      "method": "POST",
+      "path": "/api/v2/system/import",
+      "auth": "admin",
+      "body": {}
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No import file supplied. Please upload a file or provide an URL of a file to import. Supported file type(s) is/are csv.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "import csv",
+      "method": "POST",
+      "path": "/api/v2/system/import",
+      "auth": "admin",
+      "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlIjsgZmlsZW5hbWU9ImRhdG9zLmNzdiINCkNvbnRlbnQtVHlwZTogdGV4dC9jc3YNCg0Kbm9tYnJlLGVkYWQKQW5hLDMwCkx1aXMsNDAKIlDDqXJleiwgSnVhbiIsNTAKDQotLS0tLS1vZnBrZ2JvdW5kYXJ5LS0NCg==",
+      "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": "http://127.0.0.1:8080/api/v2/db/_table/import_1796802362"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "import csv numerico",
+      "method": "POST",
+      "path": "/api/v2/system/import",
+      "auth": "admin",
+      "rawBase64": "LS0tLS0tb2Zwa2dib3VuZGFyeQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJmaWxlIjsgZmlsZW5hbWU9Im51bS5jc3YiDQpDb250ZW50LVR5cGU6IHRleHQvY3N2DQoNCjEsMgozLDQKDQotLS0tLS1vZnBrZ2JvdW5kYXJ5LS0NCg==",
+      "contentType": "multipart/form-data; boundary=----ofpkgboundary"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "First row in the uploaded CSV contains numeric value and cannot be used as field name. Please make sure first row of your CSV file is the header row.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "tablas import",
+      "method": "GET",
+      "path": "/api/v2/db/_table",
+      "auth": "admin",
+      "compare": "status"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "imp_tabla"
+          },
+          {
+            "name": "import_1796802362"
+          }
+        ]
+      }
+    }
+  }
+]

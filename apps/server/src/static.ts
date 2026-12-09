@@ -17,7 +17,7 @@ const TYPES: Record<string, string> = {
 export function hasAdminApp(): boolean { return existsSync(join(PUBLIC_DIR, ADMIN_APP_URL)); }
 
 /** Sirve archivos estáticos de la carpeta pública (la app de administración y otras apps web). */
-export function registerStatic(app: FastifyInstance): void {
+export function registerStatic(app: FastifyInstance): (req: unknown, reply: unknown) => unknown {
   const root = normalize(PUBLIC_DIR);
   const serve = async (req: { url: string }, reply: { status(n: number): unknown; type(t: string): unknown; send(b: unknown): unknown; redirect(u: string): unknown }) => {
     let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -36,5 +36,9 @@ export function registerStatic(app: FastifyInstance): void {
   app.get('/dreamfactory/*', serve as never);
   app.get('/df-api-docs-ui', async (_req, reply) => reply.redirect('/df-api-docs-ui/dist/index.html'));
   app.get('/df-api-docs-ui/*', serve as never);
+  // Gestor de archivos (df-filemanager-app, Apache-2.0) que la pantalla Files de la admin app abre en un iframe.
+  app.get('/filemanager', async (_req, reply) => reply.redirect('/filemanager/index.html'));
+  app.get('/filemanager/*', serve as never);
   app.get('/favicon.ico', serve as never);
+  return serve as never;
 }

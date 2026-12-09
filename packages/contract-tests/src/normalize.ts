@@ -6,10 +6,12 @@ const VOLATILE = new Set([
 
 /** Fecha y hora generadas por el servidor (timestamp_on_create/update): cambian en cada ejecución. */
 const DATETIME = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d+)?Z?$/;
+/** Fechas HTTP (last_modified de archivos): "Wed, 09 Dec 2026 07:11:43 GMT". */
+const HTTPDATE = /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/;
 
 export function normalize(value: unknown, key = ''): unknown {
   if (VOLATILE.has(key) && value !== null && value !== undefined) return `<${key}>`;
-  if (typeof value === 'string' && DATETIME.test(value)) return '<datetime>';
+  if (typeof value === 'string' && (DATETIME.test(value) || HTTPDATE.test(value))) return '<datetime>';
   if (Array.isArray(value)) return value.map((v) => normalize(v));
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
@@ -17,7 +19,11 @@ export function normalize(value: unknown, key = ''): unknown {
     return out;
   }
   // DF escapa los mensajes con htmlspecialchars; OpenFactory solo si DF_ESCAPE_ERROR_MESSAGES=true.
-  if (typeof value === 'string') return unescapeHtml(value).replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '<jwt>');
+  if (typeof value === 'string') {
+    return unescapeHtml(value).replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '<jwt>')
+      // URLs absolutas que devuelve el servidor (paquetes, launch_url): cada instancia usa su puerto.
+      .replace(/https?:\/\/(127\.0\.0\.1|localhost):(8080|3000)/g, '<base>');
+  }
   return value;
 }
 

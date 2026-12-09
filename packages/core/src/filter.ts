@@ -33,13 +33,16 @@ function tokenize(s: string): Tok[] {
     }
     const op = /^(<>|!=|>=|<=|=|>|<)/.exec(s.slice(i));
     if (op) { out.push({ t: 'op', v: op[1] }); i += op[1].length; continue; }
-    const num = /^-?\d+(\.\d+)?(?![\w.])/.exec(s.slice(i));
+    const num = /^-?\d+(\.\d+)?(?![^\s(),'"=<>!])/.exec(s.slice(i));
     if (num) { out.push({ t: 'num', v: num[0] }); i += num[0].length; continue; }
     // Parámetro con nombre (:param), se reemplaza con "params" del cuerpo.
     const prm = /^:[A-Za-z_]\w*/.exec(s.slice(i));
     if (prm) { out.push({ t: 'id', v: prm[0] }); i += prm[0].length; continue; }
-    const id = /^[A-Za-z_][\w.]*|^`[^`]+`|^\[[^\]]+\]/.exec(s.slice(i));
+    const id = /^[A-Za-z_][\w.]*(?![^\s(),'"=<>!])|^`[^`]+`|^\[[^\]]+\]/.exec(s.slice(i));
     if (id) { out.push({ t: 'id', v: id[0].replace(/^[`[]|[`\]]$/g, '') }); i += id[0].length; continue; }
+    // Valor sin comillas con otros caracteres (imp@example.com, 2026-01-01): DF lo toma como texto.
+    const bare = /^[^\s(),'"=<>!]+/.exec(s.slice(i));
+    if (bare) { out.push({ t: 'id', v: bare[0] }); i += bare[0].length; continue; }
     throw new BadRequestException(`Invalid or unparsable filter request: ${s}`);
   }
   return out;
@@ -101,7 +104,11 @@ class Parser {
       if (w === 'true') return true;
       if (w === 'false') return false;
       if (w === 'null') return null;
-      return t.v; // valor sin comillas: DreamFactory lo acepta como texto
+      // Valor sin comillas: DreamFactory toma como texto todo lo que sigue al operador
+      // ("name = Plantilla Imp"), hasta el siguiente and/or.
+      let v = t.v;
+      while (this.peek()?.t === 'id' && !['and', 'or'].includes(this.word()!)) v += ' ' + this.toks[this.p++].v;
+      return v;
     }
     this.fail();
   }

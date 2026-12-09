@@ -1,0 +1,568 @@
+[
+ {
+  "name": "crear carpeta",
+  "method": "POST",
+  "path": "/api/v2/files/t/",
+  "auth": "admin"
+ },
+ {
+  "name": "carpeta repetida",
+  "method": "POST",
+  "path": "/api/v2/files/t/",
+  "auth": "admin"
+ },
+ {
+  "name": "listar carpeta vacia",
+  "method": "GET",
+  "path": "/api/v2/files/t/",
+  "auth": "admin"
+ },
+ {
+  "name": "crear archivo texto",
+  "method": "POST",
+  "path": "/api/v2/files/t/hola.txt",
+  "auth": "admin",
+  "raw": "hola mundo",
+  "contentType": "text/plain"
+ },
+ {
+  "name": "leer archivo",
+  "method": "GET",
+  "path": "/api/v2/files/t/hola.txt",
+  "auth": "admin",
+  "checkHeaders": [
+   "content-type",
+   "content-disposition",
+   "content-length"
+  ]
+ },
+ {
+  "name": "descargar archivo",
+  "method": "GET",
+  "path": "/api/v2/files/t/hola.txt",
+  "auth": "admin",
+  "query": {
+   "download": "true"
+  },
+  "checkHeaders": [
+   "content-type",
+   "content-disposition"
+  ]
+ },
+ {
+  "name": "propiedades con contenido",
+  "method": "GET",
+  "path": "/api/v2/files/t/hola.txt",
+  "auth": "admin",
+  "query": {
+   "include_properties": "true",
+   "content": "true"
+  }
+ },
+ {
+  "name": "propiedades texto plano",
+  "method": "GET",
+  "path": "/api/v2/files/t/hola.txt",
+  "auth": "admin",
+  "query": {
+   "include_properties": "true",
+   "content": "true",
+   "is_base64": "false"
+  }
+ },
+ {
+  "name": "crear con X-File-Name",
+  "method": "POST",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "raw": "{\"a\":1}",
+  "contentType": "application/json",
+  "headers": {
+   "X-File-Name": "a.json"
+  }
+ },
+ {
+  "name": "crear con X-Folder-Name",
+  "method": "POST",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "headers": {
+   "X-Folder-Name": "sub"
+  }
+ },
+ {
+  "name": "crear contenido por lista",
+  "method": "POST",
+  "path": "/api/v2/files/t/sub/",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "type": "file",
+     "name": "b.txt",
+     "content": "abc"
+    },
+    {
+     "type": "file",
+     "name": "c.txt",
+     "content": "aGVsbG8=",
+     "is_base64": true
+    },
+    {
+     "type": "folder",
+     "name": "deep"
+    }
+   ]
+  }
+ },
+ {
+  "name": "listar carpeta",
+  "method": "GET",
+  "path": "/api/v2/files/t/",
+  "auth": "admin"
+ },
+ {
+  "name": "listar como lista",
+  "method": "GET",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "query": {
+   "as_list": "true"
+  }
+ },
+ {
+  "name": "listar con fields",
+  "method": "GET",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "query": {
+   "fields": "name,type"
+  }
+ },
+ {
+  "name": "arbol completo",
+  "method": "GET",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "query": {
+   "full_tree": "true"
+  }
+ },
+ {
+  "name": "solo archivos",
+  "method": "GET",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "query": {
+   "include_folders": "false",
+   "full_tree": "true"
+  }
+ },
+ {
+  "name": "buscar",
+  "method": "GET",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "query": {
+   "search": "TXT",
+   "full_tree": "true"
+  }
+ },
+ {
+  "name": "propiedades de carpeta",
+  "method": "GET",
+  "path": "/api/v2/files/t/sub/",
+  "auth": "admin",
+  "query": {
+   "include_properties": "true"
+  }
+ },
+ {
+  "name": "archivo inexistente",
+  "method": "GET",
+  "path": "/api/v2/files/t/nada.txt",
+  "auth": "admin"
+ },
+ {
+  "name": "carpeta inexistente",
+  "method": "GET",
+  "path": "/api/v2/files/nada/",
+  "auth": "admin"
+ },
+ {
+  "name": "padre inexistente",
+  "method": "POST",
+  "path": "/api/v2/files/t/x/y.txt",
+  "auth": "admin",
+  "raw": "y",
+  "contentType": "text/plain"
+ },
+ {
+  "name": "archivo ya existe",
+  "method": "POST",
+  "path": "/api/v2/files/t/hola.txt",
+  "auth": "admin",
+  "query": {
+   "check_exist": "true"
+  },
+  "raw": "otro",
+  "contentType": "text/plain"
+ },
+ {
+  "name": "reemplazar con PUT",
+  "method": "PUT",
+  "path": "/api/v2/files/t/hola.txt",
+  "auth": "admin",
+  "raw": "nuevo contenido",
+  "contentType": "text/plain"
+ },
+ {
+  "name": "leer reemplazado",
+  "method": "GET",
+  "path": "/api/v2/files/t/hola.txt",
+  "auth": "admin"
+ },
+ {
+  "name": "copiar archivo",
+  "method": "POST",
+  "path": "/api/v2/files/t/sub/",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "type": "file",
+     "name": "copia.txt",
+     "source_path": "t/hola.txt"
+    }
+   ]
+  }
+ },
+ {
+  "name": "copiar carpeta",
+  "method": "POST",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "type": "folder",
+     "name": "sub2",
+     "source_path": "t/sub/"
+    }
+   ]
+  }
+ },
+ {
+  "name": "arbol tras copias",
+  "method": "GET",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "query": {
+   "full_tree": "true"
+  }
+ },
+ {
+  "name": "subir multipart",
+  "method": "POST",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "raw": "------ofboundary123\r\nContent-Disposition: form-data; name=\"files[]\"; filename=\"up1.txt\"\r\nContent-Type: text/plain\r\n\r\nsubido uno\r\n------ofboundary123\r\nContent-Disposition: form-data; name=\"files[]\"; filename=\"up2.txt\"\r\nContent-Type: text/plain\r\n\r\nsubido dos\r\n------ofboundary123--\r\n",
+  "contentType": "multipart/form-data; boundary=----ofboundary123"
+ },
+ {
+  "name": "subir multipart a archivo",
+  "method": "POST",
+  "path": "/api/v2/files/t/renombrado.txt",
+  "auth": "admin",
+  "raw": "------ofboundary123\r\nContent-Disposition: form-data; name=\"files\"; filename=\"otro.txt\"\r\nContent-Type: text/plain\r\n\r\nsolo uno\r\n------ofboundary123--\r\n",
+  "contentType": "multipart/form-data; boundary=----ofboundary123"
+ },
+ {
+  "name": "leer subido",
+  "method": "GET",
+  "path": "/api/v2/files/t/renombrado.txt",
+  "auth": "admin"
+ },
+ {
+  "name": "borrar carpeta no vacia",
+  "method": "DELETE",
+  "path": "/api/v2/files/t/sub/",
+  "auth": "admin"
+ },
+ {
+  "name": "borrar carpeta con force",
+  "method": "DELETE",
+  "path": "/api/v2/files/t/sub/",
+  "auth": "admin",
+  "query": {
+   "force": "true"
+  }
+ },
+ {
+  "name": "borrar archivo",
+  "method": "DELETE",
+  "path": "/api/v2/files/t/hola.txt",
+  "auth": "admin"
+ },
+ {
+  "name": "borrar archivo inexistente",
+  "method": "DELETE",
+  "path": "/api/v2/files/t/hola.txt",
+  "auth": "admin",
+  "compare": "status",
+  "known": "DreamFactory incluye la ruta absoluta del disco en el mensaje; OpenFactory usa la ruta del servicio"
+ },
+ {
+  "name": "borrar por lista",
+  "method": "DELETE",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "type": "file",
+     "path": "t/a.json"
+    },
+    {
+     "type": "folder",
+     "path": "t/sub2/"
+    }
+   ]
+  },
+  "query": {
+   "force": "true"
+  }
+ },
+ {
+  "name": "patch carpeta",
+  "method": "PATCH",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "body": {
+   "x": 1
+  }
+ },
+ {
+  "name": "extraer zip",
+  "method": "POST",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "query": {
+   "extract": "true"
+  },
+  "rawBase64": "UEsDBBQAAAAAAAk6iV0AAAAAAAAAAAAAAAAFAAAAemRpci9QSwMEFAAAAAAACTqJXUlJCIsDAAAAAwAAAAwAAAB6ZGlyL3Vuby50eHR1bm9QSwMEFAAAAAAACTqJXQDt9psDAAAAAwAAAAcAAABkb3MudHh0ZG9zUEsBAhQDFAAAAAAACTqJXQAAAAAAAAAAAAAAAAUAAAAAAAAAAAAQAP1BAAAAAHpkaXIvUEsBAhQDFAAAAAAACTqJXUlJCIsDAAAAAwAAAAwAAAAAAAAAAAAAAIABIwAAAHpkaXIvdW5vLnR4dFBLAQIUAxQAAAAAAAk6iV0A7fabAwAAAAMAAAAHAAAAAAAAAAAAAACAAVAAAABkb3MudHh0UEsFBgAAAAADAAMAogAAAHgAAAAAAA==",
+  "contentType": "application/zip",
+  "headers": {
+   "X-File-Name": "z.zip"
+  }
+ },
+ {
+  "name": "arbol tras zip",
+  "method": "GET",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "query": {
+   "full_tree": "true"
+  }
+ },
+ {
+  "name": "descargar zip",
+  "method": "GET",
+  "path": "/api/v2/files/t/zdir/",
+  "auth": "admin",
+  "query": {
+   "zip": "true"
+  },
+  "compare": "status",
+  "checkHeaders": [
+   "content-type",
+   "content-disposition"
+  ]
+ },
+ {
+  "name": "ruta publica sin permiso",
+  "method": "GET",
+  "path": "/files/t/dos.txt",
+  "auth": "none",
+  "checkHeaders": [
+   "content-type"
+  ]
+ },
+ {
+  "name": "configurar ruta publica",
+  "method": "PATCH",
+  "path": "/api/v2/system/service/3",
+  "auth": "admin",
+  "query": {
+   "fields": "id"
+  },
+  "body": {
+   "config": {
+    "public_path": [
+     "t/zdir"
+    ],
+    "container": "app"
+   }
+  }
+ },
+ {
+  "name": "ruta publica",
+  "method": "GET",
+  "path": "/files/t/zdir/uno.txt",
+  "auth": "none",
+  "checkHeaders": [
+   "content-type"
+  ]
+ },
+ {
+  "name": "ruta publica fuera",
+  "method": "GET",
+  "path": "/files/t/dos.txt",
+  "auth": "none",
+  "checkHeaders": [
+   "content-type"
+  ]
+ },
+ {
+  "name": "quitar ruta publica",
+  "method": "PATCH",
+  "path": "/api/v2/system/service/3",
+  "auth": "admin",
+  "query": {
+   "fields": "id"
+  },
+  "body": {
+   "config": {
+    "public_path": null,
+    "container": "app"
+   }
+  }
+ },
+ {
+  "name": "config de files",
+  "method": "GET",
+  "path": "/api/v2/system/service/3",
+  "auth": "admin"
+ },
+ {
+  "name": "borrar todo",
+  "method": "DELETE",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "query": {
+   "force": "true"
+  }
+ },
+ {
+  "name": "acceso de roles a files",
+  "method": "GET",
+  "path": "/api/v2/files/t/",
+  "auth": "admin",
+  "query": {
+   "as_access_list": "true"
+  }
+ },
+ {
+  "name": "xml admin",
+  "method": "GET",
+  "path": "/api/v2/system/admin",
+  "auth": "admin",
+  "query": {
+   "accept": "application/xml",
+   "fields": "id,email,name,is_active"
+  }
+ },
+ {
+  "name": "csv admin",
+  "method": "GET",
+  "path": "/api/v2/system/admin",
+  "auth": "admin",
+  "query": {
+   "accept": "text/csv",
+   "fields": "id,email,name"
+  },
+  "checkHeaders": [
+   "content-type"
+  ]
+ },
+ {
+  "name": "csv como archivo",
+  "method": "GET",
+  "path": "/api/v2/system/role",
+  "auth": "admin",
+  "query": {
+   "file": "roles.csv"
+  },
+  "checkHeaders": [
+   "content-type",
+   "content-disposition"
+  ]
+ },
+ {
+  "name": "error en xml",
+  "method": "GET",
+  "path": "/api/v2/system/nada",
+  "auth": "admin",
+  "headers": {
+   "Accept": "application/xml"
+  },
+  "compare": "status",
+  "checkHeaders": [
+   "content-type"
+  ]
+ },
+ {
+  "name": "crear roles con csv",
+  "method": "POST",
+  "path": "/api/v2/system/role",
+  "auth": "admin",
+  "query": {
+   "fields": "name,description"
+  },
+  "raw": "name,description\nrolcsv1,\"uno, dos\"\nrolcsv2,tres\n",
+  "contentType": "text/csv"
+ },
+ {
+  "name": "roles en xml",
+  "method": "GET",
+  "path": "/api/v2/system/role",
+  "auth": "admin",
+  "query": {
+   "fields": "name,description",
+   "accept": "application/xml"
+  }
+ },
+ {
+  "name": "roles en csv",
+  "method": "GET",
+  "path": "/api/v2/system/role",
+  "auth": "admin",
+  "query": {
+   "fields": "name,description",
+   "accept": "text/csv"
+  }
+ },
+ {
+  "name": "crear rol con xml",
+  "method": "POST",
+  "path": "/api/v2/system/role",
+  "auth": "admin",
+  "query": {
+   "fields": "name,description"
+  },
+  "raw": "<?xml version=\"1.0\"?><dfapi><resource><name>rolxml</name><description>desde xml &amp; algo</description></resource></dfapi>",
+  "contentType": "application/xml",
+  "known": "DreamFactory 2.14 sobre PHP 8 responde 500 al crear con un cuerpo XML"
+ },
+ {
+  "name": "borrar roles",
+  "method": "DELETE",
+  "path": "/api/v2/system/role",
+  "auth": "admin",
+  "query": {
+   "filter": "name like 'rol%'",
+   "fields": "name"
+  },
+  "known": "DreamFactory 2.14 sobre PHP 8 falla al borrar por filtro en system"
+ }
+]

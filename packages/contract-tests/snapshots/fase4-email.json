@@ -1,0 +1,1446 @@
+[
+  {
+    "case": {
+      "name": "crear servicio smtp",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "mail",
+            "label": "Mail",
+            "type": "smtp_email",
+            "is_active": true,
+            "config": {
+              "host": "127.0.0.1",
+              "port": 2525,
+              "encryption": "",
+              "username": "",
+              "password": "",
+              "parameters": [
+                {
+                  "name": "company",
+                  "value": "ACME",
+                  "active": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 8
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "leer servicio smtp",
+      "method": "GET",
+      "path": "/api/v2/system/service/8",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 8,
+        "name": "mail",
+        "label": "Mail",
+        "description": null,
+        "is_active": true,
+        "type": "smtp_email",
+        "mutable": true,
+        "deletable": true,
+        "created_date": "2026-12-09 07:32:44",
+        "last_modified_date": "2026-12-09 07:32:44",
+        "created_by_id": 1,
+        "last_modified_by_id": null,
+        "config": {
+          "service_id": 8,
+          "host": "127.0.0.1",
+          "port": 2525,
+          "encryption": "",
+          "username": "",
+          "password": "",
+          "parameters": [
+            {
+              "id": 1,
+              "service_id": 8,
+              "name": "company",
+              "value": "ACME",
+              "active": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "leer servicio email local",
+      "method": "GET",
+      "path": "/api/v2/system/service/6",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 6,
+        "name": "email",
+        "label": "Local Email Service",
+        "description": "Email service used for sending user invites and/or password reset confirmation.",
+        "is_active": true,
+        "type": "local_email",
+        "mutable": true,
+        "deletable": true,
+        "created_date": "2026-12-08 15:57:51",
+        "last_modified_date": "2026-12-08 15:57:51",
+        "created_by_id": null,
+        "last_modified_by_id": null,
+        "config": {
+          "parameters": []
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "schema smtp",
+      "method": "GET",
+      "path": "/api/v2/system/service_type/smtp_email",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "smtp_email",
+        "label": "SMTP",
+        "description": "SMTP-based email service",
+        "group": "Email",
+        "singleton": false,
+        "dependencies_required": null,
+        "subscription_required": null,
+        "service_definition_editable": false,
+        "config_schema": [
+          {
+            "alias": null,
+            "name": "host",
+            "label": "Host",
+            "description": "SMTP Host.",
+            "native": [],
+            "type": "string",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": true,
+            "allow_null": false,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "port",
+            "label": "Port",
+            "description": "SMTP Port (default: 587).",
+            "native": [],
+            "type": "string",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": "587",
+            "required": false,
+            "allow_null": false,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "encryption",
+            "label": "Encryption",
+            "description": "SMTP Encryption: tls/ssl.",
+            "native": [],
+            "type": "string",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "username",
+            "label": "Username",
+            "description": "SMTP Username.",
+            "native": [],
+            "type": "text",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "alias": null,
+            "name": "password",
+            "label": "Password",
+            "description": "SMTP Password.",
+            "native": [],
+            "type": "text",
+            "length": null,
+            "precision": null,
+            "scale": null,
+            "default": null,
+            "required": false,
+            "allow_null": true,
+            "fixed_length": false,
+            "supports_multibyte": false,
+            "is_primary_key": false,
+            "is_unique": false,
+            "is_foreign_key": false,
+            "ref_table": null,
+            "ref_field": null,
+            "ref_on_update": null,
+            "ref_on_delete": null,
+            "picklist": null,
+            "validation": null,
+            "db_function": null,
+            "is_virtual": false,
+            "is_aggregate": false
+          },
+          {
+            "name": "parameters",
+            "label": "Parameters",
+            "description": "Supply additional parameters to be replace in the email body.",
+            "type": "array",
+            "required": false,
+            "allow_null": true,
+            "items": [
+              {
+                "alias": null,
+                "name": "name",
+                "label": "Name",
+                "description": null,
+                "native": [],
+                "type": "string",
+                "length": null,
+                "precision": null,
+                "scale": null,
+                "default": null,
+                "required": true,
+                "allow_null": false,
+                "fixed_length": false,
+                "supports_multibyte": false,
+                "is_primary_key": false,
+                "is_unique": false,
+                "is_foreign_key": false,
+                "ref_table": null,
+                "ref_field": null,
+                "ref_on_update": null,
+                "ref_on_delete": null,
+                "picklist": null,
+                "validation": null,
+                "db_function": null,
+                "is_virtual": false,
+                "is_aggregate": false
+              },
+              {
+                "alias": null,
+                "name": "value",
+                "label": "Value",
+                "description": null,
+                "native": [],
+                "type": "text",
+                "length": null,
+                "precision": null,
+                "scale": null,
+                "default": null,
+                "required": false,
+                "allow_null": true,
+                "fixed_length": false,
+                "supports_multibyte": false,
+                "is_primary_key": false,
+                "is_unique": false,
+                "is_foreign_key": false,
+                "ref_table": null,
+                "ref_field": null,
+                "ref_on_update": null,
+                "ref_on_delete": null,
+                "picklist": null,
+                "validation": null,
+                "db_function": null,
+                "is_virtual": false,
+                "is_aggregate": false
+              },
+              {
+                "alias": null,
+                "name": "active",
+                "label": "Active",
+                "description": null,
+                "native": [],
+                "type": "boolean",
+                "length": 1,
+                "precision": null,
+                "scale": null,
+                "default": true,
+                "required": false,
+                "allow_null": false,
+                "fixed_length": false,
+                "supports_multibyte": false,
+                "is_primary_key": false,
+                "is_unique": false,
+                "is_foreign_key": false,
+                "ref_table": null,
+                "ref_field": null,
+                "ref_on_update": null,
+                "ref_on_delete": null,
+                "picklist": null,
+                "validation": null,
+                "db_function": null,
+                "is_virtual": false,
+                "is_aggregate": false
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "get email",
+      "method": "GET",
+      "path": "/api/v2/mail",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "GET requests without a resource are not currently supported by the &#039;mail&#039; service.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "post sin datos",
+      "method": "POST",
+      "path": "/api/v2/mail",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No valid data in request.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "email invalido",
+      "method": "POST",
+      "path": "/api/v2/mail",
+      "auth": "admin",
+      "body": {
+        "to": "no-es-email",
+        "body_text": "x"
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Invalid email - &#039;no-es-email&#039;.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "email invalido en lista",
+      "method": "POST",
+      "path": "/api/v2/mail",
+      "auth": "admin",
+      "body": {
+        "to": [
+          {
+            "name": "A",
+            "email": "malo@"
+          }
+        ],
+        "body_text": "x"
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Invalid email - &#039;malo@&#039;.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "enviar completo",
+      "method": "POST",
+      "path": "/api/v2/mail",
+      "auth": "admin",
+      "body": {
+        "to": [
+          {
+            "name": "Ana",
+            "email": "ana@example.com"
+          },
+          "otro@example.com"
+        ],
+        "cc": "bob@example.com",
+        "subject": "Hola {first_name} de {company}",
+        "body_text": "Texto {first_name} {company}",
+        "body_html": "<p>Hola {first_name}</p>",
+        "from_name": "Yo",
+        "from_email": "yo@example.com",
+        "reply_to_name": "Resp",
+        "reply_to_email": "resp@example.com",
+        "first_name": "Ana"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "count": 1
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "enviar sin from",
+      "method": "POST",
+      "path": "/api/v2/mail",
+      "auth": "admin",
+      "body": {
+        "to": "ana@example.com",
+        "subject": "Sin from",
+        "body_text": "solo texto"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "count": 1
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "plantilla inexistente",
+      "method": "POST",
+      "path": "/api/v2/mail",
+      "auth": "admin",
+      "body": {
+        "to": "ana@example.com"
+      },
+      "query": {
+        "template": "nope"
+      }
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Email Template &#039;nope&#039; not found",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "plantilla id inexistente",
+      "method": "POST",
+      "path": "/api/v2/mail",
+      "auth": "admin",
+      "body": {
+        "to": "ana@example.com"
+      },
+      "query": {
+        "template_id": "999"
+      }
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Email Template id &#039;999&#039; not found",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear plantilla",
+      "method": "POST",
+      "path": "/api/v2/system/email_template",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "Bienvenida",
+            "description": "prueba",
+            "subject": "Bienvenido {first_name}",
+            "body_html": "<h1>Hola {first_name}</h1><p>de {company}</p>",
+            "from_name": "Equipo",
+            "from_email": "equipo@example.com",
+            "to": "fijo@example.com"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "enviar con plantilla",
+      "method": "POST",
+      "path": "/api/v2/mail",
+      "auth": "admin",
+      "body": {
+        "to": "luis@example.com",
+        "first_name": "Luis"
+      },
+      "query": {
+        "template": "Bienvenida"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "count": 1
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "enviar con plantilla id",
+      "method": "POST",
+      "path": "/api/v2/mail",
+      "auth": "admin",
+      "body": {
+        "first_name": "Pepe"
+      },
+      "query": {
+        "template_id": "4"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "count": 1
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear adjunto",
+      "method": "POST",
+      "path": "/api/v2/files/adjunto.txt",
+      "auth": "admin",
+      "raw": "contenido adjunto",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "adjunto.txt",
+        "path": "adjunto.txt",
+        "type": "file"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "enviar con adjunto de servicio",
+      "method": "POST",
+      "path": "/api/v2/mail",
+      "auth": "admin",
+      "body": {
+        "to": "ana@example.com",
+        "subject": "Adjunto",
+        "body_text": "ver adjunto",
+        "attachment": [
+          {
+            "service": "files",
+            "path": "adjunto.txt"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "count": 1
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "adjunto de servicio inexistente",
+      "method": "POST",
+      "path": "/api/v2/mail",
+      "auth": "admin",
+      "body": {
+        "to": "ana@example.com",
+        "subject": "Adjunto",
+        "body_text": "x",
+        "attachment": [
+          {
+            "service": "files",
+            "path": "nada.txt"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 500,
+          "context": null,
+          "message": "Failed to get attachment file from storage service. Could to retrieve attachment file: nada.txt from storage service: files",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "formato xml",
+      "method": "POST",
+      "path": "/api/v2/mail",
+      "auth": "admin",
+      "body": {
+        "to": "ana@example.com",
+        "subject": "xml",
+        "body_text": "x"
+      },
+      "headers": {
+        "Accept": "application/xml"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": "<?xml version=\"1.0\" ?><dfapi>\n\t<count>1</count>\n</dfapi>\n"
+    }
+  },
+  {
+    "case": {
+      "name": "invitar sin servicio configurado",
+      "method": "POST",
+      "path": "/api/v2/system/user",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "email": "sin@example.com",
+            "name": "Sin Config",
+            "first_name": "Sin",
+            "last_name": "Config"
+          }
+        ]
+      },
+      "query": {
+        "send_invite": "true"
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 500,
+          "context": null,
+          "message": "Error processing user invite. Expected response code 220 but got an empty response",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "usuario borrado tras error de invitacion",
+      "method": "GET",
+      "path": "/api/v2/system/user",
+      "auth": "admin",
+      "query": {
+        "filter": "email='sin@example.com'",
+        "fields": "email"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "configurar servicio user",
+      "method": "PATCH",
+      "path": "/api/v2/system/service/7",
+      "auth": "admin",
+      "body": {
+        "config": {
+          "invite_email_service_id": 8,
+          "invite_email_template_id": 1,
+          "password_email_service_id": 8,
+          "password_email_template_id": 3,
+          "allow_open_registration": true,
+          "open_reg_email_service_id": 8,
+          "open_reg_email_template_id": 2
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 7
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "configurar servicio system",
+      "method": "PATCH",
+      "path": "/api/v2/system/service/1",
+      "auth": "admin",
+      "body": {
+        "config": {
+          "invite_email_service_id": 8,
+          "invite_email_template_id": 1,
+          "password_email_service_id": 8,
+          "password_email_template_id": 3
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 1
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "leer config user",
+      "method": "GET",
+      "path": "/api/v2/system/service/7",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 7,
+        "name": "user",
+        "label": "User Management",
+        "description": "Service for managing system users.",
+        "is_active": true,
+        "type": "user",
+        "mutable": true,
+        "deletable": false,
+        "created_date": "2026-12-08 15:57:51",
+        "last_modified_date": "2026-12-09 07:32:44",
+        "created_by_id": null,
+        "last_modified_by_id": 1,
+        "config": {
+          "service_id": 7,
+          "allow_open_registration": true,
+          "open_reg_role_id": null,
+          "open_reg_email_service_id": 8,
+          "open_reg_email_template_id": 2,
+          "invite_email_service_id": 8,
+          "invite_email_template_id": 1,
+          "password_email_service_id": 8,
+          "password_email_template_id": 3,
+          "alt_auth_db_service_id": null,
+          "alt_auth_table": null,
+          "alt_auth_username_field": null,
+          "alt_auth_password_field": null,
+          "alt_auth_email_field": null,
+          "alt_auth_other_fields": null,
+          "alt_auth_filter": null,
+          "app_role_map": []
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "invitar usuario",
+      "method": "POST",
+      "path": "/api/v2/system/user",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "email": "inv@example.com",
+            "name": "Invitado Uno",
+            "first_name": "Invitado",
+            "last_name": "Uno",
+            "username": "invitado1"
+          }
+        ]
+      },
+      "query": {
+        "send_invite": "true",
+        "fields": "id,email"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 3,
+            "email": "inv@example.com",
+            "confirmed": false,
+            "expired": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "invitar admin",
+      "method": "POST",
+      "path": "/api/v2/system/admin",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "email": "adm2@example.com",
+            "name": "Admin Dos",
+            "first_name": "Admin",
+            "last_name": "Dos"
+          }
+        ]
+      },
+      "query": {
+        "send_invite": "true"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 4
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "reinvitar con patch",
+      "method": "PATCH",
+      "path": "/api/v2/system/user",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "id": 3,
+            "phone": "555"
+          }
+        ]
+      },
+      "query": {
+        "send_invite": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "invitar usuario confirmado",
+      "method": "PATCH",
+      "path": "/api/v2/system/admin/1",
+      "auth": "admin",
+      "body": {
+        "phone": "111"
+      },
+      "query": {
+        "send_invite": "true"
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "User with this identifier has already confirmed this account.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "reset user",
+      "method": "POST",
+      "path": "/api/v2/user/password",
+      "auth": "none",
+      "body": {
+        "email": "inv@example.com"
+      },
+      "query": {
+        "reset": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "reset admin",
+      "method": "POST",
+      "path": "/api/v2/system/admin/password",
+      "auth": "none",
+      "body": {
+        "email": "adm2@example.com"
+      },
+      "query": {
+        "reset": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "reset admin con usuario no admin",
+      "method": "POST",
+      "path": "/api/v2/system/admin/password",
+      "auth": "none",
+      "body": {
+        "email": "inv@example.com"
+      },
+      "query": {
+        "reset": "true"
+      }
+    },
+    "response": {
+      "status": 401,
+      "body": {
+        "error": {
+          "code": 401,
+          "context": null,
+          "message": "You are not authorized to reset/change password for the account inv@example.com",
+          "status_code": 401
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "reset email inexistente",
+      "method": "POST",
+      "path": "/api/v2/user/password",
+      "auth": "none",
+      "body": {
+        "email": "nadie@example.com"
+      },
+      "query": {
+        "reset": "true"
+      }
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "The supplied email was not found in the system.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "cambiar con codigo malo",
+      "method": "POST",
+      "path": "/api/v2/user/password",
+      "auth": "none",
+      "body": {
+        "email": "inv@example.com",
+        "code": "XXXX",
+        "new_password": "Nueva123!"
+      }
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "The supplied email and/or confirmation code were not found in the system.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "registro con confirmacion",
+      "method": "POST",
+      "path": "/api/v2/user/register",
+      "auth": "none",
+      "body": {
+        "email": "reg@example.com",
+        "first_name": "Reg",
+        "last_name": "Uno"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "registro login pide confirmar",
+      "method": "POST",
+      "path": "/api/v2/user/register",
+      "auth": "none",
+      "body": {
+        "email": "reg2@example.com",
+        "username": "registro2"
+      },
+      "query": {
+        "login": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true,
+        "confirmation_required": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "registro email repetido",
+      "method": "POST",
+      "path": "/api/v2/user/register",
+      "auth": "none",
+      "body": {
+        "email": "reg@example.com",
+        "first_name": "Reg"
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": {
+            "email": [
+              "The email has already been taken."
+            ]
+          },
+          "message": "Validation failed",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "registro invalido",
+      "method": "POST",
+      "path": "/api/v2/user/register",
+      "auth": "none",
+      "body": {
+        "email": "malo",
+        "username": "abc"
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": {
+            "email": [
+              "The email must be a valid email address."
+            ],
+            "username": [
+              "The username must be at least 6 characters."
+            ]
+          },
+          "message": "Validation failed",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "registro nombre desde email",
+      "method": "POST",
+      "path": "/api/v2/user/register",
+      "auth": "none",
+      "body": {
+        "email": "juan.perez@example.com"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "ver registrados",
+      "method": "GET",
+      "path": "/api/v2/system/user",
+      "auth": "admin",
+      "query": {
+        "filter": "id>4",
+        "fields": "email,name,first_name,last_name,username,is_active",
+        "order": "id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "email": "reg@example.com",
+            "name": "Reg Uno",
+            "first_name": "Reg",
+            "last_name": "Uno",
+            "username": "reg@example.com",
+            "is_active": true,
+            "confirmed": true,
+            "expired": false
+          },
+          {
+            "email": "reg2@example.com",
+            "name": "reg2 reg2",
+            "first_name": "reg2",
+            "last_name": "reg2",
+            "username": "registro2",
+            "is_active": true,
+            "confirmed": true,
+            "expired": false
+          },
+          {
+            "email": "juan.perez@example.com",
+            "name": "juan perez",
+            "first_name": "juan",
+            "last_name": "perez",
+            "username": "juan.perez@example.com",
+            "is_active": true,
+            "confirmed": true,
+            "expired": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "roles de registrados",
+      "method": "GET",
+      "path": "/api/v2/system/user",
+      "auth": "admin",
+      "query": {
+        "filter": "email='reg@example.com'",
+        "related": "user_to_app_to_role_by_user_id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 5,
+            "name": "Reg Uno",
+            "first_name": "Reg",
+            "last_name": "Uno",
+            "last_login_date": null,
+            "email": "reg@example.com",
+            "is_active": true,
+            "phone": null,
+            "security_question": null,
+            "confirm_code": "J7SVPBO1CQ9FIPEPL1ZMDNMPOZIUO0UQ",
+            "default_app_id": null,
+            "created_date": "2026-12-09 07:32:45",
+            "last_modified_date": "2026-12-09 07:32:45",
+            "created_by_id": null,
+            "last_modified_by_id": null,
+            "oauth_provider": null,
+            "username": "reg@example.com",
+            "confirmed": false,
+            "expired": false,
+            "user_to_app_to_role_by_user_id": []
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "registro sin email de confirmacion",
+      "method": "PATCH",
+      "path": "/api/v2/system/service/7",
+      "auth": "admin",
+      "body": {
+        "config": {
+          "open_reg_email_service_id": null,
+          "open_reg_role_id": null
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 7
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "registro sin password",
+      "method": "POST",
+      "path": "/api/v2/user/register",
+      "auth": "none",
+      "body": {
+        "email": "nopass@example.com"
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": {
+            "password": [
+              "The password field is required."
+            ]
+          },
+          "message": "Validation failed",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "registro password no coincide",
+      "method": "POST",
+      "path": "/api/v2/user/register",
+      "auth": "none",
+      "body": {
+        "email": "nopass@example.com",
+        "password": "secreto1",
+        "password_confirmation": "otro"
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": {
+            "password": [
+              "The password confirmation does not match."
+            ]
+          },
+          "message": "Validation failed",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "registro con login",
+      "method": "POST",
+      "path": "/api/v2/user/register",
+      "auth": "none",
+      "body": {
+        "email": "directo@example.com",
+        "password": "secreto1"
+      },
+      "query": {
+        "login": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true,
+        "session_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIzYjkxZGRkYzc1YjA1NmU0MzgxNjhkN2JkNDU5ZTYxZSIsImlzcyI6Imh0dHA6Ly8xMjcuMC4wLjE6ODA4MC9hcGkvdjIvdXNlci9yZWdpc3RlciIsImlhdCI6MTc5NjgwMTU2NSwiZXhwIjoxNzk2ODA1MTY1LCJuYmYiOjE3OTY4MDE1NjUsImp0aSI6InBha0YwWTNXRDhiTEoxUXciLCJ1c2VyX2lkIjo4LCJmb3JldmVyIjpmYWxzZX0.l5IMkRDWy7PLhNDcq6XibWLnJJuOgAiTH0wvE6RnAsU"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "registro cerrado",
+      "method": "PATCH",
+      "path": "/api/v2/system/service/7",
+      "auth": "admin",
+      "body": {
+        "config": {
+          "allow_open_registration": false
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 7
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "registro no permitido",
+      "method": "POST",
+      "path": "/api/v2/user/register",
+      "auth": "none",
+      "body": {
+        "email": "cerrado@example.com",
+        "password": "secreto1"
+      }
+    },
+    "response": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": 403,
+          "context": null,
+          "message": "Open Registration is not enabled.",
+          "status_code": 403
+        }
+      }
+    }
+  }
+]

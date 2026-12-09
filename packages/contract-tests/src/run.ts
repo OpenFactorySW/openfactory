@@ -25,11 +25,17 @@ interface Case {
   body?: unknown;
   headers?: Record<string, string>;
   compare?: 'full' | 'status' | 'error';
+  /** Cuerpo de texto tal cual (con contentType) o binario en base64. */
+  raw?: string;
+  rawBase64?: string;
+  contentType?: string;
+  /** Encabezados de la respuesta que también se comparan. */
+  checkHeaders?: string[];
   /** Diferencia aceptada y su motivo. */
   known?: string;
 }
 
-interface Result { status: number; body: unknown }
+interface Result { status: number; body: unknown; headers?: Record<string, string> }
 
 const args = new Map<string, string>();
 for (let i = 2; i < process.argv.length; i += 2) args.set(process.argv[i].replace(/^--/, ''), process.argv[i + 1] ?? '');
@@ -45,17 +51,29 @@ class Target {
   apiKeys = new Map<string, string>();
   constructor(readonly base: string) {}
 
-  async raw(method: string, path: string, opts: { query?: Record<string, string>; body?: unknown; headers?: Record<string, string> } = {}): Promise<Result> {
+  async raw(method: string, path: string, opts: { query?: Record<string, string>; body?: unknown; headers?: Record<string, string>; c?: Case } = {}): Promise<Result> {
     const url = new URL(this.base + path);
     for (const [k, v] of Object.entries(opts.query ?? {})) url.searchParams.set(k, v);
     const headers: Record<string, string> = { Accept: 'application/json', ...(opts.headers ?? {}) };
-    let body: string | undefined;
-    if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(opts.body); }
+    let body: string | Buffer | undefined;
+    const c = opts.c;
+    if (c?.raw !== undefined || c?.rawBase64 !== undefined) {
+      body = c.rawBase64 !== undefined ? Buffer.from(c.rawBase64, 'base64') : c.raw;
+      if (c.contentType) headers['Content-Type'] = c.contentType;
+    } else if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(opts.body); }
     const res = await fetch(url, { method, headers, body });
-    const text = await res.text();
+    const buf = Buffer.from(await res.arrayBuffer());
+    const ct = res.headers.get('content-type') ?? '';
+    const text = buf.toString('utf8');
     let parsed: unknown = text;
-    try { parsed = text ? JSON.parse(text) : null; } catch { /* no JSON */ }
-    return { status: res.status, body: parsed };
+    if (/zip|octet-stream|image\//.test(ct)) parsed = { binary: buf.length };
+    else { try { parsed = text ? JSON.parse(text) : null; } catch { /* no JSON */ } }
+    const out: Result = { status: res.status, body: parsed };
+    if (c?.checkHeaders) {
+      out.headers = {};
+      for (const h of c.checkHeaders) out.headers[h] = (res.headers.get(h) ?? '').replace(/;\s*charset=utf-8/i, '');
+    }
+    return out;
   }
 
   async login(): Promise<void> {
@@ -85,7 +103,7 @@ class Target {
 
   async run(c: Case): Promise<Result> {
     const headers = { ...(await this.authHeaders(c.auth)), ...(c.headers ?? {}) };
-    return this.raw(c.method, c.path, { query: c.query, body: c.body, headers });
+    return this.raw(c.method, c.path, { query: c.query, body: c.body, headers, c });
   }
 }
 
@@ -123,6 +141,7 @@ async function main(): Promise<void> {
     if (c.compare === 'status') diffs = [];
     else if (c.compare === 'error') diffs = diff(errorShape(na), errorShape(nb));
     else diffs = diff(na, nb);
+    if (c.checkHeaders) diffs.push(...diff(ra.headers ?? {}, rb.headers ?? {}, 'headers'));
     const ok = ra.status === rb.status && diffs.length === 0;
     // known: diferencia aceptada (p. ej. un error de DreamFactory 2.14 sobre PHP 8); no cuenta como falla.
     if (!ok && c.known) {
