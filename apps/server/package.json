@@ -13,6 +13,7 @@
     "@openfactory/package": "workspace:*",
     "@openfactory/cache": "workspace:*",
     "@openfactory/remote": "workspace:*",
-    "@openfactory/oauth": "workspace:*"
+    "@openfactory/oauth": "workspace:*",
+    "@openfactory/nosql": "workspace:*"
   }
 }

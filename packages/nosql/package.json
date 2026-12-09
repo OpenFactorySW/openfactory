@@ -1,0 +1,15 @@
+{
+  "name": "@openfactory/nosql",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@openfactory/core": "workspace:*",
+    "@openfactory/file": "workspace:*",
+    "@openfactory/sqldb": "workspace:*",
+    "@openfactory/system": "workspace:*",
+    "mongodb": "^7.10.0"
+  }
+}

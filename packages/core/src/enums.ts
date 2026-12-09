@@ -60,6 +60,8 @@ export const ApiOptions = {
   CONTINUE: 'continue',
   ROLLBACK: 'rollback',
   FORCE: 'force',
+  COUNT_ONLY: 'count_only',
+  REFRESH: 'refresh',
 } as const;
 
 export const ServiceTypeGroups = {

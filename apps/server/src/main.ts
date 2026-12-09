@@ -8,6 +8,7 @@ import { registerEmail } from '@openfactory/email';
 import { registerCache } from '@openfactory/cache';
 import { registerRemote } from '@openfactory/remote';
 import { registerOAuth } from '@openfactory/oauth';
+import { registerNoSql } from '@openfactory/nosql';
 import { registerPackages } from '@openfactory/package';
 import { registerSetupRoutes } from './setup.ts';
 import { registerStatic } from './static.ts';
@@ -35,6 +36,7 @@ async function main(): Promise<void> {
   registerCache(platform);
   registerRemote(platform);
   registerOAuth(platform);
+  registerNoSql(platform);
   registerPackages();
   registerScripting(platform);
   const app = await createHttpServer(platform, { logger: process.env.LOG_HTTP === 'true', publicBaseUrl: process.env.APP_URL || undefined });
