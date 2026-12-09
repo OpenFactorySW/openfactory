@@ -1,0 +1,1091 @@
+[
+ {
+  "name": "crear servicio mongo",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "mongo",
+     "label": "Mongo",
+     "type": "mongodb",
+     "is_active": true,
+     "config": {
+      "host": "127.0.0.1",
+      "port": 27017,
+      "database": "oftest"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "leer servicio mongo",
+  "method": "GET",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "query": {
+   "filter": "name='mongo'"
+  }
+ },
+ {
+  "name": "crear servicio mongonodb",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "mongonodb",
+     "label": "Mongonodb",
+     "type": "mongodb",
+     "is_active": true,
+     "config": {
+      "host": "127.0.0.1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "crear servicio mongodsn",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "mongodsn",
+     "label": "Mongodsn",
+     "type": "mongodb",
+     "is_active": true,
+     "config": {
+      "dsn": "127.0.0.1:27017/oftest",
+      "password": "x",
+      "max_records": 2,
+      "allow_upsert": true
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "leer servicio mongodsn",
+  "method": "GET",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "query": {
+   "filter": "name='mongodsn'"
+  }
+ },
+ {
+  "name": "mongo raiz",
+  "method": "GET",
+  "path": "/api/v2/mongo",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo access list",
+  "method": "GET",
+  "path": "/api/v2/mongo",
+  "auth": "admin",
+  "query": {
+   "as_access_list": "true"
+  }
+ },
+ {
+  "name": "mongo schema vacio",
+  "method": "GET",
+  "path": "/api/v2/mongo/_schema",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo crear tablas",
+  "method": "POST",
+  "path": "/api/v2/mongo/_schema",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "gente"
+    },
+    {
+     "name": "otra",
+     "label": "Otra tabla"
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo crear tabla repetida",
+  "method": "POST",
+  "path": "/api/v2/mongo/_schema",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "gente"
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo schema lista",
+  "method": "GET",
+  "path": "/api/v2/mongo/_schema",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo schema as_list",
+  "method": "GET",
+  "path": "/api/v2/mongo/_schema",
+  "auth": "admin",
+  "query": {
+   "as_list": "true"
+  }
+ },
+ {
+  "name": "mongo schema describir",
+  "method": "GET",
+  "path": "/api/v2/mongo/_schema/gente",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo schema describir otra",
+  "method": "GET",
+  "path": "/api/v2/mongo/_schema/otra",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo schema inexistente",
+  "method": "GET",
+  "path": "/api/v2/mongo/_schema/nada",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo schema campos",
+  "method": "GET",
+  "path": "/api/v2/mongo/_schema/gente/_field",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo schema fields",
+  "method": "GET",
+  "path": "/api/v2/mongo/_schema",
+  "auth": "admin",
+  "query": {
+   "fields": "name,label"
+  }
+ },
+ {
+  "name": "mongo borrar tabla",
+  "method": "DELETE",
+  "path": "/api/v2/mongo/_schema/otra",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo borrar tabla inexistente",
+  "method": "DELETE",
+  "path": "/api/v2/mongo/_schema/otra",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo tablas",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo tablas as_list",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table",
+  "auth": "admin",
+  "query": {
+   "as_list": "true"
+  }
+ },
+ {
+  "name": "mongo tabla inexistente",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/nada",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo crear sin registros",
+  "method": "POST",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "body": {}
+ },
+ {
+  "name": "mongo crear",
+  "method": "POST",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "_id": "a1",
+     "name": "Ana",
+     "edad": 30,
+     "activo": true,
+     "tags": [
+      "x",
+      "y"
+     ],
+     "dir": {
+      "ciudad": "Lima",
+      "cp": 15000
+     }
+    },
+    {
+     "_id": "b2",
+     "name": "Bob",
+     "edad": 25,
+     "activo": false,
+     "nota": null
+    },
+    {
+     "_id": "c3",
+     "name": "Carla",
+     "edad": 41,
+     "activo": true,
+     "dir": {
+      "ciudad": "Quito"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo crear con fields",
+  "method": "POST",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "fields": "*"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "d4",
+     "name": "Dario",
+     "edad": 19
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo crear con fields lista",
+  "method": "POST",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "fields": "name"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "e5",
+     "name": "Eva",
+     "edad": 52
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo crear sin id",
+  "method": "POST",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "fields": "name"
+  },
+  "body": {
+   "resource": [
+    {
+     "name": "SinId",
+     "edad": 1
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo crear duplicado",
+  "method": "POST",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "_id": "a1",
+     "name": "Otra Ana"
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo crear lote con continue",
+  "method": "POST",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "continue": "true"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "f6",
+     "name": "Fede",
+     "edad": 33
+    },
+    {
+     "_id": "a1",
+     "name": "Dup"
+    },
+    {
+     "_id": "g7",
+     "name": "Gabi",
+     "edad": 28
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo crear lote con rollback",
+  "method": "POST",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "rollback": "true"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "h8",
+     "name": "Hugo"
+    },
+    {
+     "_id": "a1",
+     "name": "Dup"
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo rollback y continue",
+  "method": "POST",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "rollback": "true",
+   "continue": "true"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "i9",
+     "name": "Ines"
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo leer todos",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "_id != 'nadie'",
+   "order": "_id",
+   "fields": "_id,name,edad"
+  }
+ },
+ {
+  "name": "mongo leer por id",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente/a1",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo leer por id fields",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente/a1",
+  "auth": "admin",
+  "query": {
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo leer id inexistente",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente/zz",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo leer ids",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "a1,c3",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo leer ids con faltante",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "a1,zz"
+  }
+ },
+ {
+  "name": "mongo leer ids continue",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "a1,zz",
+   "continue": "true",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo leer por registros",
+  "method": "POST",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "headers": {
+   "X-HTTP-Method": "GET"
+  },
+  "body": {
+   "resource": [
+    {
+     "_id": "b2"
+    },
+    {
+     "_id": "c3"
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo filtro igual",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "name = 'Bob'"
+  }
+ },
+ {
+  "name": "mongo filtro numero",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "edad > 29",
+   "order": "edad",
+   "fields": "name,edad"
+  }
+ },
+ {
+  "name": "mongo filtro mayor igual",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "edad >= 30",
+   "order": "edad desc",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo filtro menor",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "(edad < 30)",
+   "order": "edad",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo filtro distinto",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "name != 'Bob'",
+   "order": "name",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo filtro booleano",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "activo = true",
+   "order": "name",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo filtro like",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "name like 'A%'",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo filtro like final",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "name like '%la'",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo filtro contains",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "name contains 'ar'",
+   "order": "name",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo filtro starts with",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "name starts with 'Ev'",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo filtro in",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "name in ('Ana','Bob')",
+   "order": "name",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo filtro and",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "(edad > 20) and (activo = true)",
+   "order": "name",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo filtro or",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "(name = 'Ana') or (name = 'Eva')",
+   "order": "name",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo filtro is null",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "nota is null",
+   "order": "name",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo filtro campo anidado",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "dir.ciudad = 'Lima'",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo filtro con params",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "name = :n",
+   "params[:n]": "Carla",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo limit y offset",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "order": "edad",
+   "limit": "2",
+   "offset": "1",
+   "fields": "name",
+   "filter": "edad > 0"
+  }
+ },
+ {
+  "name": "mongo include_count",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "include_count": "true",
+   "limit": "2",
+   "order": "edad",
+   "fields": "name",
+   "filter": "edad > 0"
+  }
+ },
+ {
+  "name": "mongo count_only",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "count_only": "true",
+   "filter": "edad > 26"
+  }
+ },
+ {
+  "name": "mongo as_list",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "as_list": "true",
+   "filter": "edad > 26",
+   "order": "_id"
+  }
+ },
+ {
+  "name": "mongo put por id",
+  "method": "PUT",
+  "path": "/api/v2/mongo/_table/gente/b2",
+  "auth": "admin",
+  "body": {
+   "name": "Roberto",
+   "edad": 26
+  }
+ },
+ {
+  "name": "mongo leer put",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente/b2",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo patch por id",
+  "method": "PATCH",
+  "path": "/api/v2/mongo/_table/gente/c3",
+  "auth": "admin",
+  "body": {
+   "edad": 42,
+   "nueva": "si"
+  }
+ },
+ {
+  "name": "mongo leer patch",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente/c3",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo patch por id fields",
+  "method": "PATCH",
+  "path": "/api/v2/mongo/_table/gente/c3",
+  "auth": "admin",
+  "query": {
+   "fields": "name,edad"
+  },
+  "body": {
+   "edad": 43
+  }
+ },
+ {
+  "name": "mongo patch id inexistente",
+  "method": "PATCH",
+  "path": "/api/v2/mongo/_table/gente/zz",
+  "auth": "admin",
+  "body": {
+   "edad": 1
+  }
+ },
+ {
+  "name": "mongo patch registros",
+  "method": "PATCH",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "_id": "a1",
+     "edad": 31
+    },
+    {
+     "_id": "d4",
+     "edad": 20
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo patch registros sin id",
+  "method": "PATCH",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "edad": 31
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo patch por ids",
+  "method": "PATCH",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "a1,d4",
+   "fields": "name,edad"
+  },
+  "body": {
+   "resource": [
+    {
+     "activo": false
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo patch por filtro",
+  "method": "PATCH",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "edad > 40",
+   "fields": "name,activo"
+  },
+  "body": {
+   "resource": [
+    {
+     "activo": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo patch filtro sin coincidencias",
+  "method": "PATCH",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "edad > 400"
+  },
+  "body": {
+   "resource": [
+    {
+     "activo": true
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo put registros",
+  "method": "PUT",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "_id": "e5",
+     "name": "Eva Maria",
+     "edad": 53
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo leer put registros",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente/e5",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo put por ids",
+  "method": "PUT",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "f6,g7"
+  },
+  "body": {
+   "resource": [
+    {
+     "name": "Igual"
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo leer put por ids",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "f6,g7"
+  }
+ },
+ {
+  "name": "mongo delete por id",
+  "method": "DELETE",
+  "path": "/api/v2/mongo/_table/gente/g7",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo delete id inexistente",
+  "method": "DELETE",
+  "path": "/api/v2/mongo/_table/gente/g7",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo delete por ids",
+  "method": "DELETE",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "ids": "f6,e5",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo delete por registros",
+  "method": "DELETE",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "_id": "d4"
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo delete por filtro",
+  "method": "DELETE",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "name = 'SinId'",
+   "fields": "name,edad"
+  }
+ },
+ {
+  "name": "mongo delete sin filtro",
+  "method": "DELETE",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo leer restantes",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "edad > 0",
+   "order": "_id"
+  }
+ },
+ {
+  "name": "mongo delete force",
+  "method": "DELETE",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "force": "true"
+  }
+ },
+ {
+  "name": "mongo vacia",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo crear con objectid",
+  "method": "POST",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "fields": "*"
+  },
+  "body": {
+   "resource": [
+    {
+     "name": "Oid",
+     "edad": 5,
+     "cuando": {
+      "$date": "2020-01-02T03:04:05Z"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo filtro fecha",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "name = 'Oid'",
+   "fields": "name,cuando"
+  }
+ },
+ {
+  "name": "mongo filtro json",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "{\"edad\":{\"$lt\":10}}",
+   "fields": "name"
+  }
+ },
+ {
+  "name": "mongo patch modificador",
+  "method": "PATCH",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "name = 'Oid'",
+   "fields": "name,edad"
+  },
+  "body": {
+   "resource": [
+    {
+     "$inc": {
+      "edad": 2
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo leer modificado",
+  "method": "GET",
+  "path": "/api/v2/mongo/_table/gente",
+  "auth": "admin",
+  "query": {
+   "filter": "name = 'Oid'",
+   "fields": "name,edad"
+  }
+ },
+ {
+  "name": "mongo max_records",
+  "method": "POST",
+  "path": "/api/v2/mongodsn/_table/gente",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "_id": "m1",
+     "n": 1
+    },
+    {
+     "_id": "m2",
+     "n": 2
+    },
+    {
+     "_id": "m3",
+     "n": 3
+    }
+   ]
+  }
+ },
+ {
+  "name": "mongo max_records leer",
+  "method": "GET",
+  "path": "/api/v2/mongodsn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "order": "_id"
+  }
+ },
+ {
+  "name": "mongo max_records include_count",
+  "method": "GET",
+  "path": "/api/v2/mongodsn/_table/gente",
+  "auth": "admin",
+  "query": {
+   "order": "_id",
+   "include_count": "true"
+  }
+ },
+ {
+  "name": "mongo upsert put",
+  "method": "PUT",
+  "path": "/api/v2/mongodsn/_table/gente/m9",
+  "auth": "admin",
+  "body": {
+   "n": 9
+  }
+ },
+ {
+  "name": "mongo upsert leer",
+  "method": "GET",
+  "path": "/api/v2/mongodsn/_table/gente/m9",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo sin base",
+  "method": "GET",
+  "path": "/api/v2/mongonodb/_table",
+  "auth": "admin"
+ },
+ {
+  "name": "mongo borrar tabla gente",
+  "method": "DELETE",
+  "path": "/api/v2/mongo/_schema/gente",
+  "auth": "admin"
+ },
+ {
+  "name": "mongodsn borrar tabla gente",
+  "method": "DELETE",
+  "path": "/api/v2/mongodsn/_schema/gente",
+  "auth": "admin"
+ }
+]

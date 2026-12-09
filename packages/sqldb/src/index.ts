@@ -9,6 +9,7 @@ export * from './schema.ts';
 export * from './records.ts';
 export * from './ddl.ts';
 export * from './service.ts';
+export * from './naming.ts';
 
 let manager: ConnectionManager | null = null;
 

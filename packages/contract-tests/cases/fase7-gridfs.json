@@ -1,0 +1,296 @@
+[
+ {
+  "name": "crear servicio gfs",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "gfs",
+     "label": "Gfs",
+     "type": "gridfs",
+     "is_active": true,
+     "config": {
+      "host": "127.0.0.1",
+      "port": 27017,
+      "database": "oftest",
+      "bucket_name": "b1"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "leer servicio gfs",
+  "method": "GET",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "query": {
+   "filter": "name='gfs'"
+  }
+ },
+ {
+  "name": "crear servicio gfs2",
+  "method": "POST",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "name": "gfs2",
+     "label": "Gfs2",
+     "type": "gridfs",
+     "is_active": true,
+     "config": {
+      "dsn": "127.0.0.1:27017/oftest"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "leer servicio gfs2",
+  "method": "GET",
+  "path": "/api/v2/system/service",
+  "auth": "admin",
+  "query": {
+   "filter": "name='gfs2'"
+  }
+ },
+ {
+  "name": "gfs raiz vacia",
+  "method": "GET",
+  "path": "/api/v2/gfs/",
+  "auth": "admin"
+ },
+ {
+  "name": "gfs raiz sin barra",
+  "method": "GET",
+  "path": "/api/v2/gfs",
+  "auth": "admin"
+ },
+ {
+  "name": "gfs access list",
+  "method": "GET",
+  "path": "/api/v2/gfs",
+  "auth": "admin",
+  "query": {
+   "as_access_list": "true"
+  }
+ },
+ {
+  "name": "gfs crear archivo",
+  "method": "POST",
+  "path": "/api/v2/gfs/hola.txt",
+  "auth": "admin",
+  "raw": "hola mundo",
+  "contentType": "text/plain"
+ },
+ {
+  "name": "gfs leer archivo",
+  "method": "GET",
+  "path": "/api/v2/gfs/hola.txt",
+  "auth": "admin",
+  "checkHeaders": [
+   "content-type",
+   "content-length"
+  ]
+ },
+ {
+  "name": "gfs propiedades",
+  "method": "GET",
+  "path": "/api/v2/gfs/hola.txt",
+  "auth": "admin",
+  "query": {
+   "include_properties": "true",
+   "content": "true"
+  }
+ },
+ {
+  "name": "gfs propiedades texto",
+  "method": "GET",
+  "path": "/api/v2/gfs/hola.txt",
+  "auth": "admin",
+  "query": {
+   "include_properties": "true",
+   "content": "true",
+   "is_base64": "false"
+  }
+ },
+ {
+  "name": "gfs listar",
+  "method": "GET",
+  "path": "/api/v2/gfs/",
+  "auth": "admin"
+ },
+ {
+  "name": "gfs crear carpeta",
+  "method": "POST",
+  "path": "/api/v2/gfs/d/",
+  "auth": "admin"
+ },
+ {
+  "name": "gfs crear en carpeta",
+  "method": "POST",
+  "path": "/api/v2/gfs/d/x.txt",
+  "auth": "admin",
+  "raw": "equis",
+  "contentType": "text/plain"
+ },
+ {
+  "name": "gfs crear json",
+  "method": "POST",
+  "path": "/api/v2/gfs/a.json",
+  "auth": "admin",
+  "raw": "{\"a\":1}",
+  "contentType": "application/json"
+ },
+ {
+  "name": "gfs listar despues",
+  "method": "GET",
+  "path": "/api/v2/gfs/",
+  "auth": "admin"
+ },
+ {
+  "name": "gfs listar arbol",
+  "method": "GET",
+  "path": "/api/v2/gfs/",
+  "auth": "admin",
+  "query": {
+   "full_tree": "true"
+  }
+ },
+ {
+  "name": "gfs listar lista",
+  "method": "GET",
+  "path": "/api/v2/gfs/",
+  "auth": "admin",
+  "query": {
+   "as_list": "true"
+  }
+ },
+ {
+  "name": "gfs listar carpeta",
+  "method": "GET",
+  "path": "/api/v2/gfs/d/",
+  "auth": "admin"
+ },
+ {
+  "name": "gfs archivo inexistente",
+  "method": "GET",
+  "path": "/api/v2/gfs/nada.txt",
+  "auth": "admin"
+ },
+ {
+  "name": "gfs carpeta inexistente",
+  "method": "GET",
+  "path": "/api/v2/gfs/nada/",
+  "auth": "admin"
+ },
+ {
+  "name": "gfs ya existe",
+  "method": "POST",
+  "path": "/api/v2/gfs/hola.txt",
+  "auth": "admin",
+  "query": {
+   "check_exist": "true"
+  },
+  "raw": "otro",
+  "contentType": "text/plain"
+ },
+ {
+  "name": "gfs reemplazar",
+  "method": "PUT",
+  "path": "/api/v2/gfs/hola.txt",
+  "auth": "admin",
+  "raw": "nuevo",
+  "contentType": "text/plain"
+ },
+ {
+  "name": "gfs leer reemplazado",
+  "method": "GET",
+  "path": "/api/v2/gfs/hola.txt",
+  "auth": "admin"
+ },
+ {
+  "name": "gfs crear por lista",
+  "method": "POST",
+  "path": "/api/v2/gfs/",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "type": "file",
+     "name": "b.txt",
+     "content": "abc"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gfs copiar",
+  "method": "POST",
+  "path": "/api/v2/gfs/",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "type": "file",
+     "name": "copia.txt",
+     "source_path": "hola.txt"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gfs otro bucket",
+  "method": "GET",
+  "path": "/api/v2/gfs2/",
+  "auth": "admin"
+ },
+ {
+  "name": "gfs borrar archivo",
+  "method": "DELETE",
+  "path": "/api/v2/gfs/hola.txt",
+  "auth": "admin"
+ },
+ {
+  "name": "gfs borrar inexistente",
+  "method": "DELETE",
+  "path": "/api/v2/gfs/hola.txt",
+  "auth": "admin"
+ },
+ {
+  "name": "gfs borrar por lista",
+  "method": "DELETE",
+  "path": "/api/v2/gfs/",
+  "auth": "admin",
+  "body": {
+   "resource": [
+    {
+     "type": "file",
+     "path": "a.json"
+    }
+   ]
+  }
+ },
+ {
+  "name": "gfs borrar carpeta",
+  "method": "DELETE",
+  "path": "/api/v2/gfs/d/",
+  "auth": "admin",
+  "query": {
+   "force": "true"
+  }
+ },
+ {
+  "name": "gfs listar final",
+  "method": "GET",
+  "path": "/api/v2/gfs/",
+  "auth": "admin",
+  "query": {
+   "full_tree": "true"
+  }
+ }
+]
