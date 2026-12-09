@@ -5,7 +5,11 @@ import type { FastifyInstance } from '@openfactory/core';
 
 /** Carpeta pública, como public/ de Laravel. Se puede cambiar con PUBLIC_DIR. */
 export const PUBLIC_DIR = process.env.PUBLIC_DIR || fileURLToPath(new URL('../public/', import.meta.url));
-export const ADMIN_APP_URL = '/dreamfactory/dist/index.html';
+/** App de administración anterior (DreamFactory 2.14), sigue disponible en /dreamfactory. */
+export const LEGACY_ADMIN_URL = '/dreamfactory/dist/index.html';
+/** Nueva app de administración (apps/admin, React). Se puede cambiar con ADMIN_DIR. */
+export const ADMIN_DIR = process.env.ADMIN_DIR || fileURLToPath(new URL('../../admin/dist/', import.meta.url));
+export const NEW_ADMIN_URL = '/admin/';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -14,7 +18,10 @@ const TYPES: Record<string, string> = {
   '.ttf': 'font/ttf', '.eot': 'application/vnd.ms-fontobject', '.otf': 'font/otf', '.txt': 'text/plain; charset=utf-8',
 };
 
-export function hasAdminApp(): boolean { return existsSync(join(PUBLIC_DIR, ADMIN_APP_URL)); }
+export function hasNewAdminApp(): boolean { return existsSync(join(ADMIN_DIR, 'index.html')); }
+export function hasAdminApp(): boolean { return hasNewAdminApp() || existsSync(join(PUBLIC_DIR, LEGACY_ADMIN_URL)); }
+/** URL a la que lleva la raíz: la app nueva si está compilada; si no, la anterior. */
+export function adminAppUrl(): string { return hasNewAdminApp() ? NEW_ADMIN_URL : LEGACY_ADMIN_URL; }
 
 /** Sirve archivos estáticos de la carpeta pública (la app de administración y otras apps web). */
 export function registerStatic(app: FastifyInstance): (req: unknown, reply: unknown) => unknown {
@@ -32,7 +39,25 @@ export function registerStatic(app: FastifyInstance): (req: unknown, reply: unkn
     reply.type(TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream');
     return reply.send(createReadStream(file));
   };
-  app.get('/dreamfactory', async (_req, reply) => reply.redirect(ADMIN_APP_URL));
+  // Nueva app (SPA): archivos de apps/admin/dist; cualquier otra ruta sin extensión devuelve index.html.
+  const adminRoot = normalize(ADMIN_DIR);
+  const serveAdmin = async (req: { url: string }, reply: { status(n: number): unknown; type(t: string): unknown; send(b: unknown): unknown; header(k: string, v: string): unknown }) => {
+    const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/admin\/?/, '');
+    let file = normalize(join(adminRoot, rel));
+    if (!file.startsWith(adminRoot.endsWith(sep) ? adminRoot : adminRoot + sep) && file !== adminRoot) { reply.status(404); return reply.send('Not Found'); }
+    const isFile = existsSync(file) && statSync(file).isFile();
+    if (!isFile) {
+      if (extname(rel)) { reply.status(404); return reply.send('Not Found'); }
+      file = join(adminRoot, 'index.html');
+      if (!existsSync(file)) { reply.status(404); return reply.send('La app de administración no está compilada: pnpm --filter @openfactory/admin build'); }
+    }
+    reply.header('Cache-Control', rel.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache');
+    reply.type(TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream');
+    return reply.send(createReadStream(file));
+  };
+  app.get('/admin', async (_req, reply) => reply.redirect(NEW_ADMIN_URL));
+  app.get('/admin/*', serveAdmin as never);
+  app.get('/dreamfactory', async (_req, reply) => reply.redirect(LEGACY_ADMIN_URL));
   app.get('/dreamfactory/*', serve as never);
   app.get('/df-api-docs-ui', async (_req, reply) => reply.redirect('/df-api-docs-ui/dist/index.html'));
   app.get('/df-api-docs-ui/*', serve as never);

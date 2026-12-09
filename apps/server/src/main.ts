@@ -50,7 +50,7 @@ async function main(): Promise<void> {
   const host = process.env.HOST ?? '0.0.0.0';
   await app.listen({ port, host });
   platform.localUrl = `http://${host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host}:${port}`;
-  console.log(`OpenFactory escuchando en http://${host === '0.0.0.0' ? 'localhost' : host}:${port}  (admin: /dreamfactory/dist/index.html)`);
+  console.log(`OpenFactory escuchando en http://${host === '0.0.0.0' ? 'localhost' : host}:${port}  (admin: /admin/, anterior: /dreamfactory)`);
   const stop = async () => { await app.close(); await closeSqlDb(); await platform.close(); process.exit(0); };
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
