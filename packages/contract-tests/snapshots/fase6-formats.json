@@ -1,0 +1,518 @@
+[
+  {
+    "case": {
+      "name": "fmt crear roles json",
+      "method": "POST",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "fr1",
+            "description": "con <menor> & \"comillas\"",
+            "is_active": true,
+            "role_service_access_by_role_id": [
+              {
+                "service_id": 1,
+                "component": "*",
+                "verb_mask": 31,
+                "requestor_mask": 1
+              }
+            ]
+          },
+          {
+            "name": "fr2",
+            "description": "0123",
+            "is_active": false
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 1
+          },
+          {
+            "id": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "fmt xml con relacion",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "filter": "name like 'fr%'",
+        "related": "role_service_access_by_role_id",
+        "accept": "application/xml"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": "<?xml version=\"1.0\" ?><dfapi>\n\t<resource>\n\t\t<id>1</id>\n\t\t<name>fr1</name>\n\t\t<description>con &lt;menor&gt; &amp; &quot;comillas&quot;</description>\n\t\t<is_active>true</is_active>\n\t\t<created_date>2026-12-09 18:27:56</created_date>\n\t\t<last_modified_date>2026-12-09 18:27:56</last_modified_date>\n\t\t<created_by_id>1</created_by_id>\n\t\t<last_modified_by_id></last_modified_by_id>\n\t\t<role_service_access_by_role_id>\n\t\t\t<id>1</id>\n\t\t\t<role_id>1</role_id>\n\t\t\t<service_id>1</service_id>\n\t\t\t<component>*</component>\n\t\t\t<verb_mask>31</verb_mask>\n\t\t\t<requestor_mask>1</requestor_mask>\n\t\t\t<filters></filters>\n\t\t\t<filter_op>and</filter_op>\n\t\t\t<created_date>2026-12-09 18:27:56</created_date>\n\t\t\t<last_modified_date>2026-12-09 18:27:56</last_modified_date>\n\t\t\t<created_by_id></created_by_id>\n\t\t\t<last_modified_by_id></last_modified_by_id>\n\t\t</role_service_access_by_role_id>\n\t</resource>\n\t<resource>\n\t\t<id>2</id>\n\t\t<name>fr2</name>\n\t\t<description>0123</description>\n\t\t<is_active>false</is_active>\n\t\t<created_date>2026-12-09 18:27:56</created_date>\n\t\t<last_modified_date>2026-12-09 18:27:56</last_modified_date>\n\t\t<created_by_id>1</created_by_id>\n\t\t<last_modified_by_id></last_modified_by_id>\n\t</resource>\n</dfapi>\n"
+    }
+  },
+  {
+    "case": {
+      "name": "fmt csv con relacion",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "filter": "name like 'fr%'",
+        "related": "role_service_access_by_role_id",
+        "accept": "text/csv"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": "id,name,description,is_active,created_date,last_modified_date,created_by_id,last_modified_by_id,role_service_access_by_role_id\n1,fr1,\"con <menor> & \"\"comillas\"\"\",1,\"2026-12-09 18:27:56\",\"2026-12-09 18:27:56\",1,,\"[{\"\"id\"\":1,\"\"role_id\"\":1,\"\"service_id\"\":1,\"\"component\"\":\"\"*\"\",\"\"verb_mask\"\":31,\"\"requestor_mask\"\":1,\"\"filters\"\":null,\"\"filter_op\"\":\"\"and\"\",\"\"created_date\"\":\"\"2026-12-09 18:27:56\"\",\"\"last_modified_date\"\":\"\"2026-12-09 18:27:56\"\",\"\"created_by_id\"\":null,\"\"last_modified_by_id\"\":null}]\"\n2,fr2,0123,,\"2026-12-09 18:27:56\",\"2026-12-09 18:27:56\",1,,[]\n"
+    }
+  },
+  {
+    "case": {
+      "name": "fmt xml un registro",
+      "method": "GET",
+      "path": "/api/v2/system/role/1",
+      "auth": "admin",
+      "query": {
+        "fields": "id,name,description",
+        "accept": "application/xml"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": "<?xml version=\"1.0\" ?><dfapi>\n\t<id>1</id>\n\t<name>fr1</name>\n\t<description>con &lt;menor&gt; &amp; &quot;comillas&quot;</description>\n</dfapi>\n"
+    }
+  },
+  {
+    "case": {
+      "name": "fmt xml con include_count",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "name",
+        "include_count": "true",
+        "accept": "application/xml"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": "<?xml version=\"1.0\" ?><dfapi>\n\t<resource>\n\t\t<name>fr1</name>\n\t</resource>\n\t<resource>\n\t\t<name>fr2</name>\n\t</resource>\n\t<meta>\n\t\t<count>2</count>\n\t</meta>\n</dfapi>\n"
+    }
+  },
+  {
+    "case": {
+      "name": "fmt xml vacio",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "filter": "name='nadie'",
+        "accept": "application/xml"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": "<?xml version=\"1.0\" ?><dfapi>\n</dfapi>\n"
+    }
+  },
+  {
+    "case": {
+      "name": "fmt csv vacio",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "filter": "name='nadie'",
+        "accept": "text/csv"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": "\n\n"
+    }
+  },
+  {
+    "case": {
+      "name": "fmt xml archivo",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "name",
+        "file": "roles.xml"
+      },
+      "checkHeaders": [
+        "content-type",
+        "content-disposition"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "body": "<?xml version=\"1.0\" ?><dfapi>\n\t<resource>\n\t\t<name>fr1</name>\n\t</resource>\n\t<resource>\n\t\t<name>fr2</name>\n\t</resource>\n</dfapi>\n",
+      "headers": {
+        "content-type": "application/xml",
+        "content-disposition": "attachment; filename=\"roles.xml\";"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "fmt json archivo",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "name",
+        "file": "roles.json"
+      },
+      "checkHeaders": [
+        "content-type",
+        "content-disposition"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "fr1"
+          },
+          {
+            "name": "fr2"
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json",
+        "content-disposition": "attachment; filename=\"roles.json\";"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "fmt archivo sin extension",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "name",
+        "file": "roles"
+      },
+      "checkHeaders": [
+        "content-type",
+        "content-disposition"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "fr1"
+          },
+          {
+            "name": "fr2"
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json",
+        "content-disposition": ""
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "fmt accept con q",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "name"
+      },
+      "headers": {
+        "Accept": "application/xml;q=0.9, application/json"
+      },
+      "checkHeaders": [
+        "content-type"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "fr1"
+          },
+          {
+            "name": "fr2"
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "fmt accept html",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "name"
+      },
+      "headers": {
+        "Accept": "text/html"
+      },
+      "checkHeaders": [
+        "content-type"
+      ]
+    },
+    "response": {
+      "status": 400,
+      "body": "Content in response can not be resolved to acceptable content type. Original content: Array\n(\n    [resource] => Array\n        (\n            [0] => Array\n                (\n                    [name] => fr1\n                )\n\n            [1] => Array\n                (\n                    [name] => fr2\n                )\n\n        )\n\n)\n",
+      "headers": {
+        "content-type": "text/html"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "fmt accept todo",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "name"
+      },
+      "headers": {
+        "Accept": "*/*"
+      },
+      "checkHeaders": [
+        "content-type"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "fr1"
+          },
+          {
+            "name": "fr2"
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "fmt error 404 csv",
+      "method": "GET",
+      "path": "/api/v2/system/role/999",
+      "auth": "admin",
+      "query": {
+        "accept": "text/csv"
+      },
+      "checkHeaders": [
+        "content-type"
+      ]
+    },
+    "response": {
+      "status": 404,
+      "body": "code,context,message,status_code\n404,,\"Record with identifier &#039;999&#039; not found.\",404\n",
+      "headers": {
+        "content-type": "text/csv"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "fmt error 404 xml",
+      "method": "GET",
+      "path": "/api/v2/system/role/999",
+      "auth": "admin",
+      "query": {
+        "accept": "application/xml"
+      },
+      "checkHeaders": [
+        "content-type"
+      ]
+    },
+    "response": {
+      "status": 404,
+      "body": "<?xml version=\"1.0\" ?><dfapi>\n\t<error>\n\t\t<code>404</code>\n\t\t<context></context>\n\t\t<message>Record with identifier &amp;#039;999&amp;#039; not found.</message>\n\t\t<status_code>404</status_code>\n\t</error>\n</dfapi>\n",
+      "headers": {
+        "content-type": "application/xml"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "fmt crear varios xml",
+      "method": "POST",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "name,description,is_active"
+      },
+      "raw": "<?xml version=\"1.0\"?><dfapi><resource><name>fx1</name><is_active>true</is_active></resource><resource><name>fx2</name><description>dos</description></resource></dfapi>",
+      "contentType": "application/xml"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "fx1",
+            "description": null,
+            "is_active": true
+          },
+          {
+            "name": "fx2",
+            "description": "dos",
+            "is_active": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "fmt xml mal formado",
+      "method": "POST",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "raw": "<dfapi><resource><name>roto</name></dfapi",
+      "contentType": "application/xml",
+      "known": "DreamFactory 2.14 responde 500 \"Server Error\" (error fatal de PHP); OpenFactory responde 400"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "message": "Server Error"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "fmt patch csv",
+      "method": "PATCH",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "name,description"
+      },
+      "raw": "id,description\n1,desde csv\n",
+      "contentType": "text/csv"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "fr1",
+            "description": "desde csv"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "fmt csv vacio body",
+      "method": "POST",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "raw": "",
+      "contentType": "text/csv"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No record(s) detected in request. Please make sure record(s) are wrapped in a &#039;resource&#039; tag. Example: {&quot;resource&quot;:[{&quot;record&quot;:1},{&quot;record&quot;:2}]}",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "fmt csv solo encabezado",
+      "method": "POST",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "raw": "name,description\n",
+      "contentType": "text/csv"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No record(s) detected in request. Please make sure record(s) are wrapped in a &#039;resource&#039; tag. Example: {&quot;resource&quot;:[{&quot;record&quot;:1},{&quot;record&quot;:2}]}",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "fmt leer resultado",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "name,description,is_active",
+        "order": "id"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "fr1",
+            "description": "desde csv",
+            "is_active": true
+          },
+          {
+            "name": "fr2",
+            "description": "0123",
+            "is_active": false
+          },
+          {
+            "name": "fx1",
+            "description": null,
+            "is_active": true
+          },
+          {
+            "name": "fx2",
+            "description": "dos",
+            "is_active": false
+          }
+        ]
+      }
+    }
+  }
+]

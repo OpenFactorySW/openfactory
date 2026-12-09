@@ -20,9 +20,15 @@ export function normalize(value: unknown, key = ''): unknown {
   }
   // DF escapa los mensajes con htmlspecialchars; OpenFactory solo si DF_ESCAPE_ERROR_MESSAGES=true.
   if (typeof value === 'string') {
-    return unescapeHtml(value).replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '<jwt>')
+    return unescapeHtml(unescapeHtml(value)).replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '<jwt>')
       // URLs absolutas que devuelve el servidor (paquetes, launch_url): cada instancia usa su puerto.
-      .replace(/https?:\/\/(127\.0\.0\.1|localhost):(8080|3000)/g, '<base>');
+      .replace(/https?:\/\/(127\.0\.0\.1|localhost):(8080|3000)/g, '<base>')
+      // fechas dentro de texto (XML, CSV)
+      .replace(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/g, '<datetime>')
+      // nombres con fecha u hora (exportes de paquetes, tablas de import CSV)
+      .replace(/\d{4}-\d{2}-\d{2}_\d{2}\.\d{2}\.\d{2}/g, '<stamp>').replace(/import_\d{10}/g, 'import_<stamp>')
+      // state aleatorio de OAuth (Str::random(40)).
+      .replace(/state=[A-Za-z0-9]{40}/g, 'state=<state>');
   }
   return value;
 }

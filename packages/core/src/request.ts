@@ -111,6 +111,12 @@ export class ServiceResponse {
     public headers: Record<string, string> = {},
   ) {}
 
+  /**
+   * Respuesta de un servicio remoto con su propio tipo de contenido: se negocia contra Accept como en
+   * ResponseFactory::sendResponse (XML y CSV se convierten; lo que no se puede convertir responde 400).
+   */
+  negotiate = false;
+
   /** ServiceResponse::toArray de DreamFactory (event.response en los scripts). */
   toArray(): Record<string, unknown> {
     return { status_code: this.status, content_type: this.contentType, content: this.content, format: null, headers: this.headers };

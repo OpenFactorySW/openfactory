@@ -1,0 +1,856 @@
+[
+  {
+    "case": {
+      "name": "crear servicio gh",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "gh",
+            "label": "Gh",
+            "type": "oauth_github",
+            "is_active": true,
+            "config": {
+              "client_id": "cid",
+              "client_secret": "sec",
+              "redirect_url": "http://localhost/cb",
+              "icon_class": "fa-github"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 8
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear servicio goo",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "goo",
+            "label": "Goo",
+            "type": "oauth_google",
+            "is_active": true,
+            "config": {
+              "client_id": "cid",
+              "client_secret": "sec",
+              "redirect_url": "http://localhost/cb",
+              "default_role": null
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 9
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear servicio fb",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "fb",
+            "label": "Fb",
+            "type": "oauth_facebook",
+            "is_active": true,
+            "config": {
+              "client_id": "cid",
+              "client_secret": "sec",
+              "redirect_url": "http://localhost/cb"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 10
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear servicio li",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "li",
+            "label": "Li",
+            "type": "oauth_linkedin",
+            "is_active": true,
+            "config": {
+              "client_id": "cid",
+              "client_secret": "sec",
+              "redirect_url": "http://localhost/cb"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 11
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear servicio ms",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "ms",
+            "label": "Ms",
+            "type": "oauth_microsoft-live",
+            "is_active": true,
+            "config": {
+              "client_id": "cid",
+              "client_secret": "sec",
+              "redirect_url": "http://localhost/cb"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 12
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "leer servicio oauth",
+      "method": "GET",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "filter": "name='gh'"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 8,
+            "name": "gh",
+            "label": "Gh",
+            "description": null,
+            "is_active": true,
+            "type": "oauth_github",
+            "mutable": true,
+            "deletable": true,
+            "created_date": "2026-12-09 18:26:06",
+            "last_modified_date": "2026-12-09 18:26:06",
+            "created_by_id": 1,
+            "last_modified_by_id": null,
+            "config": {
+              "service_id": 8,
+              "client_id": "cid",
+              "client_secret": "**********",
+              "redirect_url": "http://localhost/cb",
+              "icon_class": "fa-github",
+              "custom_provider": false,
+              "default_role": null,
+              "app_role_map": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "oauth sin secreto ni redirect",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "gh2",
+            "label": "x",
+            "type": "oauth_github",
+            "is_active": true,
+            "config": {
+              "client_id": "cid"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 1000,
+          "context": {
+            "error": [
+              0
+            ],
+            "resource": [
+              {
+                "code": 400,
+                "context": {
+                  "client_secret": [
+                    "The client secret field is required."
+                  ],
+                  "redirect_url": [
+                    "The redirect url field is required."
+                  ]
+                },
+                "message": "Invalid data supplied. The client secret field is required. The redirect url field is required.",
+                "status_code": 400
+              }
+            ]
+          },
+          "message": "Batch Error: Not all requested records could be created.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "oauth editar icono",
+      "method": "PATCH",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "filter": "name='gh'"
+      },
+      "body": {
+        "config": {
+          "icon_class": "fa-git"
+        }
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No record(s) detected in request. Please make sure record(s) are wrapped in a &#039;resource&#039; tag. Example: {&quot;resource&quot;:[{&quot;record&quot;:1},{&quot;record&quot;:2}]}",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "oauth leer editado",
+      "method": "GET",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "filter": "name='gh'"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 8,
+            "name": "gh",
+            "label": "Gh",
+            "description": null,
+            "is_active": true,
+            "type": "oauth_github",
+            "mutable": true,
+            "deletable": true,
+            "created_date": "2026-12-09 18:26:06",
+            "last_modified_date": "2026-12-09 18:26:06",
+            "created_by_id": 1,
+            "last_modified_by_id": null,
+            "config": {
+              "service_id": 8,
+              "client_id": "cid",
+              "client_secret": "**********",
+              "redirect_url": "http://localhost/cb",
+              "icon_class": "fa-github",
+              "custom_provider": false,
+              "default_role": null,
+              "app_role_map": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "environment con oauth",
+      "method": "GET",
+      "path": "/api/v2/system/environment",
+      "auth": "none"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "authentication": {
+          "admin": {
+            "path": "system/admin/session",
+            "verb": "POST",
+            "payload": {
+              "email": "string",
+              "password": "string",
+              "remember_me": "bool"
+            }
+          },
+          "user": {
+            "path": "user/session",
+            "verb": "POST",
+            "payload": {
+              "email": "string",
+              "password": "string",
+              "remember_me": "bool"
+            }
+          },
+          "oauth": [
+            {
+              "path": "user/session?service=gh",
+              "name": "gh",
+              "label": "Gh",
+              "verb": [
+                "GET",
+                "POST"
+              ],
+              "type": "oauth_github",
+              "icon_class": "fa-github"
+            },
+            {
+              "path": "user/session?service=goo",
+              "name": "goo",
+              "label": "Goo",
+              "verb": [
+                "GET",
+                "POST"
+              ],
+              "type": "oauth_google",
+              "icon_class": null
+            },
+            {
+              "path": "user/session?service=fb",
+              "name": "fb",
+              "label": "Fb",
+              "verb": [
+                "GET",
+                "POST"
+              ],
+              "type": "oauth_facebook",
+              "icon_class": null
+            },
+            {
+              "path": "user/session?service=li",
+              "name": "li",
+              "label": "Li",
+              "verb": [
+                "GET",
+                "POST"
+              ],
+              "type": "oauth_linkedin",
+              "icon_class": null
+            },
+            {
+              "path": "user/session?service=ms",
+              "name": "ms",
+              "label": "Ms",
+              "verb": [
+                "GET",
+                "POST"
+              ],
+              "type": "oauth_microsoft-live",
+              "icon_class": null
+            }
+          ],
+          "adldap": [],
+          "saml": [],
+          "allow_open_registration": false,
+          "open_reg_email_service_id": 6,
+          "allow_forever_sessions": false,
+          "login_attribute": "email"
+        },
+        "apps": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "login github ajax",
+      "method": "GET",
+      "path": "/api/v2/user/session",
+      "auth": "none",
+      "query": {
+        "service": "gh"
+      },
+      "headers": {
+        "X-Requested-With": "XMLHttpRequest"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "response": {
+          "redirect": true,
+          "url": "https://github.com/login/oauth/authorize?client_id=cid&redirect_uri=http%3A%2F%2Flocalhost%2Fcb&scope=user%3Aemail&response_type=code&state=gyuBAVpW9ZDTpY5V4mkXYbaya4CU16jlr1YrdWxS"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "login github ajax post",
+      "method": "POST",
+      "path": "/api/v2/user/session",
+      "auth": "none",
+      "query": {
+        "service": "gh"
+      },
+      "headers": {
+        "X-Requested-With": "XMLHttpRequest"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "response": {
+          "redirect": true,
+          "url": "https://github.com/login/oauth/authorize?client_id=cid&redirect_uri=http%3A%2F%2Flocalhost%2Fcb&scope=user%3Aemail&response_type=code&state=Ics9MnaA7P4f7JHJScMxuay5Ha89EgB1x4H543sl"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "login github redireccion",
+      "method": "GET",
+      "path": "/api/v2/user/session",
+      "auth": "none",
+      "query": {
+        "service": "gh"
+      },
+      "noFollow": true,
+      "checkHeaders": [
+        "location",
+        "content-type"
+      ]
+    },
+    "response": {
+      "status": 302,
+      "body": "<!DOCTYPE html>\n<html>\n    <head>\n        <meta charset=\"UTF-8\" />\n        <meta http-equiv=\"refresh\" content=\"0;url=https://github.com/login/oauth/authorize?client_id=cid&amp;redirect_uri=http%3A%2F%2Flocalhost%2Fcb&amp;scope=user%3Aemail&amp;response_type=code&amp;state=sQgt71yJzpZR7EO6Yxw29JDJJspEeqIdM3Td8PCW\" />\n\n        <title>Redirecting to https://github.com/login/oauth/authorize?client_id=cid&amp;redirect_uri=http%3A%2F%2Flocalhost%2Fcb&amp;scope=user%3Aemail&amp;response_type=code&amp;state=sQgt71yJzpZR7EO6Yxw29JDJJspEeqIdM3Td8PCW</title>\n    </head>\n    <body>\n        Redirecting to <a href=\"https://github.com/login/oauth/authorize?client_id=cid&amp;redirect_uri=http%3A%2F%2Flocalhost%2Fcb&amp;scope=user%3Aemail&amp;response_type=code&amp;state=sQgt71yJzpZR7EO6Yxw29JDJJspEeqIdM3Td8PCW\">https://github.com/login/oauth/authorize?client_id=cid&amp;redirect_uri=http%3A%2F%2Flocalhost%2Fcb&amp;scope=user%3Aemail&amp;response_type=code&amp;state=sQgt71yJzpZR7EO6Yxw29JDJJspEeqIdM3Td8PCW</a>.\n    </body>\n</html>",
+      "headers": {
+        "location": "https://github.com/login/oauth/authorize?client_id=cid&redirect_uri=http%3A%2F%2Flocalhost%2Fcb&scope=user%3Aemail&response_type=code&state=sQgt71yJzpZR7EO6Yxw29JDJJspEeqIdM3Td8PCW",
+        "content-type": "text/html"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "login google ajax",
+      "method": "GET",
+      "path": "/api/v2/user/session",
+      "auth": "none",
+      "query": {
+        "service": "goo"
+      },
+      "headers": {
+        "X-Requested-With": "XMLHttpRequest"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "response": {
+          "redirect": true,
+          "url": "https://accounts.google.com/o/oauth2/auth?client_id=cid&redirect_uri=http%3A%2F%2Flocalhost%2Fcb&scope=openid+profile+email&response_type=code&state=Uy8Snb4dKAMlcFyxXyFA2lSVrur5Ri83TnCl9mWB"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "login facebook ajax",
+      "method": "GET",
+      "path": "/api/v2/user/session",
+      "auth": "none",
+      "query": {
+        "service": "fb"
+      },
+      "headers": {
+        "X-Requested-With": "XMLHttpRequest"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "response": {
+          "redirect": true,
+          "url": "https://www.facebook.com/v2.9/dialog/oauth?client_id=cid&redirect_uri=http%3A%2F%2Flocalhost%2Fcb&scope=email&response_type=code&state=y6PLyGxRXfsrSlaNkRoyCEaHdjyT1Mqp2LDlqfcu"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "login linkedin ajax",
+      "method": "GET",
+      "path": "/api/v2/user/session",
+      "auth": "none",
+      "query": {
+        "service": "li"
+      },
+      "headers": {
+        "X-Requested-With": "XMLHttpRequest"
+      },
+      "known": "LinkedIn retiró los permisos r_basicprofile/r_emailaddress: OpenFactory pide openid profile email"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "response": {
+          "redirect": true,
+          "url": "https://www.linkedin.com/oauth/v2/authorization?client_id=cid&redirect_uri=http%3A%2F%2Flocalhost%2Fcb&scope=r_basicprofile+r_emailaddress&response_type=code&state=s1kRzaaZRBYjsKfQ3Y9ZQo31s0oRkjMkEF8EAGru"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "login microsoft ajax",
+      "method": "GET",
+      "path": "/api/v2/user/session",
+      "auth": "none",
+      "query": {
+        "service": "ms"
+      },
+      "headers": {
+        "X-Requested-With": "XMLHttpRequest"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "response": {
+          "redirect": true,
+          "url": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=cid&redirect_uri=http%3A%2F%2Flocalhost%2Fcb&scope=User.Read+User.ReadBasic.All&response_type=code&state=V6sIegCn8wVTOLDSEoeEX28mMR8goIwFfeelQuLc"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "login servicio inexistente",
+      "method": "GET",
+      "path": "/api/v2/user/session",
+      "auth": "none",
+      "query": {
+        "service": "nope"
+      }
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Could not find a service for nope",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "login servicio no oauth get",
+      "method": "GET",
+      "path": "/api/v2/user/session",
+      "auth": "none",
+      "query": {
+        "service": "db"
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Invalid login service provided. Please use an OAuth service.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "login servicio no oauth post",
+      "method": "POST",
+      "path": "/api/v2/user/session",
+      "auth": "none",
+      "query": {
+        "service": "db"
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Invalid login service provided. Please use an OAuth or AD/Ldap service.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "callback state desconocido",
+      "method": "POST",
+      "path": "/api/v2/user/session",
+      "auth": "none",
+      "query": {
+        "oauth_callback": "true",
+        "state": "zzz",
+        "code": "abc"
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Login request is missing required email.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "callback state invalido con servicio",
+      "method": "POST",
+      "path": "/api/v2/user/session",
+      "auth": "none",
+      "query": {
+        "oauth_callback": "true",
+        "service": "gh",
+        "state": "zzz",
+        "code": "abc"
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 500,
+          "message": ""
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "oauth raiz",
+      "method": "GET",
+      "path": "/api/v2/gh",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "sso"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "oauth access list",
+      "method": "GET",
+      "path": "/api/v2/gh",
+      "auth": "admin",
+      "query": {
+        "as_access_list": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          "",
+          "*"
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "oauth sso get",
+      "method": "GET",
+      "path": "/api/v2/gh/sso",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "oauth borrar",
+      "method": "DELETE",
+      "path": "/api/v2/system/service/10",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 10
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "environment sin facebook",
+      "method": "GET",
+      "path": "/api/v2/system/environment",
+      "auth": "none"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "authentication": {
+          "admin": {
+            "path": "system/admin/session",
+            "verb": "POST",
+            "payload": {
+              "email": "string",
+              "password": "string",
+              "remember_me": "bool"
+            }
+          },
+          "user": {
+            "path": "user/session",
+            "verb": "POST",
+            "payload": {
+              "email": "string",
+              "password": "string",
+              "remember_me": "bool"
+            }
+          },
+          "oauth": [
+            {
+              "path": "user/session?service=gh",
+              "name": "gh",
+              "label": "Gh",
+              "verb": [
+                "GET",
+                "POST"
+              ],
+              "type": "oauth_github",
+              "icon_class": "fa-github"
+            },
+            {
+              "path": "user/session?service=goo",
+              "name": "goo",
+              "label": "Goo",
+              "verb": [
+                "GET",
+                "POST"
+              ],
+              "type": "oauth_google",
+              "icon_class": null
+            },
+            {
+              "path": "user/session?service=li",
+              "name": "li",
+              "label": "Li",
+              "verb": [
+                "GET",
+                "POST"
+              ],
+              "type": "oauth_linkedin",
+              "icon_class": null
+            },
+            {
+              "path": "user/session?service=ms",
+              "name": "ms",
+              "label": "Ms",
+              "verb": [
+                "GET",
+                "POST"
+              ],
+              "type": "oauth_microsoft-live",
+              "icon_class": null
+            }
+          ],
+          "adldap": [],
+          "saml": [],
+          "allow_open_registration": false,
+          "open_reg_email_service_id": 6,
+          "allow_forever_sessions": false,
+          "login_attribute": "email"
+        },
+        "apps": []
+      }
+    }
+  }
+]
