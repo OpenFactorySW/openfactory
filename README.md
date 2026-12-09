@@ -4,7 +4,7 @@ Reimplementación de DreamFactory 2.14.2 en Node.js y TypeScript. Mantiene la AP
 
 No usa código de los paquetes propietarios de DreamFactory. Los conectores propietarios (SQL Server, Oracle, etc.) se escriben desde cero en fases posteriores.
 
-## Estado: fase 2
+## Estado: fase 3
 
 | Pieza | Estado |
 |---|---|
@@ -16,11 +16,14 @@ No usa código de los paquetes propietarios de DreamFactory. Los conectores prop
 | Servicio `system`: admin, user, app, role, service, service_type, cors, lookup, email_template, custom, environment, cache, event, script_type, constant | Listo |
 | Login de admin, refresh, logout, perfil y cambio de contraseña | Listo |
 | Primer administrador: página `/setup` y comando `setup` | Listo |
-| Bus de eventos (pre_process / post_process) | Listo, sin scripts todavía |
+| Bus de eventos con los nombres de DF (pre_process / post_process / final / queued) | Listo |
+| Scripts de eventos (`system/event_script`, `system/event`) y pantalla Scripts de la app de administración | Listo |
+| Motores de script: V8js, Node.js, TypeScript, PHP y Python, con `platform.api`, `platform.session`, `platform.config` y `platform.store` | Listo |
+| Servicios de script (`nodejs`, `php`, `python`, `v8js`, `typescript`), con cola y caché de respuestas | Listo |
 | Catálogo completo de tipos de servicio (responden 501 hasta implementarse) | Listo |
 | Servicios SQL `sqlite`, `mysql` (MySQL y MariaDB) y `pgsql`: `_schema`, `_table` (filtros, relaciones, paginación, lotes con rollback), `_proc` y `_func` | Listo |
 | Otros motores SQL (SQL Server, Oracle, DB2, Firebird...) y relaciones virtuales | Fases siguientes |
-| `import`, `package`, `event_script`, invitaciones y reseteo de contraseña por correo | Fases siguientes |
+| `import`, `package`, scripts guardados en servicios de archivos o Git, invitaciones y reseteo de contraseña por correo | Fases siguientes |
 | Formatos XML y CSV | Fases siguientes |
 
 Prueba de contrato contra la instancia PHP de referencia:
@@ -31,6 +34,7 @@ Prueba de contrato contra la instancia PHP de referencia:
 | fase2 SQLite (`db`) | 67 de 72 | 5: `constraints`, raíz del servicio (500 en PHP 8), borrar columna |
 | fase2 MySQL/MariaDB | 69 de 73 | 4: `constraints` y raíz del servicio |
 | fase2 PostgreSQL | 62 de 73 | DF 2.14 no funciona con PostgreSQL 12+; se compara contra la grabación MySQL y las diferencias son del motor (tipos nativos, orden de NULL) |
+| fase3 (eventos y scripts) | 34 de 38 | 4: tipo `typescript`, V8js (la referencia no tiene la extensión), Python 3 y `event.setResponse` en Node.js (500 en DF) |
 
 ## Requisitos
 
@@ -57,7 +61,21 @@ curl -X POST http://localhost:8080/api/v2/system/admin/session \
 
 Abre http://localhost:8080 en el navegador: carga la app de administración de DreamFactory (df-admin-app, Apache-2.0), que se sirve desde `apps/server/public/dreamfactory/dist`. Si no creas el administrador por CLI, el servidor redirige `/` a `/setup` hasta que exista uno.
 
-En la fase 1 la app de administración funciona para roles, apps, usuarios, admins, CORS, lookups, plantillas y configuración. Las pantallas de servicios de bases de datos, archivos, scripts y paquetes dependen de fases siguientes.
+La app de administración funciona para roles, apps, usuarios, admins, CORS, lookups, plantillas, configuración, servicios SQL (Schema, Data, API Docs) y Scripts. Las pantallas de archivos y paquetes dependen de fases siguientes.
+
+### Scripts
+
+Los scripts de eventos se crean en la pantalla Scripts o con `POST /api/v2/system/event_script/{evento}`. Cada motor necesita su programa en el servidor:
+
+| Tipo | Ejecuta | Variable para cambiar el programa |
+|---|---|---|
+| `v8js` | el motor V8 de Node (node:vm en un worker), sin programas extra | |
+| `nodejs` | `node` | `DF_NODEJS_PATH` |
+| `typescript` | `node`, después de compilar con esbuild | `DF_NODEJS_PATH` |
+| `php` | `php` (CLI) | `DF_PHP_PATH` |
+| `python` | `python3` | `DF_PYTHON_PATH` |
+
+Otras variables: `DF_SCRIPT_TIMEOUT` (segundos, 60 por defecto), `DF_SCRIPTING_DISABLE` (`all` o una lista de tipos), `DF_SCRIPTING_STORAGE` y `DF_SCRIPTING_PATHS` (carpetas de librerías para `require`).
 
 ## Comandos de la CLI
 
@@ -88,6 +106,7 @@ packages/
   core/          pipeline, errores, sesión, JWT, permisos, modelos, migraciones
   system/        servicio system, user, api_docs y catálogo de tipos de servicio
   sqldb/         servicios de base de datos SQL (drivers SQLite, MySQL, PostgreSQL)
+  script/        motores de script, scripts de eventos y servicios de script
   contract-tests/ comparación de respuestas contra DreamFactory PHP
 tools/           generadores
 ```
@@ -110,7 +129,12 @@ Cada caso de `packages/contract-tests/cases/*.json` puede llevar `compare` (`ful
 - No se puede borrar un servicio marcado como no borrable (DF lo permite y deja la instancia inservible).
 - `DELETE system/cache` purga los servicios sin vaciar la lista negra de JWT.
 - Los mensajes de error de base de datos siguen el formato `SQLSTATE[...]` pero no repiten el SQL.
-- Se agrega el tipo de script `typescript`.
+- Se agrega el tipo de script `typescript` (también como tipo de servicio).
+- V8js corre en el motor V8 de Node (node:vm en un worker) en lugar de la extensión V8Js de PHP; `platform.api` sigue siendo síncrono.
+- Python usa Python 3 con una clase `Bunch` propia (DF usa Python 2 y el paquete bunch).
+- Node.js y TypeScript aceptan `await` y scripts que devuelven una promesa. `event.setResponse` funciona en servicios de script (DF 2.14 responde 500).
+- Los scripts PHP corren en un proceso aparte, no dentro del servidor; `$platform['api']` llama a la API por HTTP con un token de script.
+- Los scripts en cola (`.queued` y servicios con `queued`) corren en segundo plano en el mismo proceso, sin una cola de Laravel.
 - Servicio MySQL con el esquema vacío: DF lista las tablas de todas las bases (con prefijo `base.`); OpenFactory usa la base de la conexión.
 - SQLite permite borrar columnas (DF responde 500).
 - `GET /api/v2/{servicio_sql}` lista los recursos (DF 2.14 sobre PHP 8 responde 500).

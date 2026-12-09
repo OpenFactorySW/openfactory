@@ -1,0 +1,2114 @@
+[
+  {
+    "case": {
+      "name": "tipos de script",
+      "method": "GET",
+      "path": "/api/v2/system/script_type",
+      "auth": "admin",
+      "known": "OpenFactory agrega el tipo typescript"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "nodejs",
+            "label": "Node.js",
+            "description": "Server-side JavaScript handler using the Node.js engine.",
+            "sandboxed": false,
+            "supports_inline_execution": false
+          },
+          {
+            "name": "php",
+            "label": "PHP",
+            "description": "Script handler using native PHP.",
+            "sandboxed": false,
+            "supports_inline_execution": false
+          },
+          {
+            "name": "python",
+            "label": "Python",
+            "description": "Script handler using native Python.",
+            "sandboxed": false,
+            "supports_inline_execution": false
+          },
+          {
+            "name": "v8js",
+            "label": "V8js",
+            "description": "Server-side JavaScript handler using the V8js engine.",
+            "sandboxed": true,
+            "supports_inline_execution": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "scripts vacio",
+      "method": "GET",
+      "path": "/api/v2/system/event_script",
+      "auth": "admin",
+      "query": {
+        "as_list": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "script inexistente",
+      "method": "GET",
+      "path": "/api/v2/system/event_script/db._table.get.pre_process",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Record with identifier &#039;db._table.get.pre_process&#039; not found.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear tabla",
+      "method": "POST",
+      "path": "/api/v2/db/_schema",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "t1",
+            "field": [
+              {
+                "name": "id",
+                "type": "id"
+              },
+              {
+                "name": "n",
+                "type": "string",
+                "allow_null": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "t1"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear registros",
+      "method": "POST",
+      "path": "/api/v2/db/_table/t1",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "n": "a"
+          },
+          {
+            "n": "b"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1
+          },
+          {
+            "id": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "eventos db",
+      "method": "GET",
+      "path": "/api/v2/system/event",
+      "auth": "admin",
+      "query": {
+        "service": "db",
+        "scriptable": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "db": {
+          "db": {
+            "type": "api",
+            "endpoints": [
+              "db.get",
+              "db.get.pre_process",
+              "db.get.post_process",
+              "db.get.queued"
+            ],
+            "parameter": null
+          },
+          "db._schema": {
+            "type": "api",
+            "endpoints": [
+              "db._schema.get",
+              "db._schema.get.pre_process",
+              "db._schema.get.post_process",
+              "db._schema.get.queued",
+              "db._schema.post",
+              "db._schema.post.pre_process",
+              "db._schema.post.post_process",
+              "db._schema.post.queued",
+              "db._schema.put",
+              "db._schema.put.pre_process",
+              "db._schema.put.post_process",
+              "db._schema.put.queued",
+              "db._schema.patch",
+              "db._schema.patch.pre_process",
+              "db._schema.patch.post_process",
+              "db._schema.patch.queued"
+            ],
+            "parameter": null
+          },
+          "db._schema.{table_name}": {
+            "type": "api",
+            "endpoints": [
+              "db._schema.{table_name}.get",
+              "db._schema.{table_name}.get.pre_process",
+              "db._schema.{table_name}.get.post_process",
+              "db._schema.{table_name}.get.queued",
+              "db._schema.{table_name}.post",
+              "db._schema.{table_name}.post.pre_process",
+              "db._schema.{table_name}.post.post_process",
+              "db._schema.{table_name}.post.queued",
+              "db._schema.{table_name}.put",
+              "db._schema.{table_name}.put.pre_process",
+              "db._schema.{table_name}.put.post_process",
+              "db._schema.{table_name}.put.queued",
+              "db._schema.{table_name}.patch",
+              "db._schema.{table_name}.patch.pre_process",
+              "db._schema.{table_name}.patch.post_process",
+              "db._schema.{table_name}.patch.queued",
+              "db._schema.{table_name}.delete",
+              "db._schema.{table_name}.delete.pre_process",
+              "db._schema.{table_name}.delete.post_process",
+              "db._schema.{table_name}.delete.queued"
+            ],
+            "parameter": {
+              "table_name": [
+                "t1"
+              ]
+            }
+          },
+          "db._schema.{table_name}._field": {
+            "type": "api",
+            "endpoints": [
+              "db._schema.{table_name}._field.get",
+              "db._schema.{table_name}._field.get.pre_process",
+              "db._schema.{table_name}._field.get.post_process",
+              "db._schema.{table_name}._field.get.queued",
+              "db._schema.{table_name}._field.post",
+              "db._schema.{table_name}._field.post.pre_process",
+              "db._schema.{table_name}._field.post.post_process",
+              "db._schema.{table_name}._field.post.queued",
+              "db._schema.{table_name}._field.put",
+              "db._schema.{table_name}._field.put.pre_process",
+              "db._schema.{table_name}._field.put.post_process",
+              "db._schema.{table_name}._field.put.queued",
+              "db._schema.{table_name}._field.patch",
+              "db._schema.{table_name}._field.patch.pre_process",
+              "db._schema.{table_name}._field.patch.post_process",
+              "db._schema.{table_name}._field.patch.queued",
+              "db._schema.{table_name}._field.delete",
+              "db._schema.{table_name}._field.delete.pre_process",
+              "db._schema.{table_name}._field.delete.post_process",
+              "db._schema.{table_name}._field.delete.queued"
+            ],
+            "parameter": {
+              "table_name": [
+                "t1"
+              ]
+            }
+          },
+          "db._schema.{table_name}._field.{field_name}": {
+            "type": "api",
+            "endpoints": [
+              "db._schema.{table_name}._field.{field_name}.get",
+              "db._schema.{table_name}._field.{field_name}.get.pre_process",
+              "db._schema.{table_name}._field.{field_name}.get.post_process",
+              "db._schema.{table_name}._field.{field_name}.get.queued",
+              "db._schema.{table_name}._field.{field_name}.put",
+              "db._schema.{table_name}._field.{field_name}.put.pre_process",
+              "db._schema.{table_name}._field.{field_name}.put.post_process",
+              "db._schema.{table_name}._field.{field_name}.put.queued",
+              "db._schema.{table_name}._field.{field_name}.patch",
+              "db._schema.{table_name}._field.{field_name}.patch.pre_process",
+              "db._schema.{table_name}._field.{field_name}.patch.post_process",
+              "db._schema.{table_name}._field.{field_name}.patch.queued",
+              "db._schema.{table_name}._field.{field_name}.delete",
+              "db._schema.{table_name}._field.{field_name}.delete.pre_process",
+              "db._schema.{table_name}._field.{field_name}.delete.post_process",
+              "db._schema.{table_name}._field.{field_name}.delete.queued"
+            ],
+            "parameter": {
+              "table_name": [
+                "t1"
+              ]
+            }
+          },
+          "db._schema.{table_name}._related": {
+            "type": "api",
+            "endpoints": [
+              "db._schema.{table_name}._related.get",
+              "db._schema.{table_name}._related.get.pre_process",
+              "db._schema.{table_name}._related.get.post_process",
+              "db._schema.{table_name}._related.get.queued",
+              "db._schema.{table_name}._related.post",
+              "db._schema.{table_name}._related.post.pre_process",
+              "db._schema.{table_name}._related.post.post_process",
+              "db._schema.{table_name}._related.post.queued",
+              "db._schema.{table_name}._related.put",
+              "db._schema.{table_name}._related.put.pre_process",
+              "db._schema.{table_name}._related.put.post_process",
+              "db._schema.{table_name}._related.put.queued",
+              "db._schema.{table_name}._related.patch",
+              "db._schema.{table_name}._related.patch.pre_process",
+              "db._schema.{table_name}._related.patch.post_process",
+              "db._schema.{table_name}._related.patch.queued",
+              "db._schema.{table_name}._related.delete",
+              "db._schema.{table_name}._related.delete.pre_process",
+              "db._schema.{table_name}._related.delete.post_process",
+              "db._schema.{table_name}._related.delete.queued"
+            ],
+            "parameter": {
+              "table_name": [
+                "t1"
+              ]
+            }
+          },
+          "db._schema.{table_name}._related.{relationship_name}": {
+            "type": "api",
+            "endpoints": [
+              "db._schema.{table_name}._related.{relationship_name}.get",
+              "db._schema.{table_name}._related.{relationship_name}.get.pre_process",
+              "db._schema.{table_name}._related.{relationship_name}.get.post_process",
+              "db._schema.{table_name}._related.{relationship_name}.get.queued",
+              "db._schema.{table_name}._related.{relationship_name}.put",
+              "db._schema.{table_name}._related.{relationship_name}.put.pre_process",
+              "db._schema.{table_name}._related.{relationship_name}.put.post_process",
+              "db._schema.{table_name}._related.{relationship_name}.put.queued",
+              "db._schema.{table_name}._related.{relationship_name}.patch",
+              "db._schema.{table_name}._related.{relationship_name}.patch.pre_process",
+              "db._schema.{table_name}._related.{relationship_name}.patch.post_process",
+              "db._schema.{table_name}._related.{relationship_name}.patch.queued",
+              "db._schema.{table_name}._related.{relationship_name}.delete",
+              "db._schema.{table_name}._related.{relationship_name}.delete.pre_process",
+              "db._schema.{table_name}._related.{relationship_name}.delete.post_process",
+              "db._schema.{table_name}._related.{relationship_name}.delete.queued"
+            ],
+            "parameter": {
+              "table_name": [
+                "t1"
+              ]
+            }
+          },
+          "db._table": {
+            "type": "api",
+            "endpoints": [
+              "db._table.get",
+              "db._table.get.pre_process",
+              "db._table.get.post_process",
+              "db._table.get.queued"
+            ],
+            "parameter": null
+          },
+          "db._table.{table_name}": {
+            "type": "api",
+            "endpoints": [
+              "db._table.{table_name}.get",
+              "db._table.{table_name}.get.pre_process",
+              "db._table.{table_name}.get.post_process",
+              "db._table.{table_name}.get.queued",
+              "db._table.{table_name}.post",
+              "db._table.{table_name}.post.pre_process",
+              "db._table.{table_name}.post.post_process",
+              "db._table.{table_name}.post.queued",
+              "db._table.{table_name}.put",
+              "db._table.{table_name}.put.pre_process",
+              "db._table.{table_name}.put.post_process",
+              "db._table.{table_name}.put.queued",
+              "db._table.{table_name}.patch",
+              "db._table.{table_name}.patch.pre_process",
+              "db._table.{table_name}.patch.post_process",
+              "db._table.{table_name}.patch.queued",
+              "db._table.{table_name}.delete",
+              "db._table.{table_name}.delete.pre_process",
+              "db._table.{table_name}.delete.post_process",
+              "db._table.{table_name}.delete.queued"
+            ],
+            "parameter": {
+              "table_name": [
+                "t1"
+              ]
+            }
+          },
+          "db._table.{table_name}.{id}": {
+            "type": "api",
+            "endpoints": [
+              "db._table.{table_name}.{id}.get",
+              "db._table.{table_name}.{id}.get.pre_process",
+              "db._table.{table_name}.{id}.get.post_process",
+              "db._table.{table_name}.{id}.get.queued",
+              "db._table.{table_name}.{id}.put",
+              "db._table.{table_name}.{id}.put.pre_process",
+              "db._table.{table_name}.{id}.put.post_process",
+              "db._table.{table_name}.{id}.put.queued",
+              "db._table.{table_name}.{id}.patch",
+              "db._table.{table_name}.{id}.patch.pre_process",
+              "db._table.{table_name}.{id}.patch.post_process",
+              "db._table.{table_name}.{id}.patch.queued",
+              "db._table.{table_name}.{id}.delete",
+              "db._table.{table_name}.{id}.delete.pre_process",
+              "db._table.{table_name}.{id}.delete.post_process",
+              "db._table.{table_name}.{id}.delete.queued"
+            ],
+            "parameter": {
+              "table_name": [
+                "t1"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "eventos db sin scriptable",
+      "method": "GET",
+      "path": "/api/v2/system/event",
+      "auth": "admin",
+      "query": {
+        "service": "db"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "db": {
+          "db": {
+            "type": "api",
+            "endpoints": [
+              "db.get"
+            ],
+            "parameter": null
+          },
+          "db._schema": {
+            "type": "api",
+            "endpoints": [
+              "db._schema.get",
+              "db._schema.post",
+              "db._schema.put",
+              "db._schema.patch"
+            ],
+            "parameter": null
+          },
+          "db._schema.{table_name}": {
+            "type": "api",
+            "endpoints": [
+              "db._schema.{table_name}.get",
+              "db._schema.{table_name}.post",
+              "db._schema.{table_name}.put",
+              "db._schema.{table_name}.patch",
+              "db._schema.{table_name}.delete"
+            ],
+            "parameter": {
+              "table_name": [
+                "t1"
+              ]
+            }
+          },
+          "db._schema.{table_name}._field": {
+            "type": "api",
+            "endpoints": [
+              "db._schema.{table_name}._field.get",
+              "db._schema.{table_name}._field.post",
+              "db._schema.{table_name}._field.put",
+              "db._schema.{table_name}._field.patch",
+              "db._schema.{table_name}._field.delete"
+            ],
+            "parameter": {
+              "table_name": [
+                "t1"
+              ]
+            }
+          },
+          "db._schema.{table_name}._field.{field_name}": {
+            "type": "api",
+            "endpoints": [
+              "db._schema.{table_name}._field.{field_name}.get",
+              "db._schema.{table_name}._field.{field_name}.put",
+              "db._schema.{table_name}._field.{field_name}.patch",
+              "db._schema.{table_name}._field.{field_name}.delete"
+            ],
+            "parameter": {
+              "table_name": [
+                "t1"
+              ]
+            }
+          },
+          "db._schema.{table_name}._related": {
+            "type": "api",
+            "endpoints": [
+              "db._schema.{table_name}._related.get",
+              "db._schema.{table_name}._related.post",
+              "db._schema.{table_name}._related.put",
+              "db._schema.{table_name}._related.patch",
+              "db._schema.{table_name}._related.delete"
+            ],
+            "parameter": {
+              "table_name": [
+                "t1"
+              ]
+            }
+          },
+          "db._schema.{table_name}._related.{relationship_name}": {
+            "type": "api",
+            "endpoints": [
+              "db._schema.{table_name}._related.{relationship_name}.get",
+              "db._schema.{table_name}._related.{relationship_name}.put",
+              "db._schema.{table_name}._related.{relationship_name}.patch",
+              "db._schema.{table_name}._related.{relationship_name}.delete"
+            ],
+            "parameter": {
+              "table_name": [
+                "t1"
+              ]
+            }
+          },
+          "db._table": {
+            "type": "api",
+            "endpoints": [
+              "db._table.get"
+            ],
+            "parameter": null
+          },
+          "db._table.{table_name}": {
+            "type": "api",
+            "endpoints": [
+              "db._table.{table_name}.get",
+              "db._table.{table_name}.post",
+              "db._table.{table_name}.put",
+              "db._table.{table_name}.patch",
+              "db._table.{table_name}.delete"
+            ],
+            "parameter": {
+              "table_name": [
+                "t1"
+              ]
+            }
+          },
+          "db._table.{table_name}.{id}": {
+            "type": "api",
+            "endpoints": [
+              "db._table.{table_name}.{id}.get",
+              "db._table.{table_name}.{id}.put",
+              "db._table.{table_name}.{id}.patch",
+              "db._table.{table_name}.{id}.delete"
+            ],
+            "parameter": {
+              "table_name": [
+                "t1"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "eventos system",
+      "method": "GET",
+      "path": "/api/v2/system/event",
+      "auth": "admin",
+      "query": {
+        "service": "system",
+        "scriptable": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "system": {
+          "system": {
+            "type": "api",
+            "endpoints": [
+              "system.get",
+              "system.get.pre_process",
+              "system.get.post_process",
+              "system.get.queued"
+            ],
+            "parameter": null
+          },
+          "system.admin": {
+            "type": "api",
+            "endpoints": [
+              "system.admin.get",
+              "system.admin.get.pre_process",
+              "system.admin.get.post_process",
+              "system.admin.get.queued",
+              "system.admin.post",
+              "system.admin.post.pre_process",
+              "system.admin.post.post_process",
+              "system.admin.post.queued",
+              "system.admin.patch",
+              "system.admin.patch.pre_process",
+              "system.admin.patch.post_process",
+              "system.admin.patch.queued",
+              "system.admin.put",
+              "system.admin.put.pre_process",
+              "system.admin.put.post_process",
+              "system.admin.put.queued",
+              "system.admin.delete",
+              "system.admin.delete.pre_process",
+              "system.admin.delete.post_process",
+              "system.admin.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.admin.password": {
+            "type": "api",
+            "endpoints": [
+              "system.admin.password.post",
+              "system.admin.password.post.pre_process",
+              "system.admin.password.post.post_process",
+              "system.admin.password.post.queued"
+            ],
+            "parameter": null
+          },
+          "system.admin.profile": {
+            "type": "api",
+            "endpoints": [
+              "system.admin.profile.get",
+              "system.admin.profile.get.pre_process",
+              "system.admin.profile.get.post_process",
+              "system.admin.profile.get.queued",
+              "system.admin.profile.post",
+              "system.admin.profile.post.pre_process",
+              "system.admin.profile.post.post_process",
+              "system.admin.profile.post.queued"
+            ],
+            "parameter": null
+          },
+          "system.admin.session": {
+            "type": "api",
+            "endpoints": [
+              "system.admin.session.get",
+              "system.admin.session.get.pre_process",
+              "system.admin.session.get.post_process",
+              "system.admin.session.get.queued",
+              "system.admin.session.post",
+              "system.admin.session.post.pre_process",
+              "system.admin.session.post.post_process",
+              "system.admin.session.post.queued",
+              "system.admin.session.put",
+              "system.admin.session.put.pre_process",
+              "system.admin.session.put.post_process",
+              "system.admin.session.put.queued",
+              "system.admin.session.delete",
+              "system.admin.session.delete.pre_process",
+              "system.admin.session.delete.post_process",
+              "system.admin.session.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.admin.{id}": {
+            "type": "api",
+            "endpoints": [
+              "system.admin.{id}.get",
+              "system.admin.{id}.get.pre_process",
+              "system.admin.{id}.get.post_process",
+              "system.admin.{id}.get.queued",
+              "system.admin.{id}.patch",
+              "system.admin.{id}.patch.pre_process",
+              "system.admin.{id}.patch.post_process",
+              "system.admin.{id}.patch.queued",
+              "system.admin.{id}.put",
+              "system.admin.{id}.put.pre_process",
+              "system.admin.{id}.put.post_process",
+              "system.admin.{id}.put.queued",
+              "system.admin.{id}.delete",
+              "system.admin.{id}.delete.pre_process",
+              "system.admin.{id}.delete.post_process",
+              "system.admin.{id}.delete.queued"
+            ],
+            "parameter": {
+              "id": [
+                "password",
+                "profile",
+                "session"
+              ]
+            }
+          },
+          "system.app": {
+            "type": "api",
+            "endpoints": [
+              "system.app.get",
+              "system.app.get.pre_process",
+              "system.app.get.post_process",
+              "system.app.get.queued",
+              "system.app.post",
+              "system.app.post.pre_process",
+              "system.app.post.post_process",
+              "system.app.post.queued",
+              "system.app.patch",
+              "system.app.patch.pre_process",
+              "system.app.patch.post_process",
+              "system.app.patch.queued",
+              "system.app.put",
+              "system.app.put.pre_process",
+              "system.app.put.post_process",
+              "system.app.put.queued",
+              "system.app.delete",
+              "system.app.delete.pre_process",
+              "system.app.delete.post_process",
+              "system.app.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.app.{id}": {
+            "type": "api",
+            "endpoints": [
+              "system.app.{id}.get",
+              "system.app.{id}.get.pre_process",
+              "system.app.{id}.get.post_process",
+              "system.app.{id}.get.queued",
+              "system.app.{id}.patch",
+              "system.app.{id}.patch.pre_process",
+              "system.app.{id}.patch.post_process",
+              "system.app.{id}.patch.queued",
+              "system.app.{id}.put",
+              "system.app.{id}.put.pre_process",
+              "system.app.{id}.put.post_process",
+              "system.app.{id}.put.queued",
+              "system.app.{id}.delete",
+              "system.app.{id}.delete.pre_process",
+              "system.app.{id}.delete.post_process",
+              "system.app.{id}.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.cache": {
+            "type": "api",
+            "endpoints": [
+              "system.cache.delete",
+              "system.cache.delete.pre_process",
+              "system.cache.delete.post_process",
+              "system.cache.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.cache.{service}": {
+            "type": "api",
+            "endpoints": [
+              "system.cache.{service}.delete",
+              "system.cache.{service}.delete.pre_process",
+              "system.cache.{service}.delete.post_process",
+              "system.cache.{service}.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.constant": {
+            "type": "api",
+            "endpoints": [
+              "system.constant.get",
+              "system.constant.get.pre_process",
+              "system.constant.get.post_process",
+              "system.constant.get.queued"
+            ],
+            "parameter": null
+          },
+          "system.constant.{id}": {
+            "type": "api",
+            "endpoints": [
+              "system.constant.{id}.get",
+              "system.constant.{id}.get.pre_process",
+              "system.constant.{id}.get.post_process",
+              "system.constant.{id}.get.queued"
+            ],
+            "parameter": null
+          },
+          "system.cors": {
+            "type": "api",
+            "endpoints": [
+              "system.cors.get",
+              "system.cors.get.pre_process",
+              "system.cors.get.post_process",
+              "system.cors.get.queued",
+              "system.cors.post",
+              "system.cors.post.pre_process",
+              "system.cors.post.post_process",
+              "system.cors.post.queued",
+              "system.cors.patch",
+              "system.cors.patch.pre_process",
+              "system.cors.patch.post_process",
+              "system.cors.patch.queued",
+              "system.cors.put",
+              "system.cors.put.pre_process",
+              "system.cors.put.post_process",
+              "system.cors.put.queued",
+              "system.cors.delete",
+              "system.cors.delete.pre_process",
+              "system.cors.delete.post_process",
+              "system.cors.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.cors.{id}": {
+            "type": "api",
+            "endpoints": [
+              "system.cors.{id}.get",
+              "system.cors.{id}.get.pre_process",
+              "system.cors.{id}.get.post_process",
+              "system.cors.{id}.get.queued",
+              "system.cors.{id}.patch",
+              "system.cors.{id}.patch.pre_process",
+              "system.cors.{id}.patch.post_process",
+              "system.cors.{id}.patch.queued",
+              "system.cors.{id}.put",
+              "system.cors.{id}.put.pre_process",
+              "system.cors.{id}.put.post_process",
+              "system.cors.{id}.put.queued",
+              "system.cors.{id}.delete",
+              "system.cors.{id}.delete.pre_process",
+              "system.cors.{id}.delete.post_process",
+              "system.cors.{id}.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.custom": {
+            "type": "api",
+            "endpoints": [
+              "system.custom.get",
+              "system.custom.get.pre_process",
+              "system.custom.get.post_process",
+              "system.custom.get.queued",
+              "system.custom.post",
+              "system.custom.post.pre_process",
+              "system.custom.post.post_process",
+              "system.custom.post.queued",
+              "system.custom.patch",
+              "system.custom.patch.pre_process",
+              "system.custom.patch.post_process",
+              "system.custom.patch.queued",
+              "system.custom.put",
+              "system.custom.put.pre_process",
+              "system.custom.put.post_process",
+              "system.custom.put.queued",
+              "system.custom.delete",
+              "system.custom.delete.pre_process",
+              "system.custom.delete.post_process",
+              "system.custom.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.custom.{id}": {
+            "type": "api",
+            "endpoints": [
+              "system.custom.{id}.get",
+              "system.custom.{id}.get.pre_process",
+              "system.custom.{id}.get.post_process",
+              "system.custom.{id}.get.queued",
+              "system.custom.{id}.patch",
+              "system.custom.{id}.patch.pre_process",
+              "system.custom.{id}.patch.post_process",
+              "system.custom.{id}.patch.queued",
+              "system.custom.{id}.put",
+              "system.custom.{id}.put.pre_process",
+              "system.custom.{id}.put.post_process",
+              "system.custom.{id}.put.queued",
+              "system.custom.{id}.delete",
+              "system.custom.{id}.delete.pre_process",
+              "system.custom.{id}.delete.post_process",
+              "system.custom.{id}.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.email_template": {
+            "type": "api",
+            "endpoints": [
+              "system.email_template.get",
+              "system.email_template.get.pre_process",
+              "system.email_template.get.post_process",
+              "system.email_template.get.queued",
+              "system.email_template.post",
+              "system.email_template.post.pre_process",
+              "system.email_template.post.post_process",
+              "system.email_template.post.queued",
+              "system.email_template.patch",
+              "system.email_template.patch.pre_process",
+              "system.email_template.patch.post_process",
+              "system.email_template.patch.queued",
+              "system.email_template.put",
+              "system.email_template.put.pre_process",
+              "system.email_template.put.post_process",
+              "system.email_template.put.queued",
+              "system.email_template.delete",
+              "system.email_template.delete.pre_process",
+              "system.email_template.delete.post_process",
+              "system.email_template.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.email_template.{id}": {
+            "type": "api",
+            "endpoints": [
+              "system.email_template.{id}.get",
+              "system.email_template.{id}.get.pre_process",
+              "system.email_template.{id}.get.post_process",
+              "system.email_template.{id}.get.queued",
+              "system.email_template.{id}.patch",
+              "system.email_template.{id}.patch.pre_process",
+              "system.email_template.{id}.patch.post_process",
+              "system.email_template.{id}.patch.queued",
+              "system.email_template.{id}.put",
+              "system.email_template.{id}.put.pre_process",
+              "system.email_template.{id}.put.post_process",
+              "system.email_template.{id}.put.queued",
+              "system.email_template.{id}.delete",
+              "system.email_template.{id}.delete.pre_process",
+              "system.email_template.{id}.delete.post_process",
+              "system.email_template.{id}.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.environment": {
+            "type": "api",
+            "endpoints": [
+              "system.environment.get",
+              "system.environment.get.pre_process",
+              "system.environment.get.post_process",
+              "system.environment.get.queued"
+            ],
+            "parameter": null
+          },
+          "system.event": {
+            "type": "api",
+            "endpoints": [
+              "system.event.get",
+              "system.event.get.pre_process",
+              "system.event.get.post_process",
+              "system.event.get.queued"
+            ],
+            "parameter": null
+          },
+          "system.event_script": {
+            "type": "api",
+            "endpoints": [
+              "system.event_script.get",
+              "system.event_script.get.pre_process",
+              "system.event_script.get.post_process",
+              "system.event_script.get.queued",
+              "system.event_script.post",
+              "system.event_script.post.pre_process",
+              "system.event_script.post.post_process",
+              "system.event_script.post.queued",
+              "system.event_script.patch",
+              "system.event_script.patch.pre_process",
+              "system.event_script.patch.post_process",
+              "system.event_script.patch.queued",
+              "system.event_script.put",
+              "system.event_script.put.pre_process",
+              "system.event_script.put.post_process",
+              "system.event_script.put.queued",
+              "system.event_script.delete",
+              "system.event_script.delete.pre_process",
+              "system.event_script.delete.post_process",
+              "system.event_script.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.event_script.{id}": {
+            "type": "api",
+            "endpoints": [
+              "system.event_script.{id}.get",
+              "system.event_script.{id}.get.pre_process",
+              "system.event_script.{id}.get.post_process",
+              "system.event_script.{id}.get.queued",
+              "system.event_script.{id}.patch",
+              "system.event_script.{id}.patch.pre_process",
+              "system.event_script.{id}.patch.post_process",
+              "system.event_script.{id}.patch.queued",
+              "system.event_script.{id}.put",
+              "system.event_script.{id}.put.pre_process",
+              "system.event_script.{id}.put.post_process",
+              "system.event_script.{id}.put.queued",
+              "system.event_script.{id}.delete",
+              "system.event_script.{id}.delete.pre_process",
+              "system.event_script.{id}.delete.post_process",
+              "system.event_script.{id}.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.import": {
+            "type": "api",
+            "endpoints": [
+              "system.import.post",
+              "system.import.post.pre_process",
+              "system.import.post.post_process",
+              "system.import.post.queued"
+            ],
+            "parameter": null
+          },
+          "system.lookup": {
+            "type": "api",
+            "endpoints": [
+              "system.lookup.get",
+              "system.lookup.get.pre_process",
+              "system.lookup.get.post_process",
+              "system.lookup.get.queued",
+              "system.lookup.post",
+              "system.lookup.post.pre_process",
+              "system.lookup.post.post_process",
+              "system.lookup.post.queued",
+              "system.lookup.patch",
+              "system.lookup.patch.pre_process",
+              "system.lookup.patch.post_process",
+              "system.lookup.patch.queued",
+              "system.lookup.put",
+              "system.lookup.put.pre_process",
+              "system.lookup.put.post_process",
+              "system.lookup.put.queued",
+              "system.lookup.delete",
+              "system.lookup.delete.pre_process",
+              "system.lookup.delete.post_process",
+              "system.lookup.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.lookup.{id}": {
+            "type": "api",
+            "endpoints": [
+              "system.lookup.{id}.get",
+              "system.lookup.{id}.get.pre_process",
+              "system.lookup.{id}.get.post_process",
+              "system.lookup.{id}.get.queued",
+              "system.lookup.{id}.patch",
+              "system.lookup.{id}.patch.pre_process",
+              "system.lookup.{id}.patch.post_process",
+              "system.lookup.{id}.patch.queued",
+              "system.lookup.{id}.put",
+              "system.lookup.{id}.put.pre_process",
+              "system.lookup.{id}.put.post_process",
+              "system.lookup.{id}.put.queued",
+              "system.lookup.{id}.delete",
+              "system.lookup.{id}.delete.pre_process",
+              "system.lookup.{id}.delete.post_process",
+              "system.lookup.{id}.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.package": {
+            "type": "api",
+            "endpoints": [
+              "system.package.get",
+              "system.package.get.pre_process",
+              "system.package.get.post_process",
+              "system.package.get.queued",
+              "system.package.post",
+              "system.package.post.pre_process",
+              "system.package.post.post_process",
+              "system.package.post.queued"
+            ],
+            "parameter": null
+          },
+          "system.role": {
+            "type": "api",
+            "endpoints": [
+              "system.role.get",
+              "system.role.get.pre_process",
+              "system.role.get.post_process",
+              "system.role.get.queued",
+              "system.role.post",
+              "system.role.post.pre_process",
+              "system.role.post.post_process",
+              "system.role.post.queued",
+              "system.role.patch",
+              "system.role.patch.pre_process",
+              "system.role.patch.post_process",
+              "system.role.patch.queued",
+              "system.role.put",
+              "system.role.put.pre_process",
+              "system.role.put.post_process",
+              "system.role.put.queued",
+              "system.role.delete",
+              "system.role.delete.pre_process",
+              "system.role.delete.post_process",
+              "system.role.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.role.{id}": {
+            "type": "api",
+            "endpoints": [
+              "system.role.{id}.get",
+              "system.role.{id}.get.pre_process",
+              "system.role.{id}.get.post_process",
+              "system.role.{id}.get.queued",
+              "system.role.{id}.patch",
+              "system.role.{id}.patch.pre_process",
+              "system.role.{id}.patch.post_process",
+              "system.role.{id}.patch.queued",
+              "system.role.{id}.put",
+              "system.role.{id}.put.pre_process",
+              "system.role.{id}.put.post_process",
+              "system.role.{id}.put.queued",
+              "system.role.{id}.delete",
+              "system.role.{id}.delete.pre_process",
+              "system.role.{id}.delete.post_process",
+              "system.role.{id}.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.script_type": {
+            "type": "api",
+            "endpoints": [
+              "system.script_type.get",
+              "system.script_type.get.pre_process",
+              "system.script_type.get.post_process",
+              "system.script_type.get.queued"
+            ],
+            "parameter": null
+          },
+          "system.script_type.{id}": {
+            "type": "api",
+            "endpoints": [
+              "system.script_type.{id}.get",
+              "system.script_type.{id}.get.pre_process",
+              "system.script_type.{id}.get.post_process",
+              "system.script_type.{id}.get.queued"
+            ],
+            "parameter": null
+          },
+          "system.service": {
+            "type": "api",
+            "endpoints": [
+              "system.service.get",
+              "system.service.get.pre_process",
+              "system.service.get.post_process",
+              "system.service.get.queued",
+              "system.service.post",
+              "system.service.post.pre_process",
+              "system.service.post.post_process",
+              "system.service.post.queued",
+              "system.service.patch",
+              "system.service.patch.pre_process",
+              "system.service.patch.post_process",
+              "system.service.patch.queued",
+              "system.service.put",
+              "system.service.put.pre_process",
+              "system.service.put.post_process",
+              "system.service.put.queued",
+              "system.service.delete",
+              "system.service.delete.pre_process",
+              "system.service.delete.post_process",
+              "system.service.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.service.{id}": {
+            "type": "api",
+            "endpoints": [
+              "system.service.{id}.get",
+              "system.service.{id}.get.pre_process",
+              "system.service.{id}.get.post_process",
+              "system.service.{id}.get.queued",
+              "system.service.{id}.patch",
+              "system.service.{id}.patch.pre_process",
+              "system.service.{id}.patch.post_process",
+              "system.service.{id}.patch.queued",
+              "system.service.{id}.put",
+              "system.service.{id}.put.pre_process",
+              "system.service.{id}.put.post_process",
+              "system.service.{id}.put.queued",
+              "system.service.{id}.delete",
+              "system.service.{id}.delete.pre_process",
+              "system.service.{id}.delete.post_process",
+              "system.service.{id}.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.service_type": {
+            "type": "api",
+            "endpoints": [
+              "system.service_type.get",
+              "system.service_type.get.pre_process",
+              "system.service_type.get.post_process",
+              "system.service_type.get.queued"
+            ],
+            "parameter": null
+          },
+          "system.service_type.{id}": {
+            "type": "api",
+            "endpoints": [
+              "system.service_type.{id}.get",
+              "system.service_type.{id}.get.pre_process",
+              "system.service_type.{id}.get.post_process",
+              "system.service_type.{id}.get.queued"
+            ],
+            "parameter": null
+          },
+          "system.user": {
+            "type": "api",
+            "endpoints": [
+              "system.user.get",
+              "system.user.get.pre_process",
+              "system.user.get.post_process",
+              "system.user.get.queued",
+              "system.user.post",
+              "system.user.post.pre_process",
+              "system.user.post.post_process",
+              "system.user.post.queued",
+              "system.user.patch",
+              "system.user.patch.pre_process",
+              "system.user.patch.post_process",
+              "system.user.patch.queued",
+              "system.user.put",
+              "system.user.put.pre_process",
+              "system.user.put.post_process",
+              "system.user.put.queued",
+              "system.user.delete",
+              "system.user.delete.pre_process",
+              "system.user.delete.post_process",
+              "system.user.delete.queued"
+            ],
+            "parameter": null
+          },
+          "system.user.{id}": {
+            "type": "api",
+            "endpoints": [
+              "system.user.{id}.get",
+              "system.user.{id}.get.pre_process",
+              "system.user.{id}.get.post_process",
+              "system.user.{id}.get.queued",
+              "system.user.{id}.patch",
+              "system.user.{id}.patch.pre_process",
+              "system.user.{id}.patch.post_process",
+              "system.user.{id}.patch.queued",
+              "system.user.{id}.put",
+              "system.user.{id}.put.pre_process",
+              "system.user.{id}.put.post_process",
+              "system.user.{id}.put.queued",
+              "system.user.{id}.delete",
+              "system.user.{id}.delete.pre_process",
+              "system.user.{id}.delete.post_process",
+              "system.user.{id}.delete.queued"
+            ],
+            "parameter": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "eventos lista",
+      "method": "GET",
+      "path": "/api/v2/system/event",
+      "auth": "admin",
+      "query": {
+        "as_list": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          "api_docs.get",
+          "api_docs.{service_name}.get",
+          "db.get",
+          "db._schema.get",
+          "db._schema.post",
+          "db._schema.put",
+          "db._schema.patch",
+          "db._schema.{table_name}.get",
+          "db._schema.{table_name}.post",
+          "db._schema.{table_name}.put",
+          "db._schema.{table_name}.patch",
+          "db._schema.{table_name}.delete",
+          "db._schema.{table_name}._field.get",
+          "db._schema.{table_name}._field.post",
+          "db._schema.{table_name}._field.put",
+          "db._schema.{table_name}._field.patch",
+          "db._schema.{table_name}._field.delete",
+          "db._schema.{table_name}._field.{field_name}.get",
+          "db._schema.{table_name}._field.{field_name}.put",
+          "db._schema.{table_name}._field.{field_name}.patch",
+          "db._schema.{table_name}._field.{field_name}.delete",
+          "db._schema.{table_name}._related.get",
+          "db._schema.{table_name}._related.post",
+          "db._schema.{table_name}._related.put",
+          "db._schema.{table_name}._related.patch",
+          "db._schema.{table_name}._related.delete",
+          "db._schema.{table_name}._related.{relationship_name}.get",
+          "db._schema.{table_name}._related.{relationship_name}.put",
+          "db._schema.{table_name}._related.{relationship_name}.patch",
+          "db._schema.{table_name}._related.{relationship_name}.delete",
+          "db._table.get",
+          "db._table.{table_name}.get",
+          "db._table.{table_name}.post",
+          "db._table.{table_name}.put",
+          "db._table.{table_name}.patch",
+          "db._table.{table_name}.delete",
+          "db._table.{table_name}.{id}.get",
+          "db._table.{table_name}.{id}.put",
+          "db._table.{table_name}.{id}.patch",
+          "db._table.{table_name}.{id}.delete",
+          "email.post",
+          "files.get",
+          "files.post",
+          "files.patch",
+          "files.delete",
+          "files.{file_path}.get",
+          "files.{file_path}.post",
+          "files.{file_path}.put",
+          "files.{file_path}.patch",
+          "files.{file_path}.delete",
+          "files.{folder_path}.get",
+          "files.{folder_path}.post",
+          "files.{folder_path}.patch",
+          "files.{folder_path}.delete",
+          "logs.get",
+          "logs.post",
+          "logs.patch",
+          "logs.delete",
+          "logs.{file_path}.get",
+          "logs.{file_path}.post",
+          "logs.{file_path}.put",
+          "logs.{file_path}.patch",
+          "logs.{file_path}.delete",
+          "logs.{folder_path}.get",
+          "logs.{folder_path}.post",
+          "logs.{folder_path}.patch",
+          "logs.{folder_path}.delete",
+          "system.get",
+          "system.admin.get",
+          "system.admin.post",
+          "system.admin.patch",
+          "system.admin.put",
+          "system.admin.delete",
+          "system.admin.password.post",
+          "system.admin.profile.get",
+          "system.admin.profile.post",
+          "system.admin.session.get",
+          "system.admin.session.post",
+          "system.admin.session.put",
+          "system.admin.session.delete",
+          "system.admin.{id}.get",
+          "system.admin.{id}.patch",
+          "system.admin.{id}.put",
+          "system.admin.{id}.delete",
+          "system.app.get",
+          "system.app.post",
+          "system.app.patch",
+          "system.app.put",
+          "system.app.delete",
+          "system.app.{id}.get",
+          "system.app.{id}.patch",
+          "system.app.{id}.put",
+          "system.app.{id}.delete",
+          "system.cache.delete",
+          "system.cache.{service}.delete",
+          "system.constant.get",
+          "system.constant.{id}.get",
+          "system.cors.get",
+          "system.cors.post",
+          "system.cors.patch",
+          "system.cors.put",
+          "system.cors.delete",
+          "system.cors.{id}.get",
+          "system.cors.{id}.patch",
+          "system.cors.{id}.put",
+          "system.cors.{id}.delete",
+          "system.custom.get",
+          "system.custom.post",
+          "system.custom.patch",
+          "system.custom.put",
+          "system.custom.delete",
+          "system.custom.{id}.get",
+          "system.custom.{id}.patch",
+          "system.custom.{id}.put",
+          "system.custom.{id}.delete",
+          "system.email_template.get",
+          "system.email_template.post",
+          "system.email_template.patch",
+          "system.email_template.put",
+          "system.email_template.delete",
+          "system.email_template.{id}.get",
+          "system.email_template.{id}.patch",
+          "system.email_template.{id}.put",
+          "system.email_template.{id}.delete",
+          "system.environment.get",
+          "system.event.get",
+          "system.event_script.get",
+          "system.event_script.post",
+          "system.event_script.patch",
+          "system.event_script.put",
+          "system.event_script.delete",
+          "system.event_script.{id}.get",
+          "system.event_script.{id}.patch",
+          "system.event_script.{id}.put",
+          "system.event_script.{id}.delete",
+          "system.import.post",
+          "system.lookup.get",
+          "system.lookup.post",
+          "system.lookup.patch",
+          "system.lookup.put",
+          "system.lookup.delete",
+          "system.lookup.{id}.get",
+          "system.lookup.{id}.patch",
+          "system.lookup.{id}.put",
+          "system.lookup.{id}.delete",
+          "system.package.get",
+          "system.package.post",
+          "system.role.get",
+          "system.role.post",
+          "system.role.patch",
+          "system.role.put",
+          "system.role.delete",
+          "system.role.{id}.get",
+          "system.role.{id}.patch",
+          "system.role.{id}.put",
+          "system.role.{id}.delete",
+          "system.script_type.get",
+          "system.script_type.{id}.get",
+          "system.service.get",
+          "system.service.post",
+          "system.service.patch",
+          "system.service.put",
+          "system.service.delete",
+          "system.service.{id}.get",
+          "system.service.{id}.patch",
+          "system.service.{id}.put",
+          "system.service.{id}.delete",
+          "system.service_type.get",
+          "system.service_type.{id}.get",
+          "system.user.get",
+          "system.user.post",
+          "system.user.patch",
+          "system.user.put",
+          "system.user.delete",
+          "system.user.{id}.get",
+          "system.user.{id}.patch",
+          "system.user.{id}.put",
+          "system.user.{id}.delete",
+          "user.get",
+          "user.custom.get",
+          "user.custom.post",
+          "user.custom.patch",
+          "user.custom.put",
+          "user.custom.delete",
+          "user.custom.{id}.get",
+          "user.custom.{id}.patch",
+          "user.custom.{id}.put",
+          "user.custom.{id}.delete",
+          "user.password.post",
+          "user.profile.get",
+          "user.profile.post",
+          "user.register.post",
+          "user.session.get",
+          "user.session.post",
+          "user.session.put",
+          "user.session.delete"
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear script post",
+      "method": "POST",
+      "path": "/api/v2/system/event_script/db._table.{table_name}.get.post_process",
+      "auth": "admin",
+      "body": {
+        "name": "db._table.{table_name}.get.post_process",
+        "type": "php",
+        "content": "$event[\"response\"][\"content\"][\"extra\"] = \"php\";",
+        "is_active": true,
+        "allow_event_modification": true
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "db._table.{table_name}.get.post_process"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "leer script",
+      "method": "GET",
+      "path": "/api/v2/system/event_script/db._table.{table_name}.get.post_process",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "db._table.{table_name}.get.post_process",
+        "type": "php",
+        "is_active": true,
+        "content": "$event[\"response\"][\"content\"][\"extra\"] = \"php\";",
+        "config": null,
+        "created_date": "2026-12-09 06:45:09",
+        "last_modified_date": "2026-12-09 06:45:09",
+        "created_by_id": 1,
+        "last_modified_by_id": null,
+        "allow_event_modification": true,
+        "scm_reference": null,
+        "scm_repository": null,
+        "storage_path": null,
+        "storage_service_id": null
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "actualizar script",
+      "method": "POST",
+      "path": "/api/v2/system/event_script/db._table.{table_name}.get.post_process",
+      "auth": "admin",
+      "body": {
+        "name": "db._table.{table_name}.get.post_process",
+        "type": "php",
+        "content": "$event[\"response\"][\"content\"][\"extra\"] = \"php\";",
+        "is_active": true,
+        "allow_event_modification": true
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "db._table.{table_name}.get.post_process"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar scripts",
+      "method": "GET",
+      "path": "/api/v2/system/event_script",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "db._table.{table_name}.get.post_process",
+            "type": "php",
+            "is_active": true,
+            "content": "$event[\"response\"][\"content\"][\"extra\"] = \"php\";",
+            "config": null,
+            "created_date": "2026-12-09 06:45:09",
+            "last_modified_date": "2026-12-09 06:45:09",
+            "created_by_id": 1,
+            "last_modified_by_id": 1,
+            "allow_event_modification": true,
+            "scm_reference": null,
+            "scm_repository": null,
+            "storage_path": null,
+            "storage_service_id": null
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar con post_process",
+      "method": "GET",
+      "path": "/api/v2/db/_table/t1",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 1,
+            "n": "a"
+          },
+          {
+            "id": 2,
+            "n": "b"
+          }
+        ],
+        "extra": "php"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear script pre filtro",
+      "method": "POST",
+      "path": "/api/v2/system/event_script/db._table.t1.get.pre_process",
+      "auth": "admin",
+      "body": {
+        "type": "php",
+        "content": "$event[\"request\"][\"parameters\"][\"filter\"] = \"n = 'b'\";",
+        "is_active": true,
+        "allow_event_modification": true,
+        "name": "db._table.t1.get.pre_process"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "db._table.t1.get.pre_process"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar con pre_process",
+      "method": "GET",
+      "path": "/api/v2/db/_table/t1",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 2,
+            "n": "b"
+          }
+        ],
+        "extra": "php"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear script pre corta",
+      "method": "POST",
+      "path": "/api/v2/system/event_script/db._table.t1.{id}.get.pre_process",
+      "auth": "admin",
+      "body": {
+        "type": "php",
+        "content": "return [\"response\" => [\"content\" => [\"hola\" => \"mundo\"], \"status_code\" => 202]];",
+        "is_active": true,
+        "allow_event_modification": true,
+        "name": "db._table.t1.{id}.get.pre_process"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "db._table.t1.{id}.get.pre_process"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "respuesta desde pre_process",
+      "method": "GET",
+      "path": "/api/v2/db/_table/t1/1",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 202,
+      "body": {
+        "hola": "mundo"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear script excepcion",
+      "method": "POST",
+      "path": "/api/v2/system/event_script/db._table.t1.post.pre_process",
+      "auth": "admin",
+      "body": {
+        "type": "php",
+        "content": "throw new \\Exception(\"no se permite\");",
+        "is_active": true,
+        "allow_event_modification": false,
+        "name": "db._table.t1.post.pre_process"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "db._table.t1.post.pre_process"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "script que lanza error",
+      "method": "POST",
+      "path": "/api/v2/db/_table/t1",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "n": "c"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 500,
+          "message": "no se permite"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "script sin modificacion",
+      "method": "POST",
+      "path": "/api/v2/system/event_script/db._table.t1.{id}.get.pre_process",
+      "auth": "admin",
+      "body": {
+        "type": "php",
+        "content": "return [\"response\" => [\"content\" => [\"hola\" => \"mundo\"], \"status_code\" => 202]];",
+        "is_active": true,
+        "allow_event_modification": false,
+        "name": "db._table.t1.{id}.get.pre_process"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "db._table.t1.{id}.get.pre_process"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "pre_process sin permiso de cambio",
+      "method": "GET",
+      "path": "/api/v2/db/_table/t1/2",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 2,
+        "n": "b"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "script inactivo",
+      "method": "POST",
+      "path": "/api/v2/system/event_script/db._table.t1.post.pre_process",
+      "auth": "admin",
+      "body": {
+        "type": "php",
+        "content": "throw new \\Exception(\"no se permite\");",
+        "is_active": false,
+        "name": "db._table.t1.post.pre_process"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "db._table.t1.post.pre_process"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear con script inactivo",
+      "method": "POST",
+      "path": "/api/v2/db/_table/t1",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "n": "c"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 3
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "script nodejs post",
+      "method": "POST",
+      "path": "/api/v2/system/event_script/db._table.t1.{id}.get.post_process",
+      "auth": "admin",
+      "body": {
+        "type": "nodejs",
+        "content": "event.response.content.node = true;",
+        "is_active": true,
+        "allow_event_modification": true,
+        "name": "db._table.t1.{id}.get.post_process"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "db._table.t1.{id}.get.post_process"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "respuesta con nodejs",
+      "method": "GET",
+      "path": "/api/v2/db/_table/t1/2",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 2,
+        "n": "b",
+        "node": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar script",
+      "method": "DELETE",
+      "path": "/api/v2/system/event_script/db._table.t1.{id}.get.post_process",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "db._table.t1.{id}.get.post_process"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "servicio php",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "fields": "name,type"
+      },
+      "body": {
+        "resource": [
+          {
+            "name": "calc",
+            "label": "Calc",
+            "type": "php",
+            "is_active": true,
+            "config": {
+              "content": "$api = $platform[\"api\"]; $get = $api->get; $r = $get(\"db/_table/t1\"); return [\"count\" => count($r[\"content\"][\"resource\"]), \"x\" => $event[\"request\"][\"parameters\"][\"x\"], \"resource\" => $event[\"resource\"]];"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "calc",
+            "type": "php"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "llamar servicio php",
+      "method": "GET",
+      "path": "/api/v2/calc/uno/dos",
+      "auth": "admin",
+      "query": {
+        "x": "5"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "count": 1,
+        "x": "5",
+        "resource": "uno/dos"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "servicio nodejs",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "fields": "name,type"
+      },
+      "body": {
+        "resource": [
+          {
+            "name": "nod",
+            "label": "Nod",
+            "type": "nodejs",
+            "is_active": true,
+            "config": {
+              "content": "return {a: 1, path: event.resource, verb: event.request.method};"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "nod",
+            "type": "nodejs"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "llamar servicio nodejs",
+      "method": "POST",
+      "path": "/api/v2/nod/foo/bar",
+      "auth": "admin",
+      "body": {
+        "q": 1
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "a": 1,
+        "path": "foo/bar",
+        "verb": "POST"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "servicio nodejs status",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "fields": "name,type"
+      },
+      "body": {
+        "resource": [
+          {
+            "name": "nod2",
+            "label": "Nod2",
+            "type": "nodejs",
+            "is_active": true,
+            "config": {
+              "content": "event.setResponse({creado: true}, 201); return;"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "nod2",
+            "type": "nodejs"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "llamar nodejs status",
+      "method": "GET",
+      "path": "/api/v2/nod2",
+      "auth": "admin",
+      "known": "DreamFactory 2.14 responde 500 cuando el script llama a event.setResponse; OpenFactory devuelve la respuesta indicada"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "message": "Server Error"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "servicio v8js",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "fields": "name,type"
+      },
+      "body": {
+        "resource": [
+          {
+            "name": "v8",
+            "label": "V8",
+            "type": "v8js",
+            "is_active": true,
+            "config": {
+              "content": "return {v8: true, n: event.request.parameters.n};"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "v8",
+            "type": "v8js"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "llamar v8js",
+      "method": "GET",
+      "path": "/api/v2/v8",
+      "auth": "admin",
+      "query": {
+        "n": "3"
+      },
+      "known": "La instancia PHP de referencia no tiene la extensión v8js; OpenFactory ejecuta V8js con el motor V8 de Node"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "message": "Server Error"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "servicio python",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "fields": "name,type"
+      },
+      "body": {
+        "resource": [
+          {
+            "name": "py",
+            "label": "Py",
+            "type": "python",
+            "is_active": true,
+            "config": {
+              "content": "return {\"py\": True, \"n\": event.request.parameters.n}"
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "py",
+            "type": "python"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "llamar python",
+      "method": "GET",
+      "path": "/api/v2/py",
+      "auth": "admin",
+      "query": {
+        "n": "4"
+      },
+      "known": "DreamFactory 2.14 usa Python 2 con el paquete bunch; OpenFactory usa Python 3"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "message": "Server Error"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "scripts al final",
+      "method": "GET",
+      "path": "/api/v2/system/event_script",
+      "auth": "admin",
+      "query": {
+        "as_list": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          "db._table.t1.get.pre_process",
+          "db._table.t1.post.pre_process",
+          "db._table.t1.{id}.get.pre_process",
+          "db._table.{table_name}.get.post_process"
+        ]
+      }
+    }
+  }
+]

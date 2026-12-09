@@ -6,6 +6,7 @@
   "dependencies": {
     "@openfactory/core": "workspace:*",
     "@openfactory/system": "workspace:*",
-    "@openfactory/sqldb": "workspace:*"
+    "@openfactory/sqldb": "workspace:*",
+    "@openfactory/script": "workspace:*"
   }
 }

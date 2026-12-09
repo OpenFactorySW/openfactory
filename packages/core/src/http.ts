@@ -4,7 +4,7 @@ import { authenticate } from './auth.ts';
 import { ServiceRequest, ServiceResponse } from './request.ts';
 import { BadRequestException, ForbiddenException, MethodNotAllowedException, RestException, UnauthorizedException, toRestException } from './errors.ts';
 import { isAccessException, type HandlerContext } from './service.ts';
-import { ApiOptions, verbToMask } from './enums.ts';
+import { ApiOptions, RequestorTypes, verbToMask } from './enums.ts';
 import type { SessionContext } from './session.ts';
 import { toBool } from './model.ts';
 
@@ -79,7 +79,6 @@ async function handleApi(platform: Platform, req: FastifyRequest, prefix: string
     let version = 'v2';
     const vm = /^(v[0-9.]+)(?:\/|$)/.exec(path);
     if (vm) { version = vm[1]; path = path.slice(vm[0].length); }
-    void version;
     const slash = path.indexOf('/');
     const service = (slash === -1 ? path : path.slice(0, slash)).toLowerCase();
     const resource = slash === -1 ? '' : path.slice(slash + 1);
@@ -116,6 +115,10 @@ async function handleApi(platform: Platform, req: FastifyRequest, prefix: string
     const headers: Record<string, string> = {};
     for (const [k, v] of Object.entries(req.headers)) headers[k] = Array.isArray(v) ? v.join(',') : String(v ?? '');
     const sreq = new ServiceRequest(method, query, body, headers, session.requestor);
+    sreq.service = service;
+    sreq.resource = resource;
+    sreq.uri = url.pathname + url.search;
+    sreq.apiVersion = version;
 
     if (!service) return await index(platform, sreq, ctx);
 
@@ -132,7 +135,7 @@ async function handleApi(platform: Platform, req: FastifyRequest, prefix: string
 }
 
 /** Middleware df.access_check, con los mismos mensajes que DreamFactory. */
-async function accessCheck(platform: Platform, s: SessionContext, method: string, service: string, component: string | null): Promise<void> {
+export async function accessCheck(platform: Platform, s: SessionContext, method: string, service: string, component: string | null): Promise<void> {
   if (s.tokenError) {
     if (s.tokenError.status === 403) throw new ForbiddenException(s.tokenError.message);
     throw new UnauthorizedException(s.tokenError.message);
@@ -215,4 +218,69 @@ async function applyCors(platform: Platform, req: FastifyRequest, reply: Fastify
     }
     return;
   }
+}
+
+export interface InternalRequestOptions {
+  parameters?: Record<string, unknown>;
+  headers?: Record<string, string>;
+}
+
+/**
+ * Llamada interna a la API desde un script (inlineRequest de DreamFactory): "servicio/recurso?x=1",
+ * con la sesión de la petición actual y el tipo de solicitante SCRIPT. Las URL http(s) se piden afuera.
+ */
+export async function internalRequest(ctx: HandlerContext, method: string, path: string, payload: unknown, opts: InternalRequestOptions = {}): Promise<ServiceResponse> {
+  const verb = method.toUpperCase();
+  try {
+    if (/^https?:\/\//i.test(path)) return await externalRequest(verb, path, payload, opts);
+    const params: Record<string, string> = {};
+    for (const [k, v] of Object.entries(opts.parameters ?? {})) if (v !== undefined && v !== null) params[k] = String(v);
+    let p = path.trim();
+    const q = p.indexOf('?');
+    if (q !== -1) {
+      for (const [k, v] of new URLSearchParams(p.slice(q + 1))) params[k] = v;
+      p = p.slice(0, q);
+    }
+    p = p.replace(/^\/+/, '').replace(new RegExp(`^${ctx.platform.config.apiRoutePrefix}/`), '').replace(/^v[0-9.]+\//, '');
+    const slash = p.indexOf('/');
+    const service = (slash === -1 ? p : p.slice(0, slash)).toLowerCase();
+    const resource = slash === -1 ? '' : p.slice(slash + 1);
+    if (!service) return new ServiceResponse(null);
+    const body = payload === null || payload === undefined || payload === '' || (Array.isArray(payload) && payload.length === 0) ? undefined : payload;
+    const headers: Record<string, string> = {};
+    for (const [k, v] of Object.entries(opts.headers ?? {})) headers[k.toLowerCase()] = String(v);
+    const session = Object.create(ctx.session) as SessionContext;
+    session.requestor = RequestorTypes.SCRIPT;
+    const sreq = new ServiceRequest(verb, params, body, headers, RequestorTypes.SCRIPT);
+    sreq.service = service;
+    sreq.resource = resource;
+    sreq.uri = `/${ctx.platform.config.apiRoutePrefix}/v2/${p}`;
+    const sub: HandlerContext = { ...ctx, session };
+    await accessCheck(ctx.platform, session, verb, service, resource.replace(/\/+$/, '').toLowerCase() || null);
+    const svc = await ctx.platform.services.getService(service, sub);
+    return await svc.handle(sreq, resource, sub);
+  } catch (e) {
+    const r = toRestException(e);
+    return new ServiceResponse(r.toJSON(), r.statusCode);
+  }
+}
+
+async function externalRequest(method: string, url: string, payload: unknown, opts: InternalRequestOptions): Promise<ServiceResponse> {
+  const u = new URL(url);
+  for (const [k, v] of Object.entries(opts.parameters ?? {})) u.searchParams.set(k, String(v));
+  const headers: Record<string, string> = { ...(opts.headers ?? {}) };
+  let body: string | undefined;
+  if (payload !== undefined && payload !== null && payload !== '' && method !== 'GET') {
+    body = typeof payload === 'string' ? payload : JSON.stringify(payload);
+    if (typeof payload !== 'string' && !Object.keys(headers).some((h) => h.toLowerCase() === 'content-type')) headers['Content-Type'] = 'application/json';
+  }
+  const res = await fetch(u, { method, headers, body });
+  const ct = res.headers.get('content-type') ?? 'text/plain';
+  const text = await res.text();
+  let content: unknown = text;
+  if (ct.includes('json')) { try { content = JSON.parse(text); } catch { /* texto */ } }
+  if (res.status >= 300) throw new RestException(typeof content === 'string' ? content : JSON.stringify(content), res.status, res.status);
+  const outHeaders: Record<string, string> = {};
+  res.headers.forEach((v, k) => { if (k !== 'transfer-encoding' && k !== 'content-length' && k !== 'content-encoding') outHeaders[k] = v; });
+  return new ServiceResponse(content, res.status, ct.split(';')[0], outHeaders);
 }

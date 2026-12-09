@@ -33,6 +33,18 @@ export class MethodNotAllowedException extends RestException { constructor(m = '
 export class ConflictException extends RestException { constructor(m = 'Conflict') { super(m, 409); } }
 export class InternalServerErrorException extends RestException { constructor(m = 'Internal Server Error', ctx: unknown = null) { super(m, 500, 500, ctx); } }
 export class NotImplementedException extends RestException { constructor(m = 'Not Implemented') { super(m, 501); } }
+export class ServiceUnavailableException extends RestException { constructor(m = 'Service Unavailable') { super(m, 503); } }
+
+/**
+ * Error genérico (una \Exception de PHP que no es RestException): DreamFactory lo publica
+ * solo con code y message, p. ej. el error lanzado por un script.
+ */
+export class PlainException extends RestException {
+  constructor(message: string, code: number | string = 500, statusCode = 500) { super(message, statusCode, code); }
+  toJSON(): { error: { code: number | string; context: unknown; message: string; status_code: number } } {
+    return { error: { code: this.code, message: escapeMessages ? escapeHtml(this.message) : this.message } } as never;
+  }
+}
 
 /** Error de lote: DreamFactory usa el código 1000 con status 500 y el detalle por registro en context. */
 export class BatchException extends RestException {

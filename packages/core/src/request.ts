@@ -31,12 +31,49 @@ export class ServiceRequest {
     return Number.isNaN(n) ? def : n;
   }
 
+  /** Servicio y recurso de la petición, y la URI original (para los scripts). */
+  service = '';
+  resource = '';
+  uri = '';
+  apiVersion = 'v2';
+
   /** Datos del cuerpo; si es un objeto plano también acepta parámetros allí (DreamFactory lo permite). */
   data<T = unknown>(): T { return this.payload as T; }
 
+  /** InternalServiceRequest::toArray de DreamFactory: lo que reciben los scripts en event.request. */
   toArray(): Record<string, unknown> {
-    return { method: this.method, parameters: this.params, headers: this.headers, payload: this.payload };
+    const contentType = this.headers['content-type'] ?? (this.payload !== undefined ? 'application/json' : null);
+    return {
+      api_version: this.apiVersion,
+      method: this.method,
+      parameters: this.params,
+      headers: this.headers,
+      payload: this.payload ?? [],
+      content: this.payload === undefined ? '' : typeof this.payload === 'string' ? this.payload : JSON.stringify(this.payload),
+      content_type: contentType ? String(contentType).split(';')[0] : null,
+      uri: this.uri,
+      service: this.service,
+      resource: this.resource,
+    };
   }
+
+  /** mergeFromArray: aplica los cambios que devuelve un script de pre_process. */
+  mergeFromArray(data: Record<string, unknown>): void {
+    if ('method' in data && data.method) this.method = String(data.method).toUpperCase();
+    if ('parameters' in data) this.params = toStringMap(data.parameters);
+    if ('headers' in data) this.headers = toStringMap(data.headers);
+    if ('payload' in data) this.payload = Array.isArray(data.payload) && data.payload.length === 0 ? undefined : data.payload;
+  }
+}
+
+function toStringMap(v: unknown): Record<string, string> {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+  const out: Record<string, string> = {};
+  for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+    if (x === null || x === undefined) continue;
+    out[k] = typeof x === 'boolean' ? (x ? 'true' : 'false') : typeof x === 'object' ? JSON.stringify(x) : String(x);
+  }
+  return out;
 }
 
 /** Respuesta interna (equivale a ServiceResponseInterface). */
@@ -47,6 +84,24 @@ export class ServiceResponse {
     public contentType = 'application/json',
     public headers: Record<string, string> = {},
   ) {}
+
+  /** ServiceResponse::toArray de DreamFactory (event.response en los scripts). */
+  toArray(): Record<string, unknown> {
+    return { status_code: this.status, content_type: this.contentType, content: this.content, format: null, headers: this.headers };
+  }
+
+  /** mergeFromArray: aplica los cambios que devuelve un script de post_process. */
+  mergeFromArray(data: Record<string, unknown>): void {
+    if ('status_code' in data && data.status_code != null) this.status = Number(data.status_code) || 200;
+    if ('content' in data) {
+      this.content = data.content;
+      if (data.content_type) this.contentType = String(data.content_type);
+      else if (typeof data.content !== 'string') this.contentType = 'application/json';
+    }
+    if (data.headers && typeof data.headers === 'object' && !Array.isArray(data.headers)) {
+      this.headers = { ...this.headers, ...(data.headers as Record<string, string>) };
+    }
+  }
 }
 
 export function isResponse(v: unknown): v is ServiceResponse { return v instanceof ServiceResponse; }
