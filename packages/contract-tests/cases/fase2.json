@@ -1,0 +1,933 @@
+[
+  {
+    "name": "schema vacio",
+    "method": "GET",
+    "path": "/api/v2/db/_schema",
+    "auth": "admin"
+  },
+  {
+    "name": "crear tablas",
+    "method": "POST",
+    "path": "/api/v2/db/_schema",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "name": "contact",
+          "label": "Contact",
+          "plural": "Contacts",
+          "description": "Contactos",
+          "field": [
+            {
+              "name": "id",
+              "type": "id"
+            },
+            {
+              "name": "first_name",
+              "type": "string",
+              "length": 40,
+              "allow_null": false,
+              "default": null
+            },
+            {
+              "name": "last_name",
+              "type": "string",
+              "length": 40,
+              "allow_null": false
+            },
+            {
+              "name": "email",
+              "type": "string",
+              "length": 120,
+              "is_unique": true,
+              "allow_null": true
+            },
+            {
+              "name": "age",
+              "type": "integer",
+              "allow_null": true
+            },
+            {
+              "name": "active",
+              "type": "boolean",
+              "default": true,
+              "allow_null": true
+            },
+            {
+              "name": "score",
+              "type": "decimal",
+              "precision": 10,
+              "scale": 2,
+              "allow_null": true
+            },
+            {
+              "name": "notes",
+              "type": "text",
+              "allow_null": true
+            },
+            {
+              "name": "birthday",
+              "type": "date",
+              "allow_null": true
+            },
+            {
+              "name": "created",
+              "type": "timestamp_on_create",
+              "allow_null": true
+            },
+            {
+              "name": "updated",
+              "type": "timestamp_on_update",
+              "allow_null": true
+            }
+          ]
+        },
+        {
+          "name": "contact_group",
+          "field": [
+            {
+              "name": "id",
+              "type": "id"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "length": 60,
+              "allow_null": false,
+              "is_unique": true
+            }
+          ]
+        },
+        {
+          "name": "contact_info",
+          "field": [
+            {
+              "name": "id",
+              "type": "id"
+            },
+            {
+              "name": "contact_id",
+              "type": "reference",
+              "ref_table": "contact",
+              "ref_field": "id",
+              "ref_on_delete": "CASCADE"
+            },
+            {
+              "name": "info_type",
+              "type": "string",
+              "length": 20,
+              "allow_null": true
+            },
+            {
+              "name": "phone",
+              "type": "string",
+              "length": 30,
+              "allow_null": true
+            }
+          ]
+        },
+        {
+          "name": "contact_group_relationship",
+          "field": [
+            {
+              "name": "id",
+              "type": "id"
+            },
+            {
+              "name": "contact_id",
+              "type": "reference",
+              "ref_table": "contact",
+              "ref_field": "id",
+              "ref_on_delete": "CASCADE"
+            },
+            {
+              "name": "contact_group_id",
+              "type": "reference",
+              "ref_table": "contact_group",
+              "ref_field": "id",
+              "ref_on_delete": "CASCADE"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "schema lista",
+    "method": "GET",
+    "path": "/api/v2/db/_schema",
+    "auth": "admin"
+  },
+  {
+    "name": "schema as_list",
+    "method": "GET",
+    "path": "/api/v2/db/_schema",
+    "auth": "admin",
+    "query": {
+      "as_list": "true"
+    }
+  },
+  {
+    "name": "schema refresh names",
+    "method": "GET",
+    "path": "/api/v2/db/_schema",
+    "auth": "admin",
+    "query": {
+      "fields": "name,label"
+    }
+  },
+  {
+    "name": "describe contact",
+    "method": "GET",
+    "path": "/api/v2/db/_schema/contact",
+    "auth": "admin",
+    "known": "OpenFactory aún no publica \"constraints\" en la descripción de la tabla"
+  },
+  {
+    "name": "describe contact_info",
+    "method": "GET",
+    "path": "/api/v2/db/_schema/contact_info",
+    "auth": "admin",
+    "known": "OpenFactory aún no publica \"constraints\" en la descripción de la tabla"
+  },
+  {
+    "name": "describe tabla inexistente",
+    "method": "GET",
+    "path": "/api/v2/db/_schema/nada",
+    "auth": "admin"
+  },
+  {
+    "name": "campo email",
+    "method": "GET",
+    "path": "/api/v2/db/_schema/contact/_field/email",
+    "auth": "admin"
+  },
+  {
+    "name": "campos de contact",
+    "method": "GET",
+    "path": "/api/v2/db/_schema/contact/_field",
+    "auth": "admin"
+  },
+  {
+    "name": "relaciones de contact",
+    "method": "GET",
+    "path": "/api/v2/db/_schema/contact/_related",
+    "auth": "admin"
+  },
+  {
+    "name": "crear tabla duplicada",
+    "method": "POST",
+    "path": "/api/v2/db/_schema",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "name": "contact_group",
+          "field": [
+            {
+              "name": "id",
+              "type": "id"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "agregar campo",
+    "method": "PATCH",
+    "path": "/api/v2/db/_schema/contact",
+    "auth": "admin",
+    "body": {
+      "field": [
+        {
+          "name": "nickname",
+          "type": "string",
+          "length": 30,
+          "allow_null": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "describe tras agregar",
+    "method": "GET",
+    "path": "/api/v2/db/_schema/contact/_field/nickname",
+    "auth": "admin"
+  },
+  {
+    "name": "tablas",
+    "method": "GET",
+    "path": "/api/v2/db/_table",
+    "auth": "admin"
+  },
+  {
+    "name": "tablas as_list",
+    "method": "GET",
+    "path": "/api/v2/db/_table",
+    "auth": "admin",
+    "query": {
+      "as_list": "true"
+    }
+  },
+  {
+    "name": "tabla vacia",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin"
+  },
+  {
+    "name": "tabla inexistente",
+    "method": "GET",
+    "path": "/api/v2/db/_table/nada",
+    "auth": "admin"
+  },
+  {
+    "name": "crear grupos",
+    "method": "POST",
+    "path": "/api/v2/db/_table/contact_group",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "name": "Amigos"
+        },
+        {
+          "name": "Trabajo"
+        },
+        {
+          "name": "Familia"
+        }
+      ]
+    }
+  },
+  {
+    "name": "crear contactos",
+    "method": "POST",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "first_name": "Ana",
+          "last_name": "Diaz",
+          "email": "ana@x.com",
+          "age": 30,
+          "active": true,
+          "score": 10.5,
+          "birthday": "1995-02-03"
+        },
+        {
+          "first_name": "Beto",
+          "last_name": "Ruiz",
+          "email": "beto@x.com",
+          "age": 25,
+          "active": false,
+          "score": 7
+        },
+        {
+          "first_name": "Carla",
+          "last_name": "Lopez",
+          "email": "carla@x.com",
+          "age": 41,
+          "notes": "vip"
+        }
+      ]
+    }
+  },
+  {
+    "name": "crear con fields",
+    "method": "POST",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "fields": "id,first_name,active"
+    },
+    "body": {
+      "resource": [
+        {
+          "first_name": "Dario",
+          "last_name": "Paz",
+          "email": "dario@x.com",
+          "age": 19
+        }
+      ]
+    }
+  },
+  {
+    "name": "crear con related",
+    "method": "POST",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "related": "contact_info_by_contact_id"
+    },
+    "body": {
+      "resource": [
+        {
+          "first_name": "Eva",
+          "last_name": "Sol",
+          "email": "eva@x.com",
+          "contact_info_by_contact_id": [
+            {
+              "info_type": "home",
+              "phone": "555-1"
+            },
+            {
+              "info_type": "work",
+              "phone": "555-2"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "crear falta requerido",
+    "method": "POST",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "last_name": "X"
+        }
+      ]
+    },
+    "compare": "error"
+  },
+  {
+    "name": "crear duplicado unico",
+    "method": "POST",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "first_name": "A",
+          "last_name": "B",
+          "email": "ana@x.com"
+        }
+      ]
+    },
+    "compare": "error"
+  },
+  {
+    "name": "crear sin registros",
+    "method": "POST",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "body": {}
+  },
+  {
+    "name": "crear un registro sin wrapper",
+    "method": "POST",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "body": {
+      "first_name": "Fede",
+      "last_name": "Gil",
+      "email": "fede@x.com"
+    }
+  },
+  {
+    "name": "crear campo desconocido",
+    "method": "POST",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "first_name": "G",
+          "last_name": "H",
+          "zzz": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "listar contactos",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin"
+  },
+  {
+    "name": "listar fields",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "fields": "id,first_name,age"
+    }
+  },
+  {
+    "name": "listar filtro",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "filter": "age > 26",
+      "fields": "id,first_name"
+    }
+  },
+  {
+    "name": "filtro and or",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "filter": "(age > 20) and (last_name like '%z')",
+      "fields": "id"
+    }
+  },
+  {
+    "name": "filtro in",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "filter": "first_name in ('Ana','Carla')",
+      "fields": "id"
+    }
+  },
+  {
+    "name": "filtro null",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "filter": "notes is null",
+      "fields": "id"
+    }
+  },
+  {
+    "name": "filtro boolean",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "filter": "active = false",
+      "fields": "id"
+    }
+  },
+  {
+    "name": "filtro campo invalido",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "filter": "nada = 1"
+    },
+    "compare": "error"
+  },
+  {
+    "name": "filtro params",
+    "method": "POST",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "filter": "first_name = :n",
+      "fields": "id"
+    },
+    "body": {
+      "params": {
+        ":n": "Beto"
+      }
+    },
+    "headers": {
+      "X-HTTP-Method": "GET"
+    }
+  },
+  {
+    "name": "orden y paginacion",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "order": "age desc",
+      "limit": "2",
+      "offset": "1",
+      "fields": "id,age",
+      "include_count": "true"
+    }
+  },
+  {
+    "name": "count only",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "count_only": "true"
+    }
+  },
+  {
+    "name": "ids",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "ids": "3,1",
+      "fields": "id,first_name"
+    }
+  },
+  {
+    "name": "ids faltante",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "ids": "1,99",
+      "fields": "id"
+    }
+  },
+  {
+    "name": "por id",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact/1",
+    "auth": "admin"
+  },
+  {
+    "name": "por id fields",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact/1",
+    "auth": "admin",
+    "query": {
+      "fields": "first_name"
+    }
+  },
+  {
+    "name": "por id inexistente",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact/99",
+    "auth": "admin"
+  },
+  {
+    "name": "related has_many",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact/5",
+    "auth": "admin",
+    "query": {
+      "related": "contact_info_by_contact_id",
+      "fields": "id"
+    }
+  },
+  {
+    "name": "related belongs_to",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact_info",
+    "auth": "admin",
+    "query": {
+      "related": "contact_by_contact_id",
+      "fields": "id,contact_id"
+    }
+  },
+  {
+    "name": "asignar grupos",
+    "method": "POST",
+    "path": "/api/v2/db/_table/contact_group_relationship",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "contact_id": 1,
+          "contact_group_id": 1
+        },
+        {
+          "contact_id": 1,
+          "contact_group_id": 2
+        },
+        {
+          "contact_id": 2,
+          "contact_group_id": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "related many_many",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "related": "contact_group_by_contact_group_relationship",
+      "fields": "id",
+      "ids": "1,2"
+    }
+  },
+  {
+    "name": "related todos",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact/1",
+    "auth": "admin",
+    "query": {
+      "related": "*",
+      "fields": "id"
+    }
+  },
+  {
+    "name": "related inexistente",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact/1",
+    "auth": "admin",
+    "query": {
+      "related": "nada"
+    },
+    "compare": "error"
+  },
+  {
+    "name": "patch por id",
+    "method": "PATCH",
+    "path": "/api/v2/db/_table/contact/2",
+    "auth": "admin",
+    "body": {
+      "age": 26,
+      "notes": "editado"
+    }
+  },
+  {
+    "name": "patch por id fields",
+    "method": "PATCH",
+    "path": "/api/v2/db/_table/contact/2",
+    "auth": "admin",
+    "query": {
+      "fields": "*"
+    },
+    "body": {
+      "age": 27
+    },
+    "compare": "status"
+  },
+  {
+    "name": "patch ids",
+    "method": "PATCH",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "ids": "1,2"
+    },
+    "body": {
+      "active": true
+    }
+  },
+  {
+    "name": "patch filtro",
+    "method": "PATCH",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "filter": "age > 40"
+    },
+    "body": {
+      "notes": "mayor"
+    }
+  },
+  {
+    "name": "patch registros",
+    "method": "PATCH",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "fields": "id,age"
+    },
+    "body": {
+      "resource": [
+        {
+          "id": 1,
+          "age": 31
+        },
+        {
+          "id": 3,
+          "age": 42
+        }
+      ]
+    }
+  },
+  {
+    "name": "put registros",
+    "method": "PUT",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "id": 4,
+          "first_name": "Dario",
+          "last_name": "Paz",
+          "email": "dario@x.com",
+          "age": 20
+        }
+      ]
+    }
+  },
+  {
+    "name": "patch inexistente",
+    "method": "PATCH",
+    "path": "/api/v2/db/_table/contact/99",
+    "auth": "admin",
+    "body": {
+      "age": 1
+    }
+  },
+  {
+    "name": "patch sin id en registro",
+    "method": "PATCH",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "age": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "patch lote con error",
+    "method": "PATCH",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "id": 1,
+          "age": 32
+        },
+        {
+          "id": 99,
+          "age": 1
+        }
+      ]
+    },
+    "compare": "error"
+  },
+  {
+    "name": "rollback",
+    "method": "PATCH",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "rollback": "true"
+    },
+    "body": {
+      "resource": [
+        {
+          "id": 1,
+          "age": 50
+        },
+        {
+          "id": 99,
+          "age": 1
+        }
+      ]
+    },
+    "compare": "error"
+  },
+  {
+    "name": "despues de rollback",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact/1",
+    "auth": "admin",
+    "query": {
+      "fields": "age"
+    }
+  },
+  {
+    "name": "borrar por id",
+    "method": "DELETE",
+    "path": "/api/v2/db/_table/contact/6",
+    "auth": "admin"
+  },
+  {
+    "name": "borrar ids",
+    "method": "DELETE",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "ids": "4,98"
+    },
+    "compare": "error"
+  },
+  {
+    "name": "borrar filtro",
+    "method": "DELETE",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin",
+    "query": {
+      "filter": "first_name = 'Dario'"
+    }
+  },
+  {
+    "name": "borrar sin filtro",
+    "method": "DELETE",
+    "path": "/api/v2/db/_table/contact",
+    "auth": "admin"
+  },
+  {
+    "name": "borrar registros",
+    "method": "DELETE",
+    "path": "/api/v2/db/_table/contact_group",
+    "auth": "admin",
+    "body": {
+      "resource": [
+        {
+          "id": 3
+        }
+      ]
+    }
+  },
+  {
+    "name": "cascada",
+    "method": "GET",
+    "path": "/api/v2/db/_table/contact_info",
+    "auth": "admin",
+    "query": {
+      "fields": "id,contact_id"
+    }
+  },
+  {
+    "name": "servicio db raiz",
+    "method": "GET",
+    "path": "/api/v2/db",
+    "auth": "admin",
+    "known": "DreamFactory 2.14 responde 500 en la raíz de un servicio SQL (error de PHP 8); OpenFactory lista los recursos"
+  },
+  {
+    "name": "servicio db as_access_list",
+    "method": "GET",
+    "path": "/api/v2/db",
+    "auth": "admin",
+    "query": {
+      "as_access_list": "true"
+    },
+    "known": "DreamFactory 2.14 responde 500 (error de PHP 8); OpenFactory entrega la lista para el editor de roles"
+  },
+  {
+    "name": "proc no soportado",
+    "method": "GET",
+    "path": "/api/v2/db/_proc",
+    "auth": "admin",
+    "compare": "status"
+  },
+  {
+    "name": "borrar campo",
+    "method": "DELETE",
+    "path": "/api/v2/db/_schema/contact/_field/nickname",
+    "auth": "admin",
+    "known": "DreamFactory no permite borrar columnas en SQLite; OpenFactory sí (knex recrea la tabla)"
+  },
+  {
+    "name": "borrar tabla",
+    "method": "DELETE",
+    "path": "/api/v2/db/_schema/contact_group_relationship",
+    "auth": "admin"
+  },
+  {
+    "name": "tablas al final",
+    "method": "GET",
+    "path": "/api/v2/db/_table",
+    "auth": "admin",
+    "query": {
+      "as_list": "true"
+    }
+  }
+]

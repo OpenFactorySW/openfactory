@@ -200,5 +200,21 @@
       "password_email_service_id": 6,
       "password_email_template_id": 3
     }
+  ],
+  "sql_db_config": [
+    {
+      "service_id": 5,
+      "connection": "{\"database\":\"db.sqlite\"}",
+      "options": null,
+      "attributes": null,
+      "statements": null
+    }
+  ],
+  "service_cache_config": [
+    {
+      "service_id": 5,
+      "cache_enabled": 0,
+      "cache_ttl": 0
+    }
   ]
 }
