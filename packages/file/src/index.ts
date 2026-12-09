@@ -38,7 +38,7 @@ const TYPES: Record<string, FileTypeDef> = {
     },
   },
   aws_s3: {
-    spec: { table: 'aws_config', fields: ['key', 'secret', 'region'], encrypted: ['secret'], masked: ['secret'], files: true },
+    spec: { table: 'aws_config', fields: ['key', 'secret', 'region'], encrypted: ['key', 'secret'], masked: ['secret'], files: true },
     async driver(cfg, info) {
       const container = String(cfg.container ?? '');
       if (!container) throw new InternalServerErrorException(`S3 file service bucket not specified. Please check configuration for file service - ${info.name}`);

@@ -30,7 +30,7 @@ const TYPES: Record<string, EmailTypeDef> = {
   mandrill_email: { spec: cloud, transport: (cfg) => mandrillTransport(cfg.key) },
   sparkpost_email: { spec: cloud, transport: (cfg) => sparkpostTransport(cfg.key) },
   aws_ses: {
-    spec: { table: 'aws_config', fields: ['key', 'secret', 'region'], encrypted: ['secret'], masked: ['secret'] },
+    spec: { table: 'aws_config', fields: ['key', 'secret', 'region'], encrypted: ['key', 'secret'], masked: ['secret'] },
     transport: (cfg) => sesTransport(cfg),
   },
 };

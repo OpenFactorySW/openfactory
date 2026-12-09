@@ -2,11 +2,13 @@ import type { Platform } from '@openfactory/core';
 import { MONGO_TYPE, purgeMongo } from './mongodb/index.ts';
 import { GRIDFS_TYPE } from './mongodb/gridfs.ts';
 import { COUCH_TYPE } from './couchdb/index.ts';
+import { DYNAMODB_TYPE } from './dynamodb/index.ts';
 
 export * from './base/util.ts';
 export * from './base/service.ts';
 export * from './base/table.ts';
 export { GRIDFS_TYPE, GridFsStore } from './mongodb/gridfs.ts';
+export { DYNAMODB_TYPE, DynamoDbService, DynamoTable, DynamoFilter } from './dynamodb/index.ts';
 export { COUCH_TYPE, CouchClient, CouchDbService, CouchTable } from './couchdb/index.ts';
 export { MONGO_TYPE, MongoDbService, MongoTable, purgeMongo } from './mongodb/index.ts';
 
@@ -15,5 +17,6 @@ export function registerNoSql(platform: Platform): void {
   platform.services.addType(MONGO_TYPE);
   platform.services.addType(GRIDFS_TYPE);
   platform.services.addType(COUCH_TYPE);
+  platform.services.addType(DYNAMODB_TYPE);
   platform.services.onPurge((name) => purgeMongo(name));
 }

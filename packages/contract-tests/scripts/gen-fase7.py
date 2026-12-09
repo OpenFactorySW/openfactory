@@ -265,3 +265,71 @@ couch = [
 ]
 json.dump(couch, open(os.path.join(CASES, 'fase7-couchdb.json'), 'w'), indent=1, ensure_ascii=False)
 print('ok', len(couch))
+
+# ---------------------------------------------------------------- DynamoDB (DynamoDB Local)
+# "name" es palabra reservada en DynamoDB y DreamFactory no la escapa en ProjectionExpression,
+# así que las pruebas de registros usan "nombre".
+import re as _re
+def _rename(c):
+    if '/_table/' not in c['path']:
+        return c
+    c = json.loads(json.dumps(c))
+    def fix(v):
+        if isinstance(v, dict):
+            return {('nombre' if k == 'name' else k): fix(x) for k, x in v.items()}
+        if isinstance(v, list):
+            return [fix(x) for x in v]
+        return v
+    if 'body' in c: c['body'] = fix(c['body'])
+    for k in ('fields', 'filter', 'order'):
+        if k in c.get('query', {}):
+            c['query'][k] = _re.sub(r'\bname\b', 'nombre', c['query'][k])
+    c['name'] = c['name']
+    return c
+AWSERR = 'Los mensajes de error del SDK de AWS para PHP (Guzzle) no se copian textualmente; se compara el estado.'
+OFFSET = 'DreamFactory pasa el offset como ExclusiveStartKey numérico y el SDK lo rechaza; OpenFactory salta los registros.'
+DELIDS = 'DreamFactory lee los registros a borrar con BatchGetItem sin claves (falla con fields); OpenFactory los devuelve.'
+TRUNC = 'DreamFactory falla al vaciar la tabla (parámetros nulos en buildFilterExpression); OpenFactory la vacía.'
+REPE = 'DreamFactory intenta UpdateTable sin cambios y DynamoDB responde "Nothing to update"; se compara el estado.'
+DYN = {'key': 'local', 'secret': 'local', 'region': 'us-east-1'}
+dp = '/api/v2/dyn'
+dt = dp + '/_table/gente'
+dyn_known = {
+    'dyn crear tabla repetida': (REPE, 'status'),
+    'dyn crear duplicado': (AWSERR, 'status'), 'dyn crear lote con continue': (AWSERR, 'status'),
+    'dyn crear lote con rollback': (AWSERR, 'status'),
+    'dyn filtro is null': (AWSERR, 'status'), 'dyn filtro campo anidado': (AWSERR, 'status'),
+    'dyn limit y offset': (OFFSET, None), 'dyn delete por ids': (DELIDS, None), 'dyn delete force': (TRUNC, None),
+    'dyn vacia': (TRUNC, None), 'dyn leer restantes': (DELIDS, None),
+}
+dyn = [
+    svc('dyn', 'aws_dynamodb', DYN),
+    case('leer servicio dyn', 'GET', '/api/v2/system/service', query={'filter': "name='dyn'"}),
+    svc('dynmal', 'aws_dynamodb', {'key': 'x'}),
+]
+for c in nosql_cases('dyn', idf='id'):
+    if c['name'].endswith(('describir', 'describir otra')):
+        continue
+    c = _rename(c)
+    if c['name'] in dyn_known:
+        note, cmp = dyn_known[c['name']]
+        c['known'] = note
+        if cmp: c['compare'] = cmp
+    dyn.append(c)
+dyn += [
+    case('dyn crear tabla numerica', 'POST', dp + '/_schema', body={'resource': [{'name': 'num', 'native': {
+        'AttributeDefinitions': [{'AttributeName': 'n', 'AttributeType': 'N'}],
+        'KeySchema': [{'AttributeName': 'n', 'KeyType': 'HASH'}]}}]}),
+    case('dyn num campos', 'GET', dp + '/_schema/num/_field'),
+    case('dyn num crear', 'POST', dp + '/_table/num', body={'resource': [{'n': 1, 'v': 'uno'}, {'n': 2, 'v': 'dos'}]}),
+    case('dyn num leer id', 'GET', dp + '/_table/num/1'),
+    case('dyn num leer ids', 'GET', dp + '/_table/num', query={'ids': '1,2', 'fields': 'v'}),
+    case('dyn num patch', 'PATCH', dp + '/_table/num/2', body={'v': 'DOS'}),
+    case('dyn num delete', 'DELETE', dp + '/_table/num/1', query={'fields': '*'}, known=DELIDS),
+    case('dyn num delete sin fields', 'DELETE', dp + '/_table/num/2'),
+    case('dyn filtro exists', 'GET', dp + '/_table/num', query={'filter': 'v exists'}),
+    case('dyn borrar tabla num', 'DELETE', dp + '/_schema/num'),
+    case('dyn borrar tabla gente', 'DELETE', dp + '/_schema/gente'),
+]
+json.dump(dyn, open(os.path.join(CASES, 'fase7-dynamodb.json'), 'w'), indent=1, ensure_ascii=False)
+print('ok', len(dyn))
