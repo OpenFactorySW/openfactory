@@ -7,6 +7,8 @@
     "@openfactory/core": "workspace:*",
     "@openfactory/system": "workspace:*",
     "@openfactory/sqldb": "workspace:*",
-    "@openfactory/script": "workspace:*"
+    "@openfactory/script": "workspace:*",
+    "@openfactory/file": "workspace:*",
+    "@openfactory/email": "workspace:*"
   }
 }

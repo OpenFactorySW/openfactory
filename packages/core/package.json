@@ -2,10 +2,14 @@
   "name": "@openfactory/core",
   "version": "0.1.0",
   "type": "module",
-  "exports": { ".": "./src/index.ts", "./migrations": "./migrations/index.ts" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./migrations": "./migrations/index.ts"
+  },
   "dependencies": {
     "@fastify/cors": "^11.0.0",
     "bcryptjs": "^3.0.3",
+    "busboy": "^1.6.0",
     "fastify": "^5.12.8",
     "jose": "^6.3.1",
     "knex": "^3.3.0"
@@ -14,5 +18,8 @@
     "better-sqlite3": "^13.2.0",
     "mysql2": "^3.0.0",
     "pg": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/busboy": "^1.5.5"
   }
 }

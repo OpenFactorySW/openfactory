@@ -4,6 +4,7 @@ import {
 } from '@openfactory/core';
 import { catalogEntry, serviceDoc } from '@openfactory/system';
 import { handleScript } from './runner.ts';
+import { loadStoredScript } from './storage.ts';
 
 /** Tipos de servicio de script (Script de df-script). TypeScript es un agregado de OpenFactory. */
 export const SCRIPT_SERVICE_TYPES = ['nodejs', 'php', 'python', 'typescript', 'v8js'] as const;
@@ -91,11 +92,13 @@ export class ScriptService extends BaseRestService {
   }
 
   protected async processRequest(): Promise<unknown> {
-    const cfg = this.cfg;
+    const cfg: Row = { ...this.cfg };
     if (!toBool(cfg.implements_access_list) && this.action === 'GET' && this.request.paramBool('as_access_list')) {
       return { resource: await this.accessList(this.ctx) };
     }
     const identifier = `service.${this.info.name}`;
+    const stored = await loadStoredScript(this.ctx, cfg.storage_service_id, cfg.storage_path, cfg.scm_repository, cfg.scm_reference);
+    if (stored !== null) cfg.content = stored;
     const scriptConfig = cfg.config && typeof cfg.config === 'object' && !Array.isArray(cfg.config) ? cfg.config : {};
     const data: Row = {
       request: this.request.toArray(),

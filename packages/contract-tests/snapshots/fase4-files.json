@@ -1,0 +1,1449 @@
+[
+  {
+    "case": {
+      "name": "crear carpeta",
+      "method": "POST",
+      "path": "/api/v2/files/t/",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "t",
+        "path": "t/"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "carpeta repetida",
+      "method": "POST",
+      "path": "/api/v2/files/t/",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Folder &#039;t/&#039; already exists.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar carpeta vacia",
+      "method": "GET",
+      "path": "/api/v2/files/t/",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": []
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear archivo texto",
+      "method": "POST",
+      "path": "/api/v2/files/t/hola.txt",
+      "auth": "admin",
+      "raw": "hola mundo",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "hola.txt",
+        "path": "t/hola.txt",
+        "type": "file"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "leer archivo",
+      "method": "GET",
+      "path": "/api/v2/files/t/hola.txt",
+      "auth": "admin",
+      "checkHeaders": [
+        "content-type",
+        "content-disposition",
+        "content-length"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "body": "hola mundo",
+      "headers": {
+        "content-type": "text/plain",
+        "content-disposition": "inline",
+        "content-length": "10"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "descargar archivo",
+      "method": "GET",
+      "path": "/api/v2/files/t/hola.txt",
+      "auth": "admin",
+      "query": {
+        "download": "true"
+      },
+      "checkHeaders": [
+        "content-type",
+        "content-disposition"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "body": "hola mundo",
+      "headers": {
+        "content-type": "text/plain",
+        "content-disposition": "attachment; filename=\"hola.txt\";"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "propiedades con contenido",
+      "method": "GET",
+      "path": "/api/v2/files/t/hola.txt",
+      "auth": "admin",
+      "query": {
+        "include_properties": "true",
+        "content": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "path": "t/hola.txt",
+        "name": "hola.txt",
+        "content_type": "text/plain",
+        "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+        "content_length": 10,
+        "content": "aG9sYSBtdW5kbw=="
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "propiedades texto plano",
+      "method": "GET",
+      "path": "/api/v2/files/t/hola.txt",
+      "auth": "admin",
+      "query": {
+        "include_properties": "true",
+        "content": "true",
+        "is_base64": "false"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "path": "t/hola.txt",
+        "name": "hola.txt",
+        "content_type": "text/plain",
+        "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+        "content_length": 10,
+        "content": "hola mundo"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear con X-File-Name",
+      "method": "POST",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "raw": "{\"a\":1}",
+      "contentType": "application/json",
+      "headers": {
+        "X-File-Name": "a.json"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "a.json",
+        "path": "t/a.json",
+        "type": "file"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear con X-Folder-Name",
+      "method": "POST",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "headers": {
+        "X-Folder-Name": "sub"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "sub",
+        "path": "t/sub"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear contenido por lista",
+      "method": "POST",
+      "path": "/api/v2/files/t/sub/",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "type": "file",
+            "name": "b.txt",
+            "content": "abc"
+          },
+          {
+            "type": "file",
+            "name": "c.txt",
+            "content": "aGVsbG8=",
+            "is_base64": true
+          },
+          {
+            "type": "folder",
+            "name": "deep"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "b.txt",
+            "path": "t/sub/b.txt",
+            "type": "file"
+          },
+          {
+            "name": "c.txt",
+            "path": "t/sub/c.txt",
+            "type": "file"
+          },
+          {
+            "name": "deep",
+            "path": "t/sub/deep/",
+            "type": "folder"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar carpeta",
+      "method": "GET",
+      "path": "/api/v2/files/t/",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "path": "t/a.json",
+            "content_type": "application/json",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 7,
+            "name": "a.json",
+            "type": "file"
+          },
+          {
+            "path": "t/hola.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 10,
+            "name": "hola.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub/",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "name": "sub",
+            "type": "folder"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar como lista",
+      "method": "GET",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "query": {
+        "as_list": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          "t/a.json",
+          "t/hola.txt",
+          "t/sub/"
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "listar con fields",
+      "method": "GET",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "query": {
+        "fields": "name,type"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": "a.json",
+            "type": "file"
+          },
+          {
+            "name": "hola.txt",
+            "type": "file"
+          },
+          {
+            "name": "sub",
+            "type": "folder"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "arbol completo",
+      "method": "GET",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "query": {
+        "full_tree": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "path": "t/a.json",
+            "content_type": "application/json",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 7,
+            "name": "a.json",
+            "type": "file"
+          },
+          {
+            "path": "t/hola.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 10,
+            "name": "hola.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub/",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "name": "sub",
+            "type": "folder"
+          },
+          {
+            "path": "t/sub/b.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 3,
+            "name": "sub/b.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub/c.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 5,
+            "name": "sub/c.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub/deep/",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "name": "sub/deep",
+            "type": "folder"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "solo archivos",
+      "method": "GET",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "query": {
+        "include_folders": "false",
+        "full_tree": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "path": "t/a.json",
+            "content_type": "application/json",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 7,
+            "name": "a.json",
+            "type": "file"
+          },
+          {
+            "path": "t/hola.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 10,
+            "name": "hola.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub/b.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 3,
+            "name": "sub/b.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub/c.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 5,
+            "name": "sub/c.txt",
+            "type": "file"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "buscar",
+      "method": "GET",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "query": {
+        "search": "TXT",
+        "full_tree": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "path": "t/hola.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 10,
+            "name": "hola.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub/b.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 3,
+            "name": "sub/b.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub/c.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 5,
+            "name": "sub/c.txt",
+            "type": "file"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "propiedades de carpeta",
+      "method": "GET",
+      "path": "/api/v2/files/t/sub/",
+      "auth": "admin",
+      "query": {
+        "include_properties": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "sub",
+        "path": "t/sub/",
+        "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "archivo inexistente",
+      "method": "GET",
+      "path": "/api/v2/files/t/nada.txt",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "The specified file &#039;t/nada.txt&#039; was not found in storage.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "carpeta inexistente",
+      "method": "GET",
+      "path": "/api/v2/files/nada/",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Folder &#039;nada/&#039; does not exist in storage.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "padre inexistente",
+      "method": "POST",
+      "path": "/api/v2/files/t/x/y.txt",
+      "auth": "admin",
+      "raw": "y",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Folder &#039;t/x&#039; does not exist.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "archivo ya existe",
+      "method": "POST",
+      "path": "/api/v2/files/t/hola.txt",
+      "auth": "admin",
+      "query": {
+        "check_exist": "true"
+      },
+      "raw": "otro",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 500,
+          "context": null,
+          "message": "File &#039;t/hola.txt&#039; already exists.",
+          "status_code": 500
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "reemplazar con PUT",
+      "method": "PUT",
+      "path": "/api/v2/files/t/hola.txt",
+      "auth": "admin",
+      "raw": "nuevo contenido",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "hola.txt",
+        "path": "t/hola.txt",
+        "type": "file"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "leer reemplazado",
+      "method": "GET",
+      "path": "/api/v2/files/t/hola.txt",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": "nuevo contenido"
+    }
+  },
+  {
+    "case": {
+      "name": "copiar archivo",
+      "method": "POST",
+      "path": "/api/v2/files/t/sub/",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "type": "file",
+            "name": "copia.txt",
+            "source_path": "t/hola.txt"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "copia.txt",
+            "path": "t/sub/copia.txt",
+            "type": "file"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "copiar carpeta",
+      "method": "POST",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "type": "folder",
+            "name": "sub2",
+            "source_path": "t/sub/"
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "sub2",
+            "path": "t/sub2/",
+            "type": "folder"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "arbol tras copias",
+      "method": "GET",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "query": {
+        "full_tree": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "path": "t/a.json",
+            "content_type": "application/json",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 7,
+            "name": "a.json",
+            "type": "file"
+          },
+          {
+            "path": "t/hola.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 15,
+            "name": "hola.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub/",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "name": "sub",
+            "type": "folder"
+          },
+          {
+            "path": "t/sub/b.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 3,
+            "name": "sub/b.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub/c.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 5,
+            "name": "sub/c.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub/copia.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 15,
+            "name": "sub/copia.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub/deep/",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "name": "sub/deep",
+            "type": "folder"
+          },
+          {
+            "path": "t/sub2/",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "name": "sub2",
+            "type": "folder"
+          },
+          {
+            "path": "t/sub2/b.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 3,
+            "name": "sub2/b.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub2/c.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 5,
+            "name": "sub2/c.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub2/copia.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 15,
+            "name": "sub2/copia.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/sub2/deep/",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "name": "sub2/deep",
+            "type": "folder"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "subir multipart",
+      "method": "POST",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "raw": "------ofboundary123\r\nContent-Disposition: form-data; name=\"files[]\"; filename=\"up1.txt\"\r\nContent-Type: text/plain\r\n\r\nsubido uno\r\n------ofboundary123\r\nContent-Disposition: form-data; name=\"files[]\"; filename=\"up2.txt\"\r\nContent-Type: text/plain\r\n\r\nsubido dos\r\n------ofboundary123--\r\n",
+      "contentType": "multipart/form-data; boundary=----ofboundary123"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "up1.txt",
+            "path": "t/up1.txt",
+            "type": "file"
+          },
+          {
+            "name": "up2.txt",
+            "path": "t/up2.txt",
+            "type": "file"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "subir multipart a archivo",
+      "method": "POST",
+      "path": "/api/v2/files/t/renombrado.txt",
+      "auth": "admin",
+      "raw": "------ofboundary123\r\nContent-Disposition: form-data; name=\"files\"; filename=\"otro.txt\"\r\nContent-Type: text/plain\r\n\r\nsolo uno\r\n------ofboundary123--\r\n",
+      "contentType": "multipart/form-data; boundary=----ofboundary123"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "renombrado.txt",
+        "path": "t/renombrado.txt",
+        "type": "file"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "leer subido",
+      "method": "GET",
+      "path": "/api/v2/files/t/renombrado.txt",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": "solo uno"
+    }
+  },
+  {
+    "case": {
+      "name": "borrar carpeta no vacia",
+      "method": "DELETE",
+      "path": "/api/v2/files/t/sub/",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 500,
+          "message": "Directory not empty, can not delete without force option."
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar carpeta con force",
+      "method": "DELETE",
+      "path": "/api/v2/files/t/sub/",
+      "auth": "admin",
+      "query": {
+        "force": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "sub",
+        "path": "t/sub/"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar archivo",
+      "method": "DELETE",
+      "path": "/api/v2/files/t/hola.txt",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "hola.txt",
+        "path": "t/hola.txt"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar archivo inexistente",
+      "method": "DELETE",
+      "path": "/api/v2/files/t/hola.txt",
+      "auth": "admin",
+      "compare": "status",
+      "known": "DreamFactory incluye la ruta absoluta del disco en el mensaje; OpenFactory usa la ruta del servicio"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "File &#039;/home/user/df-app/storage/app/t/hola.txt&#039; was not found.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar por lista",
+      "method": "DELETE",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "type": "file",
+            "path": "t/a.json"
+          },
+          {
+            "type": "folder",
+            "path": "t/sub2/"
+          }
+        ]
+      },
+      "query": {
+        "force": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "name": null,
+            "path": "t/a.json",
+            "type": "file"
+          },
+          {
+            "name": null,
+            "path": "t/sub2/",
+            "type": "folder"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "patch carpeta",
+      "method": "PATCH",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "body": {
+        "x": 1
+      }
+    },
+    "response": {
+      "status": 501,
+      "body": {
+        "error": {
+          "code": 501,
+          "context": null,
+          "message": "Updating folder properties is not implemented for current file system.",
+          "status_code": 501
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "extraer zip",
+      "method": "POST",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "query": {
+        "extract": "true"
+      },
+      "rawBase64": "UEsDBBQAAAAAAAk6iV0AAAAAAAAAAAAAAAAFAAAAemRpci9QSwMEFAAAAAAACTqJXUlJCIsDAAAAAwAAAAwAAAB6ZGlyL3Vuby50eHR1bm9QSwMEFAAAAAAACTqJXQDt9psDAAAAAwAAAAcAAABkb3MudHh0ZG9zUEsBAhQDFAAAAAAACTqJXQAAAAAAAAAAAAAAAAUAAAAAAAAAAAAQAP1BAAAAAHpkaXIvUEsBAhQDFAAAAAAACTqJXUlJCIsDAAAAAwAAAAwAAAAAAAAAAAAAAIABIwAAAHpkaXIvdW5vLnR4dFBLAQIUAxQAAAAAAAk6iV0A7fabAwAAAAMAAAAHAAAAAAAAAAAAAACAAVAAAABkb3MudHh0UEsFBgAAAAADAAMAogAAAHgAAAAAAA==",
+      "contentType": "application/zip",
+      "headers": {
+        "X-File-Name": "z.zip"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "name": "t",
+        "path": "t/",
+        "type": "file"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "arbol tras zip",
+      "method": "GET",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "query": {
+        "full_tree": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "path": "t/dos.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 3,
+            "name": "dos.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/renombrado.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 8,
+            "name": "renombrado.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/up1.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 10,
+            "name": "up1.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/up2.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 10,
+            "name": "up2.txt",
+            "type": "file"
+          },
+          {
+            "path": "t/zdir/",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "name": "zdir",
+            "type": "folder"
+          },
+          {
+            "path": "t/zdir/uno.txt",
+            "content_type": "text/plain",
+            "last_modified": "Wed, 09 Dec 2026 07:17:10 GMT",
+            "content_length": 3,
+            "name": "zdir/uno.txt",
+            "type": "file"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "descargar zip",
+      "method": "GET",
+      "path": "/api/v2/files/t/zdir/",
+      "auth": "admin",
+      "query": {
+        "zip": "true"
+      },
+      "compare": "status",
+      "checkHeaders": [
+        "content-type",
+        "content-disposition"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "binary": 129
+      },
+      "headers": {
+        "content-type": "application/zip",
+        "content-disposition": "attachment; filename=\"zdir.zip\";"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "ruta publica sin permiso",
+      "method": "GET",
+      "path": "/files/t/dos.txt",
+      "auth": "none",
+      "checkHeaders": [
+        "content-type"
+      ]
+    },
+    "response": {
+      "status": 403,
+      "body": "Access denied, please contact your system administrator.",
+      "headers": {
+        "content-type": "text/html"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "configurar ruta publica",
+      "method": "PATCH",
+      "path": "/api/v2/system/service/3",
+      "auth": "admin",
+      "query": {
+        "fields": "id"
+      },
+      "body": {
+        "config": {
+          "public_path": [
+            "t/zdir"
+          ],
+          "container": "app"
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 3
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "ruta publica",
+      "method": "GET",
+      "path": "/files/t/zdir/uno.txt",
+      "auth": "none",
+      "checkHeaders": [
+        "content-type"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "body": "uno",
+      "headers": {
+        "content-type": "text/plain"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "ruta publica fuera",
+      "method": "GET",
+      "path": "/files/t/dos.txt",
+      "auth": "none",
+      "checkHeaders": [
+        "content-type"
+      ]
+    },
+    "response": {
+      "status": 403,
+      "body": "Access denied, please contact your system administrator.",
+      "headers": {
+        "content-type": "text/html"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "quitar ruta publica",
+      "method": "PATCH",
+      "path": "/api/v2/system/service/3",
+      "auth": "admin",
+      "query": {
+        "fields": "id"
+      },
+      "body": {
+        "config": {
+          "public_path": null,
+          "container": "app"
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 3
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "config de files",
+      "method": "GET",
+      "path": "/api/v2/system/service/3",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "id": 3,
+        "name": "files",
+        "label": "Local File Storage",
+        "description": "Service for accessing local file storage.",
+        "is_active": true,
+        "type": "local_file",
+        "mutable": true,
+        "deletable": true,
+        "created_date": "2026-12-08 15:57:51",
+        "last_modified_date": "2026-12-09 07:17:10",
+        "created_by_id": null,
+        "last_modified_by_id": 1,
+        "config": {
+          "service_id": 3,
+          "public_path": null,
+          "container": "app"
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar todo",
+      "method": "DELETE",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "query": {
+        "force": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "name": "t",
+        "path": "t/"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "acceso de roles a files",
+      "method": "GET",
+      "path": "/api/v2/files/t/",
+      "auth": "admin",
+      "query": {
+        "as_access_list": "true"
+      }
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "Folder &#039;t/&#039; does not exist in storage.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "xml admin",
+      "method": "GET",
+      "path": "/api/v2/system/admin",
+      "auth": "admin",
+      "query": {
+        "accept": "application/xml",
+        "fields": "id,email,name,is_active"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": "<?xml version=\"1.0\" ?><dfapi>\n\t<resource>\n\t\t<id>1</id>\n\t\t<email>admin@local.test</email>\n\t\t<name>Admin</name>\n\t\t<is_active>true</is_active>\n\t\t<confirmed>true</confirmed>\n\t\t<expired>false</expired>\n\t</resource>\n</dfapi>\n"
+    }
+  },
+  {
+    "case": {
+      "name": "csv admin",
+      "method": "GET",
+      "path": "/api/v2/system/admin",
+      "auth": "admin",
+      "query": {
+        "accept": "text/csv",
+        "fields": "id,email,name"
+      },
+      "checkHeaders": [
+        "content-type"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "body": "id,email,name,confirmed,expired\n1,admin@local.test,Admin,1,\n",
+      "headers": {
+        "content-type": "text/csv"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "csv como archivo",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "file": "roles.csv"
+      },
+      "checkHeaders": [
+        "content-type",
+        "content-disposition"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "body": "\n\n",
+      "headers": {
+        "content-type": "text/csv",
+        "content-disposition": "attachment; filename=\"roles.csv\";"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "error en xml",
+      "method": "GET",
+      "path": "/api/v2/system/nada",
+      "auth": "admin",
+      "headers": {
+        "Accept": "application/xml"
+      },
+      "compare": "status",
+      "checkHeaders": [
+        "content-type"
+      ]
+    },
+    "response": {
+      "status": 404,
+      "body": "<?xml version=\"1.0\" ?><dfapi>\n\t<error>\n\t\t<code>404</code>\n\t\t<context></context>\n\t\t<message>Resource &amp;#039;nada&amp;#039; not found for service &amp;#039;system&amp;#039;.</message>\n\t\t<status_code>404</status_code>\n\t</error>\n</dfapi>\n",
+      "headers": {
+        "content-type": "application/xml"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear roles con csv",
+      "method": "POST",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "name,description"
+      },
+      "raw": "name,description\nrolcsv1,\"uno, dos\"\nrolcsv2,tres\n",
+      "contentType": "text/csv"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "name": "rolcsv1",
+            "description": "uno, dos"
+          },
+          {
+            "name": "rolcsv2",
+            "description": "tres"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "roles en xml",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "name,description",
+        "accept": "application/xml"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": "<?xml version=\"1.0\" ?><dfapi>\n\t<resource>\n\t\t<name>rolcsv1</name>\n\t\t<description>uno, dos</description>\n\t</resource>\n\t<resource>\n\t\t<name>rolcsv2</name>\n\t\t<description>tres</description>\n\t</resource>\n</dfapi>\n"
+    }
+  },
+  {
+    "case": {
+      "name": "roles en csv",
+      "method": "GET",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "name,description",
+        "accept": "text/csv"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": "name,description\nrolcsv1,\"uno, dos\"\nrolcsv2,tres\n"
+    }
+  },
+  {
+    "case": {
+      "name": "crear rol con xml",
+      "method": "POST",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "fields": "name,description"
+      },
+      "raw": "<?xml version=\"1.0\"?><dfapi><resource><name>rolxml</name><description>desde xml &amp; algo</description></resource></dfapi>",
+      "contentType": "application/xml",
+      "known": "DreamFactory 2.14 sobre PHP 8 responde 500 al crear con un cuerpo XML"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "message": "Server Error"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "borrar roles",
+      "method": "DELETE",
+      "path": "/api/v2/system/role",
+      "auth": "admin",
+      "query": {
+        "filter": "name like 'rol%'",
+        "fields": "name"
+      },
+      "known": "DreamFactory 2.14 sobre PHP 8 falla al borrar por filtro en system"
+    },
+    "response": {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": 500,
+          "message": "Call to undefined method Illuminate\\Database\\Query\\Builder::deleteByFilter()"
+        }
+      }
+    }
+  }
+]

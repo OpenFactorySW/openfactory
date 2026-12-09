@@ -1,8 +1,11 @@
 import {
-  BadRequestException, BaseRestResource, checkPassword, InternalServerErrorException, NotFoundException, UnauthorizedException,
+  BadRequestException, BaseRestResource, checkPassword, InternalServerErrorException, NotFoundException, ServiceUnavailableException, UnauthorizedException,
   getAppIdByApiKey, hashPassword, nowString, setSessionData, toBool, verifyCredentials,
   type HandlerContext, type Row, type SessionContext,
 } from '@openfactory/core';
+import {
+  CONFIRM_URLS, absoluteUrl, emailSettings, generateConfirmationCode, getEmailService, getEmailTemplate, textFromHtml,
+} from '../email.ts';
 
 /**
  * Inicio de sesión como Session::authenticate + setUserInfoWithJWT de df-core:
@@ -219,8 +222,41 @@ export class UserPasswordResource extends BaseRestResource {
     if (!user) throw new NotFoundException('The supplied email was not found in the system.');
     this.isAllowed(user);
     if (user.security_question) return { security_question: user.security_question };
-    // El envío del correo de restablecimiento llega con el servicio de email (fase 3).
+    // Si no hay pregunta de seguridad, se manda un código por correo.
+    user.confirm_code = generateConfirmationCode();
+    await this.ctx.db('user').where('id', user.id).update({ confirm_code: user.confirm_code, last_modified_date: nowString() });
+    if (await this.sendPasswordResetEmail(user)) return { success: true };
     throw new InternalServerErrorException('No security question found or email confirmation available for this user. Please contact your administrator.');
+  }
+
+  /** UserPasswordResource::sendPasswordResetEmail de df-system. */
+  private async sendPasswordResetEmail(user: Row): Promise<boolean> {
+    const cfg = await emailSettings(this.ctx, this.service.info.name === 'system' ? 'system' : 'user');
+    if (!cfg.password_email_service_id) return false;
+    try {
+      const emailService = await getEmailService(this.ctx, cfg.password_email_service_id);
+      let data: Row = {};
+      if (cfg.password_email_template_id) {
+        const t = await getEmailTemplate(this.ctx, cfg.password_email_template_id);
+        if (!t) throw new NotFoundException(`Email Template id '${cfg.password_email_template_id}' not found`);
+        data = t;
+      }
+      if (!Object.keys(data).length) throw new ServiceUnavailableException('No data found in default email template for password reset.');
+      const email = String(user.email);
+      Object.assign(data, {
+        to: email, content_header: 'Password Reset', first_name: user.first_name ?? null, last_name: user.last_name ?? null,
+        name: user.name ?? null, phone: user.phone ?? null, email,
+        link: `${absoluteUrl(this.ctx, CONFIRM_URLS.reset())}?code=${user.confirm_code}&email=${email}&username=${user.username ?? ''}&admin=${toBool(user.is_sys_admin) ? '1' : ''}`,
+        confirm_code: user.confirm_code,
+      });
+      const html = (data.body_html as string | null) ?? null;
+      let text = (data.body_text as string | null) ?? null;
+      if (!text && html) text = textFromHtml(html);
+      await emailService.sendEmail(this.ctx, data, text, html);
+      return true;
+    } catch (e) {
+      throw new InternalServerErrorException(`Error processing password reset.\n${(e as Error).message}`);
+    }
   }
 
   private async byCode(email: string | undefined, code: string, newPassword: string | undefined, doLogin: boolean): Promise<Row> {

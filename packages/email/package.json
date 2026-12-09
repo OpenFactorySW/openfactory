@@ -1,0 +1,14 @@
+{
+  "name": "@openfactory/email",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-ses": "^3.1187.0",
+    "@openfactory/core": "workspace:*",
+    "@openfactory/system": "workspace:*",
+    "nodemailer": "^10.6.5"
+  }
+}
