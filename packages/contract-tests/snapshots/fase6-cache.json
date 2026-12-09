@@ -1,0 +1,1024 @@
+[
+  {
+    "case": {
+      "name": "crear servicio lc",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "lc",
+            "label": "Lc",
+            "type": "cache_local",
+            "is_active": true,
+            "config": {
+              "store": "file",
+              "default_ttl": 10
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 8
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "crear servicio rc",
+      "method": "POST",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "body": {
+        "resource": [
+          {
+            "name": "rc",
+            "label": "Rc",
+            "type": "cache_redis",
+            "is_active": true,
+            "config": {
+              "host": "127.0.0.1",
+              "port": 6379,
+              "password": "secreta",
+              "database_index": 3,
+              "default_ttl": 10
+            }
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "resource": [
+          {
+            "id": 9
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "leer servicio redis",
+      "method": "GET",
+      "path": "/api/v2/system/service",
+      "auth": "admin",
+      "query": {
+        "filter": "name='rc'"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "resource": [
+          {
+            "id": 9,
+            "name": "rc",
+            "label": "Rc",
+            "description": null,
+            "is_active": true,
+            "type": "cache_redis",
+            "mutable": true,
+            "deletable": true,
+            "created_date": "2026-12-09 18:29:13",
+            "last_modified_date": "2026-12-09 18:29:13",
+            "created_by_id": 1,
+            "last_modified_by_id": null,
+            "config": {
+              "service_id": 9,
+              "host": "127.0.0.1",
+              "port": 6379,
+              "password": "**********",
+              "database_index": 3,
+              "default_ttl": 10,
+              "options": null
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc raiz sin clave",
+      "method": "GET",
+      "path": "/api/v2/lc",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No key/resource provide. Please provide a cache key to retrieve.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc crear texto",
+      "method": "POST",
+      "path": "/api/v2/lc/saludo",
+      "auth": "admin",
+      "raw": "hola mundo",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "saludo": "hola mundo"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc leer texto",
+      "method": "GET",
+      "path": "/api/v2/lc/saludo",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": "hola mundo"
+    }
+  },
+  {
+    "case": {
+      "name": "lc crear repetida",
+      "method": "POST",
+      "path": "/api/v2/lc/saludo",
+      "auth": "admin",
+      "raw": "otra",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Key &#039;saludo&#039; already exists in cache. Use PUT to update existing key.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc poner numero json",
+      "method": "PUT",
+      "path": "/api/v2/lc/num",
+      "auth": "admin",
+      "raw": "123",
+      "contentType": "application/json"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "num": "123"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc leer numero",
+      "method": "GET",
+      "path": "/api/v2/lc/num",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": "123"
+    }
+  },
+  {
+    "case": {
+      "name": "lc poner varias",
+      "method": "PUT",
+      "path": "/api/v2/lc",
+      "auth": "admin",
+      "body": {
+        "a": 1,
+        "b": {
+          "x": [
+            1,
+            2
+          ],
+          "y": "z"
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc leer a",
+      "method": "GET",
+      "path": "/api/v2/lc/a",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": 1
+    }
+  },
+  {
+    "case": {
+      "name": "lc leer b",
+      "method": "GET",
+      "path": "/api/v2/lc/b",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "x": [
+          1,
+          2
+        ],
+        "y": "z"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc crear varias repetidas",
+      "method": "POST",
+      "path": "/api/v2/lc",
+      "auth": "admin",
+      "body": {
+        "a": 2,
+        "c": 3
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Nothing was stored in cache. One or more key(s) already exists (a)",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc crear varias",
+      "method": "POST",
+      "path": "/api/v2/lc",
+      "auth": "admin",
+      "body": {
+        "c": 3,
+        "d": "cuatro"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc crear anidada",
+      "method": "POST",
+      "path": "/api/v2/lc/sub/clave",
+      "auth": "admin",
+      "body": {
+        "v": true
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "sub.clave": {
+          "v": true
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc leer anidada",
+      "method": "GET",
+      "path": "/api/v2/lc/sub/clave",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "v": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc leer anidada con punto",
+      "method": "GET",
+      "path": "/api/v2/lc/sub.clave",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "v": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc inexistente",
+      "method": "GET",
+      "path": "/api/v2/lc/nada",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "No value found for key &#039;nada&#039;.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc inexistente con default",
+      "method": "GET",
+      "path": "/api/v2/lc/nada",
+      "auth": "admin",
+      "query": {
+        "default": "valor"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": "valor"
+    }
+  },
+  {
+    "case": {
+      "name": "lc leer y borrar",
+      "method": "GET",
+      "path": "/api/v2/lc/saludo",
+      "auth": "admin",
+      "query": {
+        "clear": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": "hola mundo"
+    }
+  },
+  {
+    "case": {
+      "name": "lc borrada por clear",
+      "method": "GET",
+      "path": "/api/v2/lc/saludo",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "No value found for key &#039;saludo&#039;.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc patch",
+      "method": "PATCH",
+      "path": "/api/v2/lc/b",
+      "auth": "admin",
+      "body": {
+        "y": 1
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "b": {
+          "y": 1
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc leer patch",
+      "method": "GET",
+      "path": "/api/v2/lc/b",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "y": 1
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc poner vacio",
+      "method": "PUT",
+      "path": "/api/v2/lc/vacio",
+      "auth": "admin",
+      "raw": "",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No value/payload provided to store in cache.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc poner para siempre",
+      "method": "PUT",
+      "path": "/api/v2/lc/fija",
+      "auth": "admin",
+      "query": {
+        "forever": "true"
+      },
+      "raw": "fija",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "fija": "fija"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc leer para siempre",
+      "method": "GET",
+      "path": "/api/v2/lc/fija",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": "fija"
+    }
+  },
+  {
+    "case": {
+      "name": "lc borrar",
+      "method": "DELETE",
+      "path": "/api/v2/lc/a",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc borrar inexistente",
+      "method": "DELETE",
+      "path": "/api/v2/lc/a",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": false
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc borrar sin clave",
+      "method": "DELETE",
+      "path": "/api/v2/lc",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No key/resource provide. Please provide a cache key to delete.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "lc leer borrada",
+      "method": "GET",
+      "path": "/api/v2/lc/a",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "No value found for key &#039;a&#039;.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc raiz sin clave",
+      "method": "GET",
+      "path": "/api/v2/rc",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No key/resource provide. Please provide a cache key to retrieve.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc crear texto",
+      "method": "POST",
+      "path": "/api/v2/rc/saludo",
+      "auth": "admin",
+      "raw": "hola mundo",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "saludo": "hola mundo"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc leer texto",
+      "method": "GET",
+      "path": "/api/v2/rc/saludo",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": "hola mundo"
+    }
+  },
+  {
+    "case": {
+      "name": "rc crear repetida",
+      "method": "POST",
+      "path": "/api/v2/rc/saludo",
+      "auth": "admin",
+      "raw": "otra",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Key &#039;saludo&#039; already exists in cache. Use PUT to update existing key.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc poner numero json",
+      "method": "PUT",
+      "path": "/api/v2/rc/num",
+      "auth": "admin",
+      "raw": "123",
+      "contentType": "application/json"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "num": "123"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc leer numero",
+      "method": "GET",
+      "path": "/api/v2/rc/num",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": "123"
+    }
+  },
+  {
+    "case": {
+      "name": "rc poner varias",
+      "method": "PUT",
+      "path": "/api/v2/rc",
+      "auth": "admin",
+      "body": {
+        "a": 1,
+        "b": {
+          "x": [
+            1,
+            2
+          ],
+          "y": "z"
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc leer a",
+      "method": "GET",
+      "path": "/api/v2/rc/a",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": "1"
+    }
+  },
+  {
+    "case": {
+      "name": "rc leer b",
+      "method": "GET",
+      "path": "/api/v2/rc/b",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "x": [
+          1,
+          2
+        ],
+        "y": "z"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc crear varias repetidas",
+      "method": "POST",
+      "path": "/api/v2/rc",
+      "auth": "admin",
+      "body": {
+        "a": 2,
+        "c": 3
+      }
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "Nothing was stored in cache. One or more key(s) already exists (a)",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc crear varias",
+      "method": "POST",
+      "path": "/api/v2/rc",
+      "auth": "admin",
+      "body": {
+        "c": 3,
+        "d": "cuatro"
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc crear anidada",
+      "method": "POST",
+      "path": "/api/v2/rc/sub/clave",
+      "auth": "admin",
+      "body": {
+        "v": true
+      }
+    },
+    "response": {
+      "status": 201,
+      "body": {
+        "sub.clave": {
+          "v": true
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc leer anidada",
+      "method": "GET",
+      "path": "/api/v2/rc/sub/clave",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "v": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc leer anidada con punto",
+      "method": "GET",
+      "path": "/api/v2/rc/sub.clave",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "v": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc inexistente",
+      "method": "GET",
+      "path": "/api/v2/rc/nada",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "No value found for key &#039;nada&#039;.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc inexistente con default",
+      "method": "GET",
+      "path": "/api/v2/rc/nada",
+      "auth": "admin",
+      "query": {
+        "default": "valor"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": "valor"
+    }
+  },
+  {
+    "case": {
+      "name": "rc leer y borrar",
+      "method": "GET",
+      "path": "/api/v2/rc/saludo",
+      "auth": "admin",
+      "query": {
+        "clear": "true"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": "hola mundo"
+    }
+  },
+  {
+    "case": {
+      "name": "rc borrada por clear",
+      "method": "GET",
+      "path": "/api/v2/rc/saludo",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "No value found for key &#039;saludo&#039;.",
+          "status_code": 404
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc patch",
+      "method": "PATCH",
+      "path": "/api/v2/rc/b",
+      "auth": "admin",
+      "body": {
+        "y": 1
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "b": {
+          "y": 1
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc leer patch",
+      "method": "GET",
+      "path": "/api/v2/rc/b",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "y": 1
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc poner vacio",
+      "method": "PUT",
+      "path": "/api/v2/rc/vacio",
+      "auth": "admin",
+      "raw": "",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No value/payload provided to store in cache.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc poner para siempre",
+      "method": "PUT",
+      "path": "/api/v2/rc/fija",
+      "auth": "admin",
+      "query": {
+        "forever": "true"
+      },
+      "raw": "fija",
+      "contentType": "text/plain"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "fija": "fija"
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc leer para siempre",
+      "method": "GET",
+      "path": "/api/v2/rc/fija",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": "fija"
+    }
+  },
+  {
+    "case": {
+      "name": "rc borrar",
+      "method": "DELETE",
+      "path": "/api/v2/rc/a",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc borrar inexistente",
+      "method": "DELETE",
+      "path": "/api/v2/rc/a",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": false
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc borrar sin clave",
+      "method": "DELETE",
+      "path": "/api/v2/rc",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": 400,
+          "context": null,
+          "message": "No key/resource provide. Please provide a cache key to delete.",
+          "status_code": 400
+        }
+      }
+    }
+  },
+  {
+    "case": {
+      "name": "rc leer borrada",
+      "method": "GET",
+      "path": "/api/v2/rc/a",
+      "auth": "admin"
+    },
+    "response": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "context": null,
+          "message": "No value found for key &#039;a&#039;.",
+          "status_code": 404
+        }
+      }
+    }
+  }
+]

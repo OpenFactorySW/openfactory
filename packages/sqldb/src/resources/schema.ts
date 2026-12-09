@@ -1,4 +1,4 @@
-import { ApiOptions, BadRequestException, NotFoundException, type Row } from '@openfactory/core';
+import { ApiOptions, BadRequestException, NotFoundException, ServiceCache, type Row } from '@openfactory/core';
 import { Ddl } from '../ddl.ts';
 import { splitList } from '../records.ts';
 import type { TableSchema } from '../types.ts';
@@ -91,6 +91,13 @@ export class SchemaResource extends SqlResource {
       conn.schema.refresh();
     }
     return existing?.name ?? name;
+  }
+
+  /** Los cambios de esquema vacían la caché de lecturas del servicio (DbSchemaResource::flush). */
+  protected async processRequest(): Promise<unknown> {
+    const r = await super.processRequest();
+    if (this.action !== 'GET') await new ServiceCache(this.ctx.platform, this.service.info.name).flush().catch(() => undefined);
+    return r;
   }
 
   protected async handlePOST(): Promise<unknown> {

@@ -272,7 +272,23 @@ export function formatResponse(
   if (reformatted !== false) return { body: reformatted, contentType, status, headers };
   if (status >= 400) return { body: JSON.stringify(content ?? null), contentType: contentType || 'application/json', status, headers };
   return {
-    body: 'Content in response can not be resolved to acceptable content type. Original content: ' + JSON.stringify(content),
+    body: 'Content in response can not be resolved to acceptable content type. Original content: ' + printR(content),
     contentType: contentType || 'text/plain', status: 400, headers,
   };
+}
+
+/** print_r de PHP (DreamFactory lo usa en el error de Accept no soportado). */
+export function printR(v: unknown, indent = 0): string {
+  if (v !== null && typeof v === 'object' && !Buffer.isBuffer(v)) {
+    const pad = ' '.repeat(indent);
+    let out = `Array\n${pad}(\n`;
+    for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+      const nested = x !== null && typeof x === 'object' && !Buffer.isBuffer(x);
+      out += `${pad}    [${k}] => ${printR(x, indent + 8)}${nested ? '\n' : '\n'}`;
+    }
+    return out + `${pad})\n`;
+  }
+  if (v === true) return '1';
+  if (v === false || v === null || v === undefined) return '';
+  return Buffer.isBuffer(v) ? v.toString('utf8') : String(v);
 }

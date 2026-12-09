@@ -9,7 +9,7 @@ import type { SessionContext } from './session.ts';
 import { toBool } from './model.ts';
 import Busboy from 'busboy';
 import { Readable } from 'node:stream';
-import { csvToArray, formatResponse, xmlPayload } from './formats.ts';
+import { csvToArray, formatResponse, printR, xmlPayload, xmlToArray } from './formats.ts';
 import type { UploadedFile } from './request.ts';
 
 interface RawRequest { rawBody?: Buffer; uploadedFiles?: Record<string, UploadedFile[]> }
@@ -67,6 +67,39 @@ function parseMultipart(req: FastifyRequest, buf: Buffer): Promise<{ fields: Rec
   });
 }
 
+/**
+ * Negociación de una respuesta remota (texto, XML, CSV, HTML...) contra Accept.
+ * Devuelve null si el contenido se manda tal cual.
+ */
+function negotiateRemote(res: ServiceResponse, accept: string | undefined, wrapper: string): { body: string | Buffer; contentType: string; status: number } | null {
+  const ct = (res.contentType || '').split(';')[0].trim().toLowerCase();
+  const accepts = (accept ?? '').split(',').map((a) => a.split(';')[0].trim().toLowerCase()).filter(Boolean);
+  if (!accepts.length || accepts.includes('*/*') || accepts.includes(ct) || ct === 'text/plain') return null;
+  const content = typeof res.content === 'string' ? res.content : res.content == null ? '' : JSON.stringify(res.content);
+  let data: unknown;
+  if (ct.includes('xml')) {
+    // Como simplexml: el elemento raíz no aparece en el resultado.
+    const x = xmlToArray(content);
+    const keys = x ? Object.keys(x) : [];
+    data = x && keys.length === 1 ? x[keys[0]] : x;
+    // jsonEncode de DataFormatter usa JSON_NUMERIC_CHECK: los textos numéricos salen como números.
+    const numeric = (v: unknown): unknown => {
+      if (typeof v === 'string' && /^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(v.trim())) return Number(v);
+      if (Array.isArray(v)) return v.map(numeric);
+      if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, numeric(x)]));
+      return v;
+    };
+    data = numeric(data);
+  }
+  else if (ct === 'text/csv') data = csvToArray(content);
+  if (data !== undefined && data !== null) {
+    const f = formatResponse(data, res.status, accepts.join(','), undefined, wrapper);
+    return { body: f.body, contentType: f.contentType, status: f.status };
+  }
+  if (res.status >= 400) return null;
+  return { body: `Content in response can not be resolved to acceptable content type. Original content: ${printR(content)}`, contentType: accepts[0], status: 400 };
+}
+
 const VERBS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'];
 const AUTH_APIS = ['user/session', 'system/admin/session'];
 
@@ -119,6 +152,15 @@ export async function createHttpServer(platform: Platform, opts: HttpOptions = {
       for (const [k, v] of Object.entries(f.headers)) reply.header(k, v);
       reply.header('content-type', f.contentType.startsWith('text/') ? `${f.contentType}; charset=UTF-8` : f.contentType);
       return reply.send(req.method === 'HEAD' ? '' : f.body);
+    }
+    if (res.negotiate && !Buffer.isBuffer(res.content) && !isStream(res.content)) {
+      const q = flatQuery(req.query);
+      const n = negotiateRemote(res, q.accept ?? header(req, 'Accept'), platform.config.resourcesWrapper);
+      if (n) {
+        reply.status(n.status);
+        reply.header('content-type', n.contentType.startsWith('text/') ? `${n.contentType}; charset=UTF-8` : n.contentType);
+        return reply.send(req.method === 'HEAD' ? '' : n.body);
+      }
     }
     reply.status(res.status);
     if (res.contentType) reply.header('content-type', res.contentType);
