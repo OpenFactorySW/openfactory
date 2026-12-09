@@ -5,7 +5,7 @@ const VOLATILE = new Set([
 ]);
 
 /** Fecha y hora generadas por el servidor (timestamp_on_create/update): cambian en cada ejecución. */
-const DATETIME = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d+)?Z?$/;
+const DATETIME = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/;
 /** Fechas HTTP (last_modified de archivos): "Wed, 09 Dec 2026 07:11:43 GMT". */
 const HTTPDATE = /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/;
 
@@ -27,6 +27,8 @@ export function normalize(value: unknown, key = ''): unknown {
       .replace(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/g, '<datetime>')
       // nombres con fecha u hora (exportes de paquetes, tablas de import CSV)
       .replace(/\d{4}-\d{2}-\d{2}_\d{2}\.\d{2}\.\d{2}/g, '<stamp>').replace(/import_\d{10}/g, 'import_<stamp>')
+      // ObjectId de MongoDB
+      .replace(/\b[0-9a-f]{24}\b/g, '<oid>')
       // state aleatorio de OAuth (Str::random(40)).
       .replace(/state=[A-Za-z0-9]{40}/g, 'state=<state>');
   }

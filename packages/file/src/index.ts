@@ -15,6 +15,7 @@ export * from './util.ts';
 export * from './service.ts';
 export * from './drivers/types.ts';
 export { LocalFileSystem } from './drivers/local.ts';
+export { RemoteFileSystem, type BlobStore } from './drivers/remote.ts';
 
 /** Carpeta de almacenamiento de la instancia (df.storage_path). */
 export function storagePath(): string {
