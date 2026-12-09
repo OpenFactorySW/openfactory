@@ -13,6 +13,7 @@
     "@openfactory/file": "workspace:*",
     "@openfactory/sqldb": "workspace:*",
     "@openfactory/system": "workspace:*",
+    "cassandra-driver": "^4.10.0",
     "mongodb": "^7.10.0"
   }
 }
