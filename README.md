@@ -11,6 +11,7 @@ No usa código de los paquetes propietarios de DreamFactory. Los conectores prop
 | Ruta única `/api/{v}/{servicio}/{recurso}`, override de verbo, CORS | Listo |
 | Autenticación: API key, JWT (compatible con tymon/jwt-auth), Basic, script token | Listo |
 | Permisos por rol y verbo, excepciones de acceso, mensajes idénticos a DF | Listo |
+| Servicio `api_docs` (OpenAPI 3 por servicio) y la pantalla API Docs (df-api-docs-ui) | Listo |
 | Servicio `user`: login, perfil y contraseña de usuarios (registro abierto pendiente) | Listo |
 | Servicio `system`: admin, user, app, role, service, service_type, cors, lookup, email_template, custom, environment, cache, event, script_type, constant | Listo |
 | Login de admin, refresh, logout, perfil y cambio de contraseña | Listo |
