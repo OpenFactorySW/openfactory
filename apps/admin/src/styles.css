@@ -1,0 +1,9 @@
+html, body, #root { height: 100%; margin: 0; }
+body { background: #f5f7f7; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 600; font-size: 17px; padding: 16px 20px; }
+.brand img { width: 28px; height: 28px; }
+.login-wrap { min-height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.muted { color: #8c8c8c; }
+.full-height { height: calc(100vh - 160px); }

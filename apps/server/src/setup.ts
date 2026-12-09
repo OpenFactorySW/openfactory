@@ -1,5 +1,5 @@
 import type { FastifyInstance } from '@openfactory/core';
-import { ADMIN_APP_URL, hasAdminApp } from './static.ts';
+import { adminAppUrl, hasAdminApp } from './static.ts';
 import { BadRequestException, ForbiddenException, escapeHtml, hashPassword, nowString, type Platform } from '@openfactory/core';
 
 /** ¿Ya existe al menos un administrador? */
@@ -71,7 +71,7 @@ export function registerSetupRoutes(app: FastifyInstance, platform: Platform): v
   app.get('/', async (_req, reply) => {
     if (!(await hasAdmin(platform))) return reply.redirect('/setup');
     // Igual que DreamFactory: la raíz abre la app de administración.
-    if (hasAdminApp()) return reply.redirect(ADMIN_APP_URL);
+    if (hasAdminApp()) return reply.redirect(adminAppUrl());
     return reply.send({ name: 'OpenFactory', api: '/api/v2', status: '/status' });
   });
 }
