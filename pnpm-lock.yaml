@@ -58,6 +58,9 @@ importers:
       '@openfactory/file':
         specifier: workspace:*
         version: link:../../packages/file
+      '@openfactory/ldap':
+        specifier: workspace:*
+        version: link:../../packages/ldap
       '@openfactory/nosql':
         specifier: workspace:*
         version: link:../../packages/nosql
@@ -186,6 +189,18 @@ importers:
       '@types/ssh2-sftp-client':
         specifier: ^9.0.6
         version: 9.0.6
+
+  packages/ldap:
+    dependencies:
+      '@openfactory/core':
+        specifier: workspace:*
+        version: link:../core
+      '@openfactory/system':
+        specifier: workspace:*
+        version: link:../system
+      ldapts:
+        specifier: ^9.3.6
+        version: 9.3.6
 
   packages/nosql:
     dependencies:
@@ -1553,6 +1568,10 @@ packages:
   layerr@3.0.0:
     resolution: {integrity: sha512-tv754Ki2dXpPVApOrjTyRo4/QegVb9eVFq4mjqp4+NM5NaX7syQvN5BBNfV/ZpAHCEHV24XdUVrBAoka4jt3pA==}
 
+  ldapts@9.3.6:
+    resolution: {integrity: sha512-ioiqQpJbirNCI7KOEsJbfV5t84Fi95rpcwZxwRrEUWNWDixKAbB5l8yx1LN70VnnHCNuw4GPbAxSvIOcjfR4og==}
+    engines: {node: '>=22'}
+
   light-my-request@6.8.1:
     resolution: {integrity: sha512-20biUK0HAIPG9BZOK3/4s8uVAkAoi1+qW55lciHZCR0puTWipBgyMPEUjqXDWLjsZeqfO6DGsuwW5eyfsTGtyg==}
 
@@ -2025,6 +2044,9 @@ packages:
   streamsearch@1.1.0:
     resolution: {integrity: sha512-Mcc5wHehp9aXz1ax6bZUyY5afg9u2rv5cqQI3mRrYkGC8rW2hM02jWuwjtL++LS5qinSyhj2QfLyNsuc+VsExg==}
     engines: {node: '>=10.0.0'}
+
+  strict-event-emitter-types@2.0.0:
+    resolution: {integrity: sha512-Nk/brWYpD85WlOgzw5h173aci0Teyv8YdIAEtV+N88nDB0dLlazZyJMIsN6eo1/AR61l+p6CJTG1JIyFaoNEEA==}
 
   string_decoder@1.4.0:
     resolution: {integrity: sha512-r8azg21Y67ckRmeG0hHol5CeDXMs4ZFkFT6eXMO39hX7khvJcopBcYTCeWZ0rQXkMoPh8lVdbjmsOMGL8krxRQ==}
@@ -3557,6 +3579,10 @@ snapshots:
 
   layerr@3.0.0: {}
 
+  ldapts@9.3.6:
+    dependencies:
+      strict-event-emitter-types: 2.0.0
+
   light-my-request@6.8.1:
     dependencies:
       '@fastify/deepmerge': 3.2.4
@@ -3962,6 +3988,8 @@ snapshots:
   std-env@4.3.0: {}
 
   streamsearch@1.1.0: {}
+
+  strict-event-emitter-types@2.0.0: {}
 
   string_decoder@1.4.0:
     dependencies:

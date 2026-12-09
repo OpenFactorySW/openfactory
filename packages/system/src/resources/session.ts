@@ -23,6 +23,12 @@ export async function login(
   return true;
 }
 
+/** Servicio AD/LDAP con login por usuario y contraseña (lo implementa @openfactory/ldap). */
+interface LdapLogin { handleLogin(ctx: HandlerContext, credentials: { username?: unknown; password?: unknown }, remember: boolean): Promise<unknown> }
+function isLdapLogin(svc: unknown): svc is LdapLogin {
+  return !!svc && typeof (svc as { handleLogin?: unknown }).handleLogin === 'function';
+}
+
 export async function startSession(ctx: HandlerContext, userId: number, email: string, remember: boolean, appId: number | null): Promise<void> {
   const { platform } = ctx;
   const forever = remember && platform.config.allowForeverSessions;
@@ -114,7 +120,10 @@ export class UserSessionResource extends BaseRestResource {
       if (group === ServiceTypeGroups.OAUTH && isOAuthLogin(svc)) {
         return this.request.paramBool('oauth_callback') ? svc.oauthCallback(this.ctx, this.request) : svc.oauthLogin(this.ctx, this.request);
       }
-      if (group === ServiceTypeGroups.LDAP) throw new NotImplementedException('AD/LDAP login is not available yet in OpenFactory.');
+      if (group === ServiceTypeGroups.LDAP && isLdapLogin(svc)) {
+        const payload = this.getPayload<Row>();
+        return svc.handleLogin(this.ctx, { username: payload.username, password: payload.password }, toBool(payload.remember_me));
+      }
       throw new BadRequestException('Invalid login service provided. Please use an OAuth or AD/Ldap service.');
     }
     const payload = this.getPayload<Row>();

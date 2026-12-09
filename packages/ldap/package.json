@@ -1,0 +1,13 @@
+{
+  "name": "@openfactory/ldap",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@openfactory/core": "workspace:*",
+    "@openfactory/system": "workspace:*",
+    "ldapts": "^9.3.6"
+  }
+}

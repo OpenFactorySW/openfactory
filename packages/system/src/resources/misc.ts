@@ -124,6 +124,17 @@ async function oauthLoginServices(ctx: HandlerContext): Promise<Row[]> {
   return out;
 }
 
+/** Servicios AD/LDAP activos (Environment::getAdLdapServices). */
+async function ldapLoginServices(ctx: HandlerContext): Promise<Row[]> {
+  const types = ctx.platform.services.getServiceTypes(ServiceTypeGroups.LDAP).map((t) => t.name);
+  if (!types.length) return [];
+  const rows = (await ctx.db('service').select('name', 'type', 'label').whereIn('type', types).where('is_active', 1).orderBy('id')) as Row[];
+  return rows.map((l) => ({
+    path: `user/session?service=${String(l.name).toLowerCase()}`, name: l.name, label: l.label, verb: 'POST',
+    payload: { username: 'string', password: 'string', service: l.name, remember_me: 'bool' },
+  }));
+}
+
 /** system/environment: lo que necesita la pantalla de login y, para admins, datos de la plataforma. */
 export class EnvironmentResource extends BaseRestResource {
   protected async handleGET(): Promise<unknown> {
@@ -143,7 +154,7 @@ export class EnvironmentResource extends BaseRestResource {
       authentication: {
         admin: { path: 'system/admin/session', verb: 'POST', payload },
         user: { path: 'user/session', verb: 'POST', payload },
-        oauth: await oauthLoginServices(this.ctx), adldap: [], saml: [],
+        oauth: await oauthLoginServices(this.ctx), adldap: await ldapLoginServices(this.ctx), saml: [],
         allow_open_registration: openReg,
         open_reg_email_service_id: openRegEmail,
         allow_forever_sessions: cfg.allowForeverSessions,
