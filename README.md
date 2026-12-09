@@ -2,9 +2,9 @@
 
 Reimplementación de DreamFactory 2.14.2 en Node.js y TypeScript. Mantiene la API REST `/api/v2`, el esquema de la base de sistema (54 tablas), el formato de errores y las sesiones JWT, de modo que los clientes y la app de administración existentes puedan seguir funcionando.
 
-No usa código de los paquetes propietarios de DreamFactory. Los conectores propietarios (SQL Server, Oracle, DB2, Informix, SQL Anywhere, MemSQL) y SOAP se escribieron desde cero; Firebird toma la lectura del catálogo de df-firebird (Apache-2.0). Caché, servicios web HTTP y OAuth siguen el comportamiento de df-cache, df-rws y df-oauth (Apache-2.0), reescritos en TypeScript.
+No usa código de los paquetes propietarios de DreamFactory. Los conectores propietarios (SQL Server, Oracle, DB2, Informix, SQL Anywhere, MemSQL) y SOAP se escribieron desde cero; Firebird toma la lectura del catálogo de df-firebird (Apache-2.0). Caché, servicios web HTTP, OAuth y NoSQL siguen el comportamiento de df-cache, df-rws, df-oauth, df-mongodb, df-couchdb, df-aws, df-azure, df-cassandra y df-couchbase (Apache-2.0), reescritos en TypeScript. LDAP y Active Directory (df-adldap es propietario) se escribieron desde cero.
 
-## Estado: fase 6
+## Estado: fase 7
 
 | Pieza | Estado |
 |---|---|
@@ -33,7 +33,9 @@ No usa código de los paquetes propietarios de DreamFactory. Los conectores prop
 | Caché: servicios `cache_local`, `cache_redis` y `cache_memcached`; caché de respuestas en SQL, scripts y servicios web (`cache_enabled`, `cache_ttl`) | Listo |
 | Servicios web remotos: HTTP (`rws`) con parámetros, encabezados, opciones cURL, proxy, enlaces y documento OpenAPI; SOAP (`soap`) con WSDL, WSSE, Basic y encabezados SOAP | Listo |
 | OAuth: `oauth_github`, `oauth_google`, `oauth_facebook`, `oauth_linkedin`, `oauth_microsoft-live`, `oauth_bitbucket` y `oauth_twitter`; login por redirección, callback, `sso` y botones en la pantalla de login | Listo |
-| Scripts guardados en Git (GitHub, GitLab, Bitbucket), LDAP/AD, SAML y NoSQL | Fases siguientes |
+| NoSQL: `mongodb` (con GridFS como servicio de archivos `gridfs`), `couchdb`, `aws_dynamodb`, `azure_table`, `azure_documentdb`, `cassandra` y `couchbase` | Listo |
+| Login con LDAP (`ldap`) y Active Directory (`adldap`): usuarios sombra, rol por grupo, búsqueda de usuarios y grupos | Listo |
+| Scripts guardados en Git (GitHub, GitLab, Bitbucket) y SAML | Fases siguientes |
 
 Prueba de contrato contra la instancia PHP de referencia:
 
@@ -52,6 +54,10 @@ Prueba de contrato contra la instancia PHP de referencia:
 | fase6 servicios web HTTP (`rws`, contra un servidor HTTP simulado) | 36 de 38 | 2: DF 2.14 no toma `base_url` del documento OpenAPI |
 | fase6 OAuth (configuración, redirecciones, errores, environment) | 26 de 27 | 1: LinkedIn retiró los permisos que pide DF |
 | fase6 formatos XML y CSV | 20 de 21 | 1: XML mal formado (DF responde 500 "Server Error") |
+| fase7 MongoDB | 96 de 96 | |
+| fase7 GridFS | 32 de 32 | |
+| fase7 CouchDB | 68 de 76 | 8: operaciones en lote y PUT por id fallan en DF contra CouchDB 2+ (ver fase 7) |
+| fase7 DynamoDB (DynamoDB Local) | 84 de 90 | 6: offset, borrado por ids con campos, vaciar tabla y mensajes de error de AWS (DF falla) |
 
 Azure Blob se revisó solo con el compilador, no contra un servidor Azure o Azurite. Los paquetes que exporta OpenFactory se importan en DreamFactory 2.14 y al revés (se probó en ambos sentidos); el manifiesto declara `df_version` 2.14.2.
 
@@ -76,6 +82,55 @@ Notas por motor:
 - **Oracle**: modo Thin de oracledb; la conexión acepta `service_name`, `sid` o un descriptor `tns`.
 - **SQL Anywhere**: instalar `sqlanywhere` con `pnpm --filter @openfactory/sqldb add sqlanywhere`; necesita las bibliotecas cliente de SAP en el equipo.
 - Después de actualizar, correr `pnpm install` para traer tedious, oracledb y node-firebird.
+
+## Fase 7: NoSQL y LDAP/AD
+
+Después de actualizar, correr `pnpm install` (agrega mongodb, @aws-sdk/client-dynamodb, @azure/data-tables, @azure/cosmos, cassandra-driver, couchbase y ldapts).
+
+### Conectores NoSQL
+
+Todos publican `_schema` y `_table` con la misma API que DreamFactory (filtros, `fields`, `limit`/`offset`, `ids`, lotes con `rollback`/`continue`, `allow_upsert`, `max_records` y caché de respuestas).
+
+| Tipo | Tabla | Id | Cómo se probó |
+|---|---|---|---|
+| `mongodb` | colección | `_id` (ObjectId) | Contrato contra DF con MongoDB 7 |
+| `gridfs` (servicio de archivos) | bucket GridFS | ruta | Contrato contra DF |
+| `couchdb` | base de datos | `_id` y `_rev` | Contrato contra DF con CouchDB 3 |
+| `aws_dynamodb` | tabla | clave hash (y de rango) | Contrato contra DF con DynamoDB Local |
+| `azure_table` | tabla | `PartitionKey` + `RowKey` | `scripts/smoke-azure-table.sh` contra Azurite (13 pruebas) |
+| `azure_documentdb` | contenedor | `id` | `scripts/smoke-documentdb.sh` contra el emulador de Cosmos DB (11 pruebas) |
+| `cassandra` | tabla del keyspace | clave primaria real | `scripts/smoke-cassandra.sh` contra Cassandra 4.1 (11 pruebas) |
+| `couchbase` | bucket | `_id` (clave del documento) | `scripts/smoke-couchbase.sh` contra Couchbase 7.6 Community (11 pruebas) |
+
+Azure Table, DocumentDB, Cassandra y Couchbase no se compararon contra DreamFactory: su SDK de PHP para Azure Table usa AtomPub (Azurite ya no lo acepta), el GET de DocumentDB está roto en DF 2.14.2, y Cassandra y Couchbase necesitan extensiones de PHP que no existen para PHP 8. Se siguió el código de df-azure, df-cassandra y df-couchbase y se probó cada conector contra el motor real.
+
+Configuración que hay que revisar:
+
+- **DynamoDB**: `region` es obligatoria. Para DynamoDB Local u otro endpoint, `AWS_ENDPOINT_URL_DYNAMODB=http://host:8000`.
+- **Azure Table**: para Azurite u otro endpoint, `AZURE_TABLE_ENDPOINT=http://host:10002/devstoreaccount1`. El nombre y la clave de la cuenta se guardan cifrados, como en DF (también en `azure_blob`).
+- **Azure DocumentDB**: `uri`, `key` y `database` (la base debe existir). Los contenedores nuevos usan `/id` como clave de partición salvo que `native.partitionKey` diga otra.
+- **Cassandra**: `hosts`, `keyspace` (debe existir) y `options.local_data_center` si el datacenter no se llama `datacenter1` (o `CASSANDRA_LOCAL_DC`). TLS con `options.ssl`, `server_cert_path`, `client_cert_path`, `private_key_path` y `key_pass_phrase`.
+- **Couchbase**: `host`, `username` y `password` de un usuario con permisos de bucket. El puerto 8091 (el de DF) se ignora y el SDK conecta por los puertos estándar; los servicios `kv`, `n1ql` e `index` deben estar activos.
+
+### LDAP y Active Directory
+
+Servicios `ldap` y `adldap` (grupo LDAP del catálogo). Configuración en `service.config`: `host` (`ldap://` o `ldaps://`), `port`, `base_dn`, `user_attribute` (LDAP, por defecto `uid`) o `account_suffix` (AD), `default_role`, `username`/`password` de una cuenta de servicio (la contraseña se cifra con `APP_KEY`), `use_tls` (usa `ldaps://` si `host` no trae esquema), `group_role_map` (DN de grupo a rol) y el mapa de app a rol. Con LDAP estándar se busca el DN real del usuario bajo `base_dn` antes del bind, así que los usuarios pueden estar en cualquier `ou`.
+
+- Login: `POST /api/v2/user/session?service={nombre}` con `username` y `password`. Crea o actualiza el usuario sombra (correo del directorio o `usuario+servicio@dominio`) y le asigna el rol del primer grupo que coincida, o `default_role`.
+- `GET /api/v2/{servicio}/user[/{nombre}]` y `/group[/{nombre}]` buscan en el directorio con la cuenta de servicio.
+- `system/environment` publica el servicio en `authentication.adldap` para que la pantalla de login lo ofrezca.
+- `LDAP_TLS_REJECT_UNAUTHORIZED=false` acepta certificados propios en `ldaps://`.
+
+Probado con `scripts/smoke-ldap.sh` contra OpenLDAP (login, clave incorrecta, usuario sin correo, rol por grupo, búsquedas). Active Directory usa el mismo código con `usuario@account_suffix` y `sAMAccountName`, pero no se probó contra un AD real.
+
+### Diferencias intencionales (fase 7)
+
+- CouchDB: los lotes no usan `all_or_nothing` (CouchDB 2+ lo rechaza con 417) y deshacen a mano con `rollback`; PUT por id conserva el id.
+- DynamoDB: `offset` salta registros, el borrado por ids con `fields` devuelve los registros y vaciar la tabla funciona (DF falla en los tres).
+- Azure Table: `rollback` sin lote deshace de verdad (en DF la condición está invertida).
+- Azure DocumentDB: el GET funciona y PATCH por id mezcla con el documento guardado (DF lo reemplaza).
+- Cassandra: PUT/PATCH/DELETE por id usan `IF EXISTS` y responden 404 si el registro no existe (en DF un UPDATE de CQL crea el registro); las operaciones por filtro leen las claves y operan por clave; un blob se devuelve en base64. CQL no admite OR, NOT ni `!=`: esos filtros responden 400.
+- Couchbase: el filtro N1QL usa parámetros; también acepta `order` además de `order_by`; clave inexistente responde 404 y repetida 409 (DF responde 500).
 
 ## Fase 6: caché, servicios web y OAuth
 
@@ -113,7 +168,6 @@ El usuario se crea la primera vez con el correo `usuario+servicio@dominio` (o `i
 - Crear o editar un servicio es una transacción: si la configuración falla, no queda el servicio a medias.
 - OAuth usa los endpoints vigentes donde DF usa los retirados: GitHub manda el token en el encabezado, Google usa `oauth2.googleapis.com` y `userinfo` v2, LinkedIn usa "Sign In with LinkedIn" (OpenID Connect, permisos `openid profile email`) y Bitbucket usa OAuth 2 y la API 2.0 (DF usa OAuth 1 contra la API 1.0, que ya no existe).
 - El error de `Accept` no soportado muestra el contenido con el formato de `print_r` igual que DF.
-- Login con LDAP/AD responde 501 por ahora.
 
 ## Requisitos
 
@@ -197,6 +251,8 @@ packages/
   cache/         servicios de caché
   remote/        servicios web HTTP (rws) y SOAP
   oauth/         servicios OAuth y login con proveedores externos
+  nosql/         servicios NoSQL (MongoDB, GridFS, CouchDB, DynamoDB, Azure Table, DocumentDB, Cassandra, Couchbase)
+  ldap/          login con LDAP y Active Directory
   package/       exportar e importar paquetes, import CSV y paquetes de app .dfpkg
   contract-tests/ comparación de respuestas contra DreamFactory PHP
 tools/           generadores
