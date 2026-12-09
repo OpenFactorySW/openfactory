@@ -15,6 +15,7 @@ export * from './service-manager.ts';
 export * from './platform.ts';
 export * from './auth.ts';
 export * from './http.ts';
+export * from './formats.ts';
 export { SYSTEM_SCHEMA } from './schema-meta.ts';
 export type { Knex } from 'knex';
 export type { FastifyInstance } from 'fastify';

@@ -53,6 +53,8 @@ export interface ModelDef {
   /** Se ejecuta antes de borrar; puede lanzar para impedirlo. */
   beforeDelete?: (row: Row, ctx: ModelContext) => Promise<void> | void;
   afterDelete?: (row: Row, ctx: ModelContext) => Promise<void> | void;
+  /** Campos que se agregan a "fields" en las lecturas (cleanFields de DF, p. ej. private en lookups). */
+  alwaysFields?: string[];
   /** Sobrescribe la carga de relaciones (por nombre). */
   extraRelations?: Record<string, RelationDef>;
 }
@@ -132,6 +134,13 @@ export class SystemModel {
     return formatRow(this.def, this.meta, row, ctx, fields, withAppends);
   }
 
+  /** Campos pedidos más los que el modelo siempre agrega (cleanFields de DF). */
+  private readFields(req: ServiceRequest): string[] {
+    const fields = splitList(req.param(ApiOptions.FIELDS));
+    if (!fields.length || fields.includes('*') || !this.def.alwaysFields) return fields;
+    return [...fields, ...this.def.alwaysFields.filter((f) => !fields.includes(f))];
+  }
+
   private selectColumns(fields: string[] | undefined): string[] | '*' {
     // Con atributos calculados se leen todas las columnas: los appends pueden depender de otras.
     if (!fields || fields.length === 0 || fields.includes('*') || this.def.appends) return '*';
@@ -157,7 +166,7 @@ export class SystemModel {
   }
 
   async selectByRequest(req: ServiceRequest, ctx: ModelContext): Promise<Row[]> {
-    const fields = splitList(req.param(ApiOptions.FIELDS));
+    const fields = this.readFields(req);
     const qb = this.query(ctx).select(this.selectColumns(fields));
     applyFilter(qb, req.param(ApiOptions.FILTER), this.filterOpts(req, ctx));
     const order = req.param(ApiOptions.ORDER);
@@ -184,14 +193,14 @@ export class SystemModel {
   }
 
   async selectById(id: unknown, req: ServiceRequest, ctx: ModelContext): Promise<Row> {
-    const fields = splitList(req.param(ApiOptions.FIELDS));
+    const fields = this.readFields(req);
     const row = (await this.query(ctx).select(this.selectColumns(fields)).where(this.pk, id as never).first()) as Row | undefined;
     if (!row) throw new NotFoundException(`Record with identifier '${String(id)}' not found.`);
     return (await this.finishRead([row], req, ctx, fields))[0];
   }
 
   async selectByIds(ids: unknown[], req: ServiceRequest, ctx: ModelContext): Promise<Row[]> {
-    const fields = splitList(req.param(ApiOptions.FIELDS));
+    const fields = this.readFields(req);
     const rows = (await this.query(ctx).select(this.selectColumns(fields)).whereIn(this.pk, ids as never[])) as Row[];
     const byId = new Map(rows.map((r) => [String(r[this.pk]), r]));
     const ordered: Row[] = [];
@@ -206,8 +215,11 @@ export class SystemModel {
 
   private async finishRead(rows: Row[], req: ServiceRequest, ctx: ModelContext, fields: string[]): Promise<Row[]> {
     const out: Row[] = [];
-    for (const r of rows) out.push(await this.format(r, ctx, fields.length && !fields.includes('*') ? fields : undefined));
-    await this.attachRelated(rows, out, req.param(ApiOptions.RELATED), ctx);
+    const sel = fields.length && !fields.includes('*') ? fields : undefined;
+    for (const r of rows) out.push(await this.format(r, ctx, sel));
+    // Eloquent solo selecciona los campos pedidos: si falta la clave de una relación, viene vacía.
+    await this.attachRelated(sel ? rows.map((r) => Object.fromEntries(sel.filter((f) => f in r).map((f) => [f, r[f]]))) : rows,
+      out, req.param(ApiOptions.RELATED), ctx);
     return out;
   }
 
@@ -232,7 +244,7 @@ export class SystemModel {
           outRows[i][rel.name] = ref ? await formatRow(relDef, relMeta, ref, ctx) : null;
         }
       } else if (rel.type === 'has_many') {
-        const ids = rawRows.map((r) => r[rel.refField]);
+        const ids = rawRows.map((r) => r[rel.refField]).filter((v) => v != null);
         const kids = (await ctx.db(rel.refTable).whereIn(rel.field, ids as never[])) as Row[];
         for (let i = 0; i < rawRows.length; i++) {
           const mine = kids.filter((k) => String(k[rel.field]) === String(rawRows[i][rel.refField]));
@@ -240,7 +252,7 @@ export class SystemModel {
         }
       } else if (rel.junction) {
         const j = rel.junction;
-        const ids = rawRows.map((r) => r[rel.field]);
+        const ids = rawRows.map((r) => r[rel.field]).filter((v) => v != null);
         const links = (await ctx.db(j.table).whereIn(j.field, ids as never[])) as Row[];
         const refIds = [...new Set(links.map((l) => l[j.refField]).filter((v) => v != null))];
         const refs = refIds.length ? ((await ctx.db(rel.refTable).whereIn(rel.refField, refIds as never[])) as Row[]) : [];
@@ -418,7 +430,8 @@ export class SystemModel {
     const byId = new Map(rows.map((r) => [String(r[this.pk]), r]));
     const raws = ids.map((id) => byId.get(String(id)) ?? { [this.pk]: id });
     const out: Row[] = [];
-    for (const r of raws) out.push(await this.format(r, ctx, wantFields.includes('*') ? undefined : wantFields, withAppends));
+    // Con fields explícito Eloquent también agrega los atributos calculados ($appends).
+    for (const r of raws) out.push(await this.format(r, ctx, wantFields.includes('*') ? undefined : wantFields, withAppends || fields.length > 0));
     await this.attachRelated(raws, out, req.param(ApiOptions.RELATED), ctx);
     return out;
   }
@@ -490,9 +503,17 @@ export async function formatRow(def: ModelDef, meta: TableMeta, row: Row, ctx: M
   }
   let result = def.afterRead ? def.afterRead(out, ctx) : out;
   if (withAppends && def.appends) {
-    for (const [k, fn] of Object.entries(def.appends)) result[k] = await fn(row, ctx);
+    // Como en Eloquent, los atributos calculados solo ven las columnas seleccionadas (fields).
+    const seen = fields ? Object.fromEntries(Object.entries(row).filter(([k]) => fields.includes(k))) : row;
+    for (const [k, fn] of Object.entries(def.appends)) result[k] = await fn(seen, ctx);
   }
-  if (fields) result = Object.fromEntries(Object.entries(result).filter(([k]) => fields.includes(k) || (def.appends && k in def.appends)));
+  if (fields) {
+    // Mismo orden que pidió el cliente (como el select de Eloquent) y después los atributos agregados.
+    const ordered: Row = {};
+    for (const f of fields) if (f in result && !(def.appends && f in def.appends)) ordered[f] = result[f];
+    for (const k of Object.keys(def.appends ?? {})) if (k in result) ordered[k] = result[k];
+    result = ordered;
+  }
   return result;
 }
 

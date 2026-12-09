@@ -4,7 +4,7 @@ Reimplementación de DreamFactory 2.14.2 en Node.js y TypeScript. Mantiene la AP
 
 No usa código de los paquetes propietarios de DreamFactory. Los conectores propietarios (SQL Server, Oracle, etc.) se escriben desde cero en fases posteriores.
 
-## Estado: fase 3
+## Estado: fase 4
 
 | Pieza | Estado |
 |---|---|
@@ -23,8 +23,13 @@ No usa código de los paquetes propietarios de DreamFactory. Los conectores prop
 | Catálogo completo de tipos de servicio (responden 501 hasta implementarse) | Listo |
 | Servicios SQL `sqlite`, `mysql` (MySQL y MariaDB) y `pgsql`: `_schema`, `_table` (filtros, relaciones, paginación, lotes con rollback), `_proc` y `_func` | Listo |
 | Otros motores SQL (SQL Server, Oracle, DB2, Firebird...) y relaciones virtuales | Fases siguientes |
-| `import`, `package`, scripts guardados en servicios de archivos o Git, invitaciones y reseteo de contraseña por correo | Fases siguientes |
-| Formatos XML y CSV | Fases siguientes |
+| Servicios de archivos `local_file`, `aws_s3`, `azure_blob`, `sftp_file`, `ftp_file` y `webdav_file`, y la pantalla Files (df-filemanager-app) | Listo |
+| Scripts de eventos guardados en un servicio de archivos (`storage_service_id` y `storage_path`) | Listo |
+| Servicios de email `local_email`, `smtp_email`, `mailgun_email`, `mandrill_email`, `sparkpost_email` y `aws_ses`, con plantillas y adjuntos | Listo |
+| Invitaciones, registro abierto con confirmación y reseteo de contraseña por correo | Listo |
+| `system/package` (exportar e importar paquetes, también cifrados), `system/import` (CSV a tabla) y paquetes de app `.dfpkg` (`system/app`) | Listo |
+| Formatos XML y CSV en peticiones y respuestas | Listo |
+| Scripts guardados en Git (GitHub, GitLab, Bitbucket), OAuth, servicios web remotos, caché, NoSQL y otros motores SQL | Fases siguientes |
 
 Prueba de contrato contra la instancia PHP de referencia:
 
@@ -35,6 +40,11 @@ Prueba de contrato contra la instancia PHP de referencia:
 | fase2 MySQL/MariaDB | 69 de 73 | 4: `constraints` y raíz del servicio |
 | fase2 PostgreSQL | 62 de 73 | DF 2.14 no funciona con PostgreSQL 12+; se compara contra la grabación MySQL y las diferencias son del motor (tipos nativos, orden de NULL) |
 | fase3 (eventos y scripts) | 34 de 38 | 4: tipo `typescript`, V8js (la referencia no tiene la extensión), Python 3 y `event.setResponse` en Node.js (500 en DF) |
+| fase4 archivos (local, más S3, SFTP, FTP y WebDAV contra emuladores) | 54 de 56 | 2 errores de DF 2.14 sobre PHP 8 |
+| fase4 email (SMTP, invitaciones, registro, reseteo) | 46 de 46 | Los correos enviados también se comparan uno a uno |
+| fase4 paquetes (exportar, importar, cifrados, `.dfpkg`, CSV) | 41 de 46 | 5: archivos propios del almacenamiento de DF, tamaño del zip, `constraints`, sobrescritura (DF no aplica claves foráneas en SQLite) y descarga de app (500 en PHP 8) |
+
+Azure Blob se revisó solo con el compilador, no contra un servidor Azure o Azurite. Los paquetes que exporta OpenFactory se importan en DreamFactory 2.14 y al revés (se probó en ambos sentidos); el manifiesto declara `df_version` 2.14.2.
 
 ## Requisitos
 
@@ -61,7 +71,13 @@ curl -X POST http://localhost:8080/api/v2/system/admin/session \
 
 Abre http://localhost:8080 en el navegador: carga la app de administración de DreamFactory (df-admin-app, Apache-2.0), que se sirve desde `apps/server/public/dreamfactory/dist`. Si no creas el administrador por CLI, el servidor redirige `/` a `/setup` hasta que exista uno.
 
-La app de administración funciona para roles, apps, usuarios, admins, CORS, lookups, plantillas, configuración, servicios SQL (Schema, Data, API Docs) y Scripts. Las pantallas de archivos y paquetes dependen de fases siguientes.
+La app de administración funciona para roles, apps, usuarios, admins, CORS, lookups, plantillas, configuración, servicios SQL (Schema, Data, API Docs), Scripts, Files y Packages.
+
+Después de actualizar a esta fase corre `pnpm install`: hay paquetes nuevos (`@openfactory/file`, `@openfactory/email`, `@openfactory/package`).
+
+### Email
+
+El servicio `email` (tipo `local_email`) usa `MAIL_DRIVER`: `sendmail` (con `SENDMAIL_DEFAULT_COMMAND`) o `smtp` (con `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_ENCRYPTION`). El remitente por defecto sale de `MAIL_FROM_ADDRESS` y `MAIL_FROM_NAME`. Los enlaces de los correos de invitación, registro y reseteo usan `APP_URL` y se pueden cambiar con `DF_CONFIRM_INVITE_URL`, `DF_CONFIRM_REGISTER_URL` y `DF_CONFIRM_RESET_URL`.
 
 ### Scripts
 
@@ -107,6 +123,9 @@ packages/
   system/        servicio system, user, api_docs y catálogo de tipos de servicio
   sqldb/         servicios de base de datos SQL (drivers SQLite, MySQL, PostgreSQL)
   script/        motores de script, scripts de eventos y servicios de script
+  file/          servicios de archivos (local, S3, Azure, SFTP, FTP, WebDAV)
+  email/         servicios de email y transportes
+  package/       exportar e importar paquetes, import CSV y paquetes de app .dfpkg
   contract-tests/ comparación de respuestas contra DreamFactory PHP
 tools/           generadores
 ```
@@ -140,6 +159,9 @@ Cada caso de `packages/contract-tests/cases/*.json` puede llevar `compare` (`ful
 - `GET /api/v2/{servicio_sql}` lista los recursos (DF 2.14 sobre PHP 8 responde 500).
 - Las bases SQLite de servicios se guardan en `storage/databases` (o `DF_SQLITE_STORAGE`).
 - Un servicio SQL creado antes de esta fase (con la conexión guardada en `service.config`) se migra solo a `sql_db_config` la primera vez que se usa, con usuario y contraseña cifrados.
+- `GET system/app/{id}?regenerate=true` regenera la API key de la app pedida (DF 2.14 la regenera mal).
+- Un lookup privado se devuelve enmascarado (`**********`) también en lecturas parciales, igual que DF.
+- Los scripts guardados en Git (`scm_repository`) responden 501 por ahora.
 - Los mensajes de error no se escapan con htmlspecialchars (DF muestra `&#039;`). Con `DF_ESCAPE_ERROR_MESSAGES=true` se comporta igual que DF.
 
 ## Licencia
