@@ -70,7 +70,7 @@ export default function ApiDocs() {
         <div className="page-head">
           <Space align="center" size={12}>
             <Button icon={<ArrowLeftOutlined />} onClick={back}>{tr("Volver")}</Button>
-            <div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
               <Typography.Title level={3} style={{ margin: 0 }}>{current?.label || service}</Typography.Title>
               <Typography.Text type="secondary"><span className="mono">/api/v2/{service}</span>{current?.description ? ` · ${current.description}` : ''}</Typography.Text>
             </div>
