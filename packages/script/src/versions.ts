@@ -34,7 +34,8 @@ export function scriptVersions(): Promise<Versions> {
         const code = (e as NodeJS.ErrnoException).code;
         out[type] = { ...info, command, version: null, error: code === 'ENOENT' ? (command.includes('/')
           ? `No existe "${command}". Revisa la ruta en ${p.env}.`
-          : `No se encontró "${command}" en el PATH ni en las carpetas comunes. Instálalo o indica la ruta con ${p.env}.`) : (e as Error).message.split('\n')[0] };
+          : `No se encontró "${command}" en el PATH ni en las carpetas comunes. Instálalo o indica la ruta con ${p.env}.`)
+          : /rustup could not choose|no default toolchain|default toolchain/i.test(`${(e as Error).message}`) ? 'rustup está instalado pero no tiene un toolchain por defecto. Ejecuta: rustup default stable' : (e as Error).message.split('\n')[0] };
       }
     }));
     return out;

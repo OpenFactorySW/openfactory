@@ -11,7 +11,7 @@ export function extraProgramDirs(): string[] {
   const home = homedir();
   return [
     '/opt/homebrew/bin', '/opt/homebrew/sbin', '/usr/local/bin', '/usr/local/sbin',
-    join(home, '.cargo', 'bin'), '/usr/local/go/bin', '/opt/homebrew/opt/go/libexec/bin', join(home, 'go', 'bin'),
+    join(home, '.cargo', 'bin'), '/opt/homebrew/opt/rustup/bin', '/usr/local/opt/rustup/bin', '/usr/local/go/bin', '/opt/homebrew/opt/go/libexec/bin', join(home, 'go', 'bin'),
     '/opt/homebrew/opt/php/bin', '/opt/homebrew/opt/python@3/bin', '/usr/bin', '/bin', '/snap/bin',
   ];
 }
