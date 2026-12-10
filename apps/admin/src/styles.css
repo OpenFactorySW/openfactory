@@ -23,3 +23,5 @@ body { background: #f5f7f7; }
 .log-line-error { color: #cf1322; }
 .log-line-warning { color: #ad6800; }
 .log-line-debug { color: #8c8c8c; }
+.table-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.table-chip { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
