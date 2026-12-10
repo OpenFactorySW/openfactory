@@ -53,7 +53,7 @@ async function main(): Promise<void> {
   platform.localUrl = `http://${host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host}:${port}`;
   const scheduler = startScheduler(platform);
   console.log(`OpenFactory escuchando en http://${host === '0.0.0.0' ? 'localhost' : host}:${port}  (admin: /admin/, anterior: /dreamfactory)`);
-  logger().notice(`OpenFactory ${config.version} iniciado en el puerto ${port}`);
+  logger().always('notice', `OpenFactory ${config.version} iniciado en el puerto ${port} (log: nivel ${process.env.APP_LOG_LEVEL || 'warning'})`);
   const stop = async () => { scheduler.stop(); await logger().close(); await app.close(); await closeSqlDb(); await platform.close(); process.exit(0); };
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
