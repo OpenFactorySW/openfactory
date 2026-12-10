@@ -1,5 +1,7 @@
-import { Alert, AutoComplete, Checkbox, Empty, Radio, Form, Input, InputNumber, Select, Space, Switch, Table, Tabs, Tag, Typography, type FormInstance } from 'antd';
+import { Alert, AutoComplete, Button, Checkbox, Empty, Radio, Form, Input, InputNumber, Select, Space, Switch, Table, Tabs, Tag, Typography, type FormInstance } from 'antd';
+import { ExportOutlined } from '@ant-design/icons';
 import { useEffect, useState } from 'react';
+import { openViewer } from './Viewer';
 import CrudPage from '../components/CrudPage';
 import { get, resources, type Row } from '../api';
 import { VERBS } from '../data';
@@ -98,10 +100,12 @@ function History({ runs }: { runs: Row[] }) {
   );
 }
 
-function TaskLog({ log }: { log: Row | undefined }) {
-  if (!log) return <Alert type="success" showIcon message="Sin errores: la última ejecución terminó bien o la tarea no se ha ejecutado." />;
+function TaskLog({ log, taskId }: { log: Row | undefined; taskId: unknown }) {
+  const open = <Button icon={<ExportOutlined />} onClick={() => openViewer('task-log', { id: String(taskId) })}>Abrir en ventana nueva</Button>;
+  if (!log) return <Space direction="vertical">{open}<Alert type="success" showIcon message="Sin errores: la última ejecución terminó bien o la tarea no se ha ejecutado." /></Space>;
   return (
     <Space direction="vertical" style={{ width: '100%' }}>
+      {open}
       <Alert type="error" showIcon message={`Último error: código ${log.status_code}`} description={`Registrado ${when(log.last_modified_date ?? log.created_date)}`} />
       <pre className="mono run-output">{String(log.content ?? '')}</pre>
     </Space>
@@ -181,7 +185,7 @@ function TaskForm({ form, record, services, apps, users }: { form: FormInstance;
     <Tabs items={[
       { key: 'task', label: 'Tarea', children: fields, forceRender: true },
       { key: 'runs', label: `Historial (${runs.length})`, children: <History runs={runs} /> },
-      { key: 'log', label: log ? <span>Log <Tag color="red" style={{ marginInlineStart: 4 }}>error</Tag></span> : 'Log', children: <TaskLog log={log} /> },
+      { key: 'log', label: log ? <span>Log <Tag color="red" style={{ marginInlineStart: 4 }}>error</Tag></span> : 'Log', children: <TaskLog log={log} taskId={record.id} /> },
     ]} />
   );
 }
