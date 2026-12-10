@@ -1,4 +1,4 @@
-import { Alert, AutoComplete, Empty, Form, Input, InputNumber, Select, Space, Switch, Table, Tabs, Tag, Typography, type FormInstance } from 'antd';
+import { Alert, AutoComplete, Checkbox, Empty, Radio, Form, Input, InputNumber, Select, Space, Switch, Table, Tabs, Tag, Typography, type FormInstance } from 'antd';
 import { useEffect, useState } from 'react';
 import CrudPage from '../components/CrudPage';
 import { get, resources, type Row } from '../api';
@@ -19,6 +19,40 @@ function frequencyLabel(f: unknown): string {
   const n = Number(f ?? 5);
   if (n >= 60) return 'cada hora';
   return n === 1 ? 'cada minuto' : `cada ${n} min`;
+}
+
+/** Días en el orden de la semana (lunes primero), con su número de cron. */
+const DAYS = [
+  { value: 1, label: 'Lun' }, { value: 2, label: 'Mar' }, { value: 3, label: 'Mié' }, { value: 4, label: 'Jue' },
+  { value: 5, label: 'Vie' }, { value: 6, label: 'Sáb' }, { value: 0, label: 'Dom' },
+];
+
+const BROWSER_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+const TIME_ZONES: string[] = (() => {
+  try { return (Intl as unknown as { supportedValuesOf(k: string): string[] }).supportedValuesOf('timeZone'); } catch { return [BROWSER_TZ, 'UTC']; }
+})();
+
+/** "0 9 * * 1,2" → días y hora; null si la expresión no tiene esa forma. */
+function cronToDays(cron: string): { days: number[]; time: string } | null {
+  const m = /^(\d{1,2}) (\d{1,2}) \* \* (\*|[0-7](?:,[0-7])*)$/.exec(cron.trim());
+  if (!m) return null;
+  const days = m[3] === '*' ? DAYS.map((d) => d.value) : [...new Set(m[3].split(',').map((d) => Number(d) % 7))];
+  return { days, time: `${m[2].padStart(2, '0')}:${m[1].padStart(2, '0')}` };
+}
+
+function daysToCron(days: number[], time: string): string {
+  const [h, mi] = time.split(':').map(Number);
+  const list = days.length === 7 ? '*' : [...days].sort((a, b) => a - b).join(',');
+  return `${mi} ${h} * * ${list}`;
+}
+
+function scheduleLabel(r: Row): string {
+  if (!r.cron) return frequencyLabel(r.frequency);
+  const d = cronToDays(String(r.cron));
+  const tz = r.timezone ? ` (${r.timezone})` : '';
+  if (!d) return `cron ${r.cron}${tz}`;
+  const names = d.days.length === 7 ? 'todos los días' : DAYS.filter((x) => d.days.includes(x.value)).map((x) => x.label.toLowerCase()).join(', ');
+  return `${names} ${d.time}${tz}`;
 }
 
 function statusTag(code: unknown) {
@@ -77,6 +111,7 @@ function TaskLog({ log }: { log: Row | undefined }) {
 function TaskForm({ form, record, services, apps, users }: { form: FormInstance; record: Row | null; services: Row[]; apps: Row[]; users: Row[] }) {
   const serviceId = Form.useWatch('service_id', form);
   const appId = Form.useWatch('app_id', form);
+  const mode = (Form.useWatch('__mode', form) as string | undefined) ?? 'minutes';
   const svc = services.find((s) => s.id === serviceId);
   const fields = (
     <>
@@ -94,10 +129,38 @@ function TaskForm({ form, record, services, apps, users }: { form: FormInstance;
       <Form.Item name="component" label="Recurso" extra="Ruta dentro del servicio, por ejemplo _table/contactos o _proc/limpiar. Vacío llama a la raíz del servicio.">
         <ComponentInput service={svc?.name} />
       </Form.Item>
-      <Form.Item name="frequency" label="Frecuencia (minutos)" initialValue={5} rules={[{ required: true }]}
-        extra="Corre cuando el minuto del reloj es múltiplo de este número (cron */N). Con 60 o más corre una vez por hora.">
-        <InputNumber min={1} style={{ width: 140 }} />
+      <Form.Item name="__mode" label="Programación" initialValue="minutes">
+        <Radio.Group optionType="button" options={[
+          { value: 'minutes', label: 'Cada N minutos' }, { value: 'days', label: 'Días y hora' }, { value: 'cron', label: 'Expresión cron' },
+        ]} />
       </Form.Item>
+      {mode === 'minutes' && (
+        <Form.Item name="frequency" label="Frecuencia (minutos)" initialValue={5} rules={[{ required: true }]}
+          extra="Corre cuando el minuto del reloj es múltiplo de este número (cron */N). Con 60 o más corre una vez por hora.">
+          <InputNumber min={1} style={{ width: 140 }} />
+        </Form.Item>
+      )}
+      {mode === 'days' && (
+        <>
+          <Form.Item name="__days" label="Días" rules={[{ required: true, message: 'Elige al menos un día' }]}>
+            <Checkbox.Group options={DAYS} />
+          </Form.Item>
+          <Form.Item name="__time" label="Hora" initialValue="09:00" rules={[{ required: true, pattern: /^([01]\d|2[0-3]):[0-5]\d$/, message: 'Hora en formato HH:MM' }]}>
+            <Input type="time" style={{ width: 140 }} />
+          </Form.Item>
+        </>
+      )}
+      {mode === 'cron' && (
+        <Form.Item name="cron" label="Expresión cron" rules={[{ required: true, message: 'Expresión de 5 campos' }]}
+          extra="minuto hora día-del-mes mes día-de-la-semana (0 o 7 = domingo). Ejemplo: 30 8 1 * * corre el día 1 de cada mes a las 8:30.">
+          <Input className="mono" placeholder="0 9 * * 1,2" style={{ width: 260 }} />
+        </Form.Item>
+      )}
+      {mode !== 'minutes' && (
+        <Form.Item name="timezone" label="Zona horaria" initialValue={BROWSER_TZ}>
+          <Select showSearch style={{ width: 280 }} options={TIME_ZONES.map((z) => ({ value: z, label: z }))} />
+        </Form.Item>
+      )}
       <Form.Item name="payload" label="Payload (JSON)" rules={[{ validator: async (_, v) => { if (v && String(v).trim()) JSON.parse(String(v)); } , message: 'El payload no es JSON válido' }]}>
         <Input.TextArea rows={6} className="mono" placeholder='{"resource": [{"nombre": "ejemplo"}]}' />
       </Form.Item>
@@ -141,17 +204,27 @@ export default function Scheduler() {
         { title: 'Llamada', key: 'call', render: (_: unknown, r: Row) => (
           <Typography.Text className="mono">{r.verb} {svcName(r.service_id)}{r.component ? `/${r.component}` : ''}</Typography.Text>
         ) },
-        { title: 'Frecuencia', dataIndex: 'frequency', width: 120, render: frequencyLabel },
+        { title: 'Programación', key: 'schedule', width: 230, render: (_: unknown, r: Row) => scheduleLabel(r) },
         { title: 'Activa', dataIndex: 'is_active', width: 80, render: (v: boolean) => (v ? <Tag color="green">Sí</Tag> : <Tag>No</Tag>) },
         { title: 'Última ejecución', key: 'last', width: 260, render: (_: unknown, r: Row) => <LastRun task={r} /> },
       ]}
-      toForm={(r) => ({ ...r, payload: r.payload && r.payload !== '{}' ? (() => { try { return JSON.stringify(JSON.parse(r.payload), null, 2); } catch { return r.payload; } })() : r.payload ?? '' })}
+      toForm={(r) => ({
+        ...r,
+        ...(r.cron ? (() => {
+          const d = cronToDays(String(r.cron));
+          return d ? { __mode: 'days', __days: d.days, __time: d.time } : { __mode: 'cron' };
+        })() : { __mode: 'minutes' }),
+        timezone: r.timezone ?? BROWSER_TZ,
+        payload: r.payload && r.payload !== '{}' ? (() => { try { return JSON.stringify(JSON.parse(r.payload), null, 2); } catch { return r.payload; } })() : r.payload ?? '' })}
       toPayload={(v) => ({
         ...v,
         component: v.component ?? '',
         payload: v.payload && String(v.payload).trim() ? JSON.stringify(JSON.parse(String(v.payload))) : null,
         app_id: v.app_id ?? null,
         user_id: v.app_id ? v.user_id ?? null : null,
+        cron: v.__mode === 'days' ? daysToCron(v.__days ?? [], v.__time ?? '09:00') : v.__mode === 'cron' ? String(v.cron ?? '').trim() : null,
+        timezone: v.__mode === 'minutes' ? null : v.timezone ?? BROWSER_TZ,
+        __days: undefined, __time: undefined,
       })}
       form={(form, record) => <TaskForm form={form} record={record} services={services.data ?? []} apps={apps.data ?? []} users={users.data ?? []} />}
     />
