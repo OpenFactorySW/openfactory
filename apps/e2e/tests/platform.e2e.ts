@@ -118,3 +118,15 @@ for (const lang of [
     await expect.poll(async () => (await api('system/environment')).e2e_compiled).toBeUndefined();
   });
 }
+
+test('scripts: la lista de scripts creados abre el script directo', async ({ page, api }) => {
+  const name = 'system.role.get.post_process';
+  await api(`system/event_script/${name}`, { method: 'POST', body: { type: 'nodejs', is_active: false, content: '// e2e lista' } });
+  await page.goto('/admin/scripts');
+  const row = page.locator('.created-scripts .ant-table-row', { hasText: 'role.get' }).filter({ hasText: 'después' });
+  await expect(row).toContainText('system');
+  await expect(row).toContainText('No');
+  await row.click();
+  await expect(page.locator('.ant-card-head-title .mono')).toHaveText(name);
+  await api(`system/event_script/${name}`, { method: 'DELETE' });
+});
