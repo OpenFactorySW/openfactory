@@ -1,3 +1,4 @@
+import { t } from './i18n';
 /** Cliente de la API REST de OpenFactory (/api/v2) con el token de sesión del administrador. */
 
 export type Row = Record<string, any>;
@@ -32,8 +33,8 @@ export function setUnauthorizedHandler(fn: () => void): void { onUnauthorized = 
 /** Mensaje legible de un error de DreamFactory/OpenFactory (incluye errores de lote). */
 export function errorMessage(body: any, status: number): string {
   const err = body?.error;
-  if (!err) return `Error ${status}`;
-  let msg = String(err.message ?? `Error ${status}`);
+  if (!err) return t("Error {0}", status);
+  let msg = String(err.message ?? t("Error {0}", status));
   const ctx = err.context;
   if (ctx && typeof ctx === 'object' && !Array.isArray(ctx)) {
     if (Array.isArray(ctx.resource)) {

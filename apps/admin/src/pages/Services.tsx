@@ -7,6 +7,7 @@ import CodeEditor from '../components/CodeEditor';
 import ConfigFields, { type Lists } from '../components/ConfigFields';
 import { serviceTypes, servicesByGroup, type ServiceType } from '../data';
 import { useAction, useLoad } from '../hooks';
+import { t as tr } from '../i18n';
 
 function ServiceList() {
   const nav = useNavigate();
@@ -22,28 +23,28 @@ function ServiceList() {
     <div>
       <div className="page-head">
         <div>
-          <Typography.Title level={3} style={{ margin: 0 }}>Servicios</Typography.Title>
-          <Typography.Text type="secondary">Bases de datos, archivos, correo, scripts, servicios remotos y autenticación expuestos en /api/v2.</Typography.Text>
+          <Typography.Title level={3} style={{ margin: 0 }}>{tr("Servicios")}</Typography.Title>
+          <Typography.Text type="secondary">{tr("Bases de datos, archivos, correo, scripts, servicios remotos y autenticación expuestos en /api/v2.")}</Typography.Text>
         </div>
         <Space>
-          <Select allowClear placeholder="Grupo" style={{ width: 170 }} value={group} onChange={setGroup} options={groups.map((g) => ({ value: g, label: g }))} />
-          <Input.Search allowClear placeholder="Buscar" onChange={(e) => setSearch(e.target.value)} style={{ width: 200 }} />
-          <Button icon={<ReloadOutlined />} onClick={list.reload} aria-label="Recargar" />
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => nav('/services/new')}>Nuevo servicio</Button>
+          <Select allowClear placeholder={tr("Grupo")} style={{ width: 170 }} value={group} onChange={setGroup} options={groups.map((g) => ({ value: g, label: g }))} />
+          <Input.Search allowClear placeholder={tr("Buscar")} onChange={(e) => setSearch(e.target.value)} style={{ width: 200 }} />
+          <Button icon={<ReloadOutlined />} onClick={list.reload} aria-label={tr("Recargar")} />
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => nav('/services/new')}>{tr("Nuevo servicio")}</Button>
         </Space>
       </div>
       <Table rowKey="id" loading={list.loading} dataSource={rows} pagination={{ pageSize: 25, hideOnSinglePage: true }}
         onRow={(r) => ({ onClick: () => nav(`/services/${r.id}`), style: { cursor: 'pointer' } })}
         columns={[
-          { title: 'Nombre', dataIndex: 'name', sorter: (a, b) => a.name.localeCompare(b.name), render: (v: string) => <Typography.Text strong>{v}</Typography.Text> },
-          { title: 'Etiqueta', dataIndex: 'label' },
-          { title: 'Tipo', dataIndex: 'type', render: (t: string) => byName.get(t)?.label ?? t },
-          { title: 'Grupo', key: 'group', render: (_: unknown, r: Row) => <Tag>{byName.get(r.type)?.group ?? '-'}</Tag> },
-          { title: 'Activo', dataIndex: 'is_active', width: 80, render: (v: boolean) => (v ? <Tag color="green">Sí</Tag> : <Tag>No</Tag>) },
+          { title: tr("Nombre"), dataIndex: 'name', sorter: (a, b) => a.name.localeCompare(b.name), render: (v: string) => <Typography.Text strong>{v}</Typography.Text> },
+          { title: tr("Etiqueta"), dataIndex: 'label' },
+          { title: tr("Tipo"), dataIndex: 'type', render: (t: string) => byName.get(t)?.label ?? t },
+          { title: tr("Grupo"), key: 'group', render: (_: unknown, r: Row) => <Tag>{byName.get(r.type)?.group ?? '-'}</Tag> },
+          { title: tr("Activo"), dataIndex: 'is_active', width: 80, render: (v: boolean) => (v ? <Tag color="green">{tr("Sí")}</Tag> : <Tag>{tr("No")}</Tag>) },
           { title: '', key: 'del', width: 60, render: (_: unknown, r: Row) => r.deletable === false ? null : (
             <span onClick={(e) => e.stopPropagation()}>
-              <Popconfirm title={`¿Eliminar el servicio ${r.name}?`} okText="Eliminar" cancelText="Cancelar"
-                onConfirm={async () => { if (await run(() => del(`system/service/${r.id}`), 'Servicio eliminado')) list.reload(); }}>
+              <Popconfirm title={tr("¿Eliminar el servicio {0}?", r.name)} okText={tr("Eliminar")} cancelText={tr("Cancelar")}
+                onConfirm={async () => { if (await run(() => del(`system/service/${r.id}`), tr("Servicio eliminado"))) list.reload(); }}>
                 <Button size="small" danger icon={<DeleteOutlined />} />
               </Popconfirm>
             </span>
@@ -87,7 +88,7 @@ function ServiceEditor() {
       if (v.doc_content) body.service_doc_by_service_id = [{ ...(old ? { id: old.id } : {}), format: v.doc_format ?? 0, content: v.doc_content }];
       else if (old) body.service_doc_by_service_id = [{ id: old.id, service_id: null }];
     }
-    const r = await run(() => (isNew ? post('system/service', { resource: [body] }) : patch(`system/service/${id}`, body)), isNew ? 'Servicio creado' : 'Servicio guardado');
+    const r = await run(() => (isNew ? post('system/service', { resource: [body] }) : patch(`system/service/${id}`, body)), isNew ? tr("Servicio creado") : tr("Servicio guardado"));
     if (r) nav(isNew ? `/services/${resources(r)[0]?.id ?? ''}` : '/services');
   };
 
@@ -102,42 +103,42 @@ function ServiceEditor() {
       <div className="page-head">
         <Space>
           <Button icon={<ArrowLeftOutlined />} onClick={() => nav('/services')} />
-          <Typography.Title level={3} style={{ margin: 0 }}>{isNew ? 'Nuevo servicio' : svc.data?.name ?? '…'}</Typography.Title>
+          <Typography.Title level={3} style={{ margin: 0 }}>{isNew ? tr("Nuevo servicio") : svc.data?.name ?? '…'}</Typography.Title>
           {type && <Tag>{type.label}</Tag>}
         </Space>
         <Space>
-          <Button onClick={() => nav('/services')}>Cancelar</Button>
-          <Button type="primary" loading={busy} onClick={save} disabled={!typeName || !editable}>Guardar</Button>
+          <Button onClick={() => nav('/services')}>{tr("Cancelar")}</Button>
+          <Button type="primary" loading={busy} onClick={save} disabled={!typeName || !editable}>{tr("Guardar")}</Button>
         </Space>
       </div>
       {svc.error && <Alert type="error" title={svc.error} showIcon />}
-      {!editable && <Alert type="info" showIcon title="Este servicio es del sistema y no se puede modificar." style={{ marginBottom: 12 }} />}
+      {!editable && <Alert type="info" showIcon title={tr("Este servicio es del sistema y no se puede modificar.")} style={{ marginBottom: 12 }} />}
       <Card loading={svc.loading && !isNew}>
         <Form form={form} layout="vertical" initialValues={{ is_active: true, config: {}, doc_format: 0 }} disabled={!editable}>
           {isNew && (
-            <Form.Item label="Tipo de servicio" required>
-              <Select showSearch optionFilterProp="label" placeholder="Elige un tipo" value={typeName}
+            <Form.Item label={tr("Tipo de servicio")} required>
+              <Select showSearch optionFilterProp="label" placeholder={tr("Elige un tipo")} value={typeName}
                 onChange={(t) => { setTypeName(t); form.setFieldValue('config', {}); }} options={typeOptions} style={{ maxWidth: 480 }} />
               {type && <Typography.Paragraph type="secondary" style={{ marginTop: 6 }}>{type.description}</Typography.Paragraph>}
             </Form.Item>
           )}
           {typeName && (
             <Tabs items={[
-              { key: 'info', label: 'Información', forceRender: true, children: (
+              { key: 'info', label: tr("Información"), forceRender: true, children: (
                 <GridRow gutter={16}>
-                  <Col xs={24} md={12}><Form.Item name="name" label="Nombre (ruta en la API)" rules={[{ required: true, pattern: /^[a-zA-Z0-9_-]+$/, message: 'Solo letras, números, guion y guion bajo' }]}><Input addonBefore="/api/v2/" /></Form.Item></Col>
-                  <Col xs={24} md={12}><Form.Item name="label" label="Etiqueta"><Input /></Form.Item></Col>
-                  <Col span={24}><Form.Item name="description" label="Descripción"><Input.TextArea rows={2} /></Form.Item></Col>
-                  <Col span={24}><Form.Item name="is_active" label="Activo" valuePropName="checked"><Switch /></Form.Item></Col>
+                  <Col xs={24} md={12}><Form.Item name="name" label={tr("Nombre (ruta en la API)")} rules={[{ required: true, pattern: /^[a-zA-Z0-9_-]+$/, message: tr("Solo letras, números, guion y guion bajo") }]}><Input addonBefore="/api/v2/" /></Form.Item></Col>
+                  <Col xs={24} md={12}><Form.Item name="label" label={tr("Etiqueta")}><Input /></Form.Item></Col>
+                  <Col span={24}><Form.Item name="description" label={tr("Descripción")}><Input.TextArea rows={2} /></Form.Item></Col>
+                  <Col span={24}><Form.Item name="is_active" label={tr("Activo")} valuePropName="checked"><Switch /></Form.Item></Col>
                 </GridRow>
               ) },
-              { key: 'config', label: 'Configuración', forceRender: true, children: (type?.config_schema?.length
+              { key: 'config', label: tr("Configuración"), forceRender: true, children: (type?.config_schema?.length
                 ? <div style={{ maxWidth: 900 }}><ConfigFields schema={type.config_schema} lists={lists.data ?? { roles: [], apps: [], fileServices: [] }} scriptType={isScript ? typeName : undefined} /></div>
-                : <Typography.Text type="secondary">Este tipo no tiene configuración.</Typography.Text>) },
-              ...(hasDoc ? [{ key: 'doc', label: 'Definición del servicio', forceRender: true, children: (
+                : <Typography.Text type="secondary">{tr("Este tipo no tiene configuración.")}</Typography.Text>) },
+              ...(hasDoc ? [{ key: 'doc', label: tr("Definición del servicio"), forceRender: true, children: (
                 <>
-                  <Typography.Paragraph type="secondary">Documento OpenAPI que se publica en API Docs para este servicio.</Typography.Paragraph>
-                  <Form.Item name="doc_format" label="Formato"><Radio.Group options={[{ value: 0, label: 'JSON' }, { value: 1, label: 'YAML' }]} /></Form.Item>
+                  <Typography.Paragraph type="secondary">{tr("Documento OpenAPI que se publica en API Docs para este servicio.")}</Typography.Paragraph>
+                  <Form.Item name="doc_format" label={tr("Formato")}><Radio.Group options={[{ value: 0, label: 'JSON' }, { value: 1, label: 'YAML' }]} /></Form.Item>
                   <Form.Item noStyle shouldUpdate={(a, b) => a.doc_format !== b.doc_format}>
                     {() => <Form.Item name="doc_content"><CodeEditor language={form.getFieldValue('doc_format') === 1 ? 'yaml' : 'json'} height={420} /></Form.Item>}
                   </Form.Item>
