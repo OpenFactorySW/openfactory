@@ -39,3 +39,8 @@ body { background: #f5f7f7; }
 .doc-tile-meta .ant-tag { margin: 0; font-size: 11px; line-height: 18px; }
 .doc-view .swagger-ui .information-container { display: none; } /* el título y la descripción ya están arriba */
 .doc-view .swagger-ui .scheme-container { padding: 12px 0; box-shadow: none; border-bottom: 1px solid #f0f0f0; }
+
+/* Asistente de IA del editor de scripts */
+.script-assistant .ai-live pre { max-height: 260px; overflow: auto; background: #fafafa; border: 1px solid #f0f0f0; border-radius: 6px; padding: 8px 10px; margin: 0; white-space: pre-wrap; font-size: 12px; }
+.script-assistant .ai-live, .script-assistant .ai-result { margin-top: 12px; }
+.script-assistant .ai-answer pre { background: #fafafa; border: 1px solid #f0f0f0; border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; font-size: 12px; }

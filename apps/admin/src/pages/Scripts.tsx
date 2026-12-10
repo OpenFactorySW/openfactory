@@ -4,6 +4,7 @@ import type { DataNode } from 'antd/es/tree';
 import { useMemo, useState } from 'react';
 import { del, get, post, resources, type Row } from '../api';
 import CodeEditor, { scriptLanguage } from '../components/CodeEditor';
+import ScriptAssistant from '../components/ScriptAssistant';
 import { servicesByGroup } from '../data';
 import { useAction, useLoad } from '../hooks';
 import { t as tr } from '../i18n';
@@ -91,6 +92,7 @@ export default function Scripts() {
     return out;
   }, [events.data, service]);
   const type = Form.useWatch('type', form);
+  const content = Form.useWatch('content', form) as string | undefined;
   const [scriptSearch, setScriptSearch] = useState('');
   const typeLabel = (t: string) => (types.data ?? []).find((x) => x.name === t)?.label ?? t;
   const created = useMemo(() => (scripts.data ?? [])
@@ -212,6 +214,8 @@ export default function Scripts() {
                   <Form.Item name="allow_event_modification" label={tr("Puede modificar el evento")} valuePropName="checked"><Switch /></Form.Item>
                 </Space>
                 {COMPILED.has(type) && <Alert type="info" showIcon style={{ marginBottom: 12 }} title={tr("{0} se compila en el servidor al guardar ({1} debe estar instalado). La primera compilación puede tardar unos segundos; después se usa el binario en caché.", type === 'go' ? 'Go' : 'Rust', type === 'go' ? 'go' : 'cargo')} />}
+                {selected && <ScriptAssistant event={selected} type={type ?? 'nodejs'} code={content ?? ''} error={compileError}
+                  onAccept={(c) => { form.setFieldValue('content', c); setCompileError(null); }} />}
                 <Form.Item name="content"><CodeEditor language={scriptLanguage(type)} height={440} /></Form.Item>
                 {compileError && <Alert type="error" showIcon title={tr("Error de compilación")} description={<pre className="mono" style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{compileError}</pre>} />}
                 <Space wrap>

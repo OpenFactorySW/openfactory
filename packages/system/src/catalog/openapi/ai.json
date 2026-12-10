@@ -1,28 +1,77 @@
 {
   "openapi": "3.0.0",
   "x-template-service": "ai",
-  "info": { "title": "AI Service", "description": "Chat with the configured AI model.", "version": "2.0" },
+  "info": {
+    "title": "AI Service",
+    "description": "Chat with the configured AI model.",
+    "version": "2.0"
+  },
   "paths": {
     "/": {
       "get": {
         "summary": "List the resources of this service.",
         "operationId": "getAiResources",
-        "tags": ["ai"],
-        "responses": { "200": { "description": "Resources", "content": { "application/json": { "schema": { "type": "object" } } } } }
+        "tags": [
+          "ai"
+        ],
+        "responses": {
+          "200": {
+            "description": "Resources",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/chat": {
       "get": {
         "summary": "Show the provider and model this service uses.",
         "operationId": "getAiChatInfo",
-        "tags": ["ai"],
-        "responses": { "200": { "description": "Provider and model", "content": { "application/json": { "schema": { "type": "object", "properties": { "provider": { "type": "string" }, "model": { "type": "string" }, "allow_model_override": { "type": "boolean" }, "suggested_models": { "type": "array", "items": { "type": "string" } } } } } } } }
+        "tags": [
+          "ai"
+        ],
+        "responses": {
+          "200": {
+            "description": "Provider and model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "provider": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "allow_model_override": {
+                      "type": "boolean"
+                    },
+                    "suggested_models": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "post": {
         "summary": "Send messages to the AI model and get its answer.",
         "description": "Send `messages` (the conversation so far) or just `prompt`. With `stream: true` (or `Accept: text/event-stream`) the answer arrives as server-sent events: `{\"type\":\"delta\",\"text\":\"...\"}` for each part and `{\"type\":\"done\", ...}` at the end.",
         "operationId": "postAiChat",
-        "tags": ["ai"],
+        "tags": [
+          "ai"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -30,16 +79,62 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "messages": { "type": "array", "items": { "type": "object", "required": ["role", "content"], "properties": { "role": { "type": "string", "enum": ["user", "assistant"] }, "content": { "type": "string" } } } },
-                  "prompt": { "type": "string", "description": "Shortcut for a single user message." },
-                  "system": { "type": "string", "description": "Extra instructions, added after the service's system prompt." },
-                  "max_tokens": { "type": "integer", "description": "At most the service's Max Tokens." },
-                  "temperature": { "type": "number", "description": "0 to 2. Ignored for Claude." },
-                  "model": { "type": "string", "description": "Only if the service allows choosing the model per request." },
-                  "stream": { "type": "boolean", "default": false }
+                  "messages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "role",
+                        "content"
+                      ],
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "user",
+                            "assistant"
+                          ]
+                        },
+                        "content": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "Shortcut for a single user message."
+                  },
+                  "system": {
+                    "type": "string",
+                    "description": "Extra instructions, added after the service's system prompt."
+                  },
+                  "max_tokens": {
+                    "type": "integer",
+                    "description": "At most the service's Max Tokens."
+                  },
+                  "temperature": {
+                    "type": "number",
+                    "description": "0 to 2. Ignored for Claude."
+                  },
+                  "model": {
+                    "type": "string",
+                    "description": "Only if the service allows choosing the model per request."
+                  },
+                  "stream": {
+                    "type": "boolean",
+                    "default": false
+                  }
                 }
               },
-              "example": { "messages": [{ "role": "user", "content": "Hello! Summarize what an API is in one sentence." }] }
+              "example": {
+                "messages": [
+                  {
+                    "role": "user",
+                    "content": "Hello! Summarize what an API is in one sentence."
+                  }
+                ]
+              }
             }
           }
         },
@@ -47,12 +142,170 @@
           "200": {
             "description": "The model's answer",
             "content": {
-              "application/json": { "schema": { "type": "object", "properties": { "provider": { "type": "string" }, "model": { "type": "string" }, "content": { "type": "string" }, "stop_reason": { "type": "string", "nullable": true }, "usage": { "type": "object", "properties": { "input_tokens": { "type": "integer", "nullable": true }, "output_tokens": { "type": "integer", "nullable": true } } } } } },
-              "text/event-stream": { "schema": { "type": "string" } }
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "provider": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "content": {
+                      "type": "string"
+                    },
+                    "stop_reason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "usage": {
+                      "type": "object",
+                      "properties": {
+                        "input_tokens": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "output_tokens": {
+                          "type": "integer",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
             }
           },
-          "400": { "description": "Invalid request" },
-          "502": { "description": "The AI provider returned an error or could not be reached" }
+          "400": {
+            "description": "Invalid request"
+          },
+          "502": {
+            "description": "The AI provider returned an error or could not be reached"
+          }
+        }
+      }
+    },
+    "/script": {
+      "post": {
+        "summary": "Generate, fix or explain an event script (administrators only).",
+        "description": "Used by the Scripts screen of the admin app. The server adds the context: the language's script API, the event (service, verb and stage) and, for database table events, the table schema read with the caller's session. Answers `{action, code, explanation, provider, model, stop_reason, usage}`; `code` is null for `explain`. With `stream: true` the answer arrives as server-sent events like `/chat`, and the final `done` event carries `code` and `explanation`.",
+        "operationId": "postAiScript",
+        "tags": [
+          "ai"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "generate",
+                      "fix",
+                      "explain"
+                    ]
+                  },
+                  "event": {
+                    "type": "string",
+                    "description": "Event script name, e.g. db._table.contacts.get.post_process."
+                  },
+                  "type": {
+                    "type": "string",
+                    "description": "Script language: nodejs, typescript, v8js, php, python, go, rust."
+                  },
+                  "code": {
+                    "type": "string",
+                    "description": "Current script."
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "What the script must do (generate), notes (fix) or a question (explain)."
+                  },
+                  "error": {
+                    "type": "string",
+                    "description": "Error to fix (fix)."
+                  },
+                  "locale": {
+                    "type": "string",
+                    "description": "Language for the explanation (en, es, pt-BR, fr, de, zh-CN, ja)."
+                  },
+                  "stream": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "action": "generate",
+                "event": "db._table.contacts.post.pre_process",
+                "type": "nodejs",
+                "code": "",
+                "prompt": "Reject contacts without an email."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "explanation": {
+                      "type": "string"
+                    },
+                    "provider": {
+                      "type": "string"
+                    },
+                    "model": {
+                      "type": "string"
+                    },
+                    "stop_reason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "usage": {
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing prompt or code."
+          },
+          "403": {
+            "description": "Not an administrator."
+          },
+          "502": {
+            "description": "Error from the AI provider."
+          }
         }
       }
     }

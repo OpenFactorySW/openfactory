@@ -343,6 +343,22 @@ modelo por petición y timeout.
 - Acceso por roles con el componente `chat` (o `*`), eventos `<servicio>.chat.post` / `.get` para scripts
   pre/post y documentación en API Docs.
 
+### Asistente de IA en Scripts
+
+El editor de la pantalla **Scripts** tiene un panel **Asistente de IA**: eliges con qué servicio de IA trabajar
+(o lo creas y configuras ahí mismo con los botones de engranaje y +, sin ir a Servicios), escribes qué debe hacer
+el script y eliges **Generar**, **Corregir error** (usa el error de compilación de Go/Rust si lo hay y tus notas) o
+**Explicar**. La respuesta llega en vivo; el código propuesto se muestra como diferencias contra el actual (la
+derecha se puede editar) y se aplica con **Aceptar cambios** o se descarta. Aplicar no guarda: se guarda con el
+botón de siempre.
+
+El contexto lo arma el servidor en `POST /api/v2/<servicio de IA>/script` (`action`: `generate`, `fix` o
+`explain`; `event`, `type`, `code`, `prompt`, `error`, `locale`, `stream`): la API del lenguaje elegido, los
+objetos `event` y `platform`, el evento (servicio, verbo y etapa) y, en eventos de tablas, el esquema de la tabla
+(o la lista de tablas si el evento es genérico), leído con la sesión del administrador. Solo lo pueden usar
+administradores con permiso para guardar scripts (`system/event_script`); una app o un rol con acceso al servicio
+de IA no lo puede usar. Si el servicio no fija un máximo de tokens, el asistente usa 16000.
+
 ## Log de la aplicación
 
 Como DreamFactory, OpenFactory escribe su log en `storage/logs/dreamfactory.log`, la carpeta que expone el servicio `logs`. Así se puede ver desde la API (`GET /api/v2/logs/dreamfactory.log`) o desde la pantalla Archivos de la admin.
