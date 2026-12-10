@@ -96,7 +96,7 @@ pnpm --filter @openfactory/admin dev     # modo desarrollo en :5173, con proxy d
 
 `ADMIN_DIR` permite servirla desde otra carpeta. Si `apps/admin/dist` no existe, `/` sigue llevando a la app anterior.
 
-Pantallas: Inicio, Apps (API key con copiar y regenerar, exportar .dfpkg), Administradores, Usuarios (rol por app, claves, invitación), Roles (acceso por servicio, componente, verbos, origen y filtros), Servicios (formulario generado desde `config_schema` de cada tipo y definición OpenAPI para servicios de script y remotos), Esquema, Datos, Archivos (con editor de texto), Scripts (árbol de eventos, editor Monaco con tipos de `event` y `platform` para TypeScript y JavaScript), Tareas programadas (lista, historial y log), API Docs (Swagger UI con la sesión del admin), Paquetes (exportar e importar), Configuración (sistema, caché, CORS, plantillas de correo, claves globales) y Perfil.
+Pantallas: Inicio, Apps (API key con copiar y regenerar, exportar .dfpkg), Administradores, Usuarios (rol por app, claves, invitación), Roles (acceso por servicio, componente, verbos, origen y filtros), Servicios (formulario generado desde `config_schema` de cada tipo y definición OpenAPI para servicios de script y remotos), Esquema, Datos, Archivos (con editor de texto), Scripts (árbol de eventos, editor Monaco con tipos de `event` y `platform` para TypeScript y JavaScript), Tareas programadas (lista, historial y log), API Docs (Swagger UI con la sesión del admin), Paquetes (exportar e importar, con opción de conservar ids), Configuración (sistema, caché, CORS, plantillas de correo, claves globales) y Perfil.
 
 Probado en Chrome (headless, contra el servidor): login; las 14 pantallas cargan sin errores de consola; crear rol con acceso a servicio y quitar el acceso; crear app, regenerar API key y borrarla; crear usuario con clave y borrar la clave; crear administrador; crear servicio de archivos y editarlo; crear carpeta, subir, editar y borrar archivo; crear tabla y agregar campo; crear, editar y borrar registro; crear un script TypeScript que modifica la respuesta de `system/environment` y borrarlo; crear CORS y clave global; vaciar caché; exportar paquete; editar perfil; ejecutar una llamada desde API Docs.
 
@@ -288,6 +288,24 @@ Copia del scheduler de las versiones nuevas de DreamFactory (paquete `df-schedul
   - Solo las fallidas guardan su salida (código y respuesta, hasta 16 KB). Un éxito puede traer datos leídos con todos los privilegios.
   - `task_log` guarda el último error y se borra cuando la tarea vuelve a funcionar.
 - **Admin:** la pantalla **Tareas programadas** tiene la lista con la última ejecución, y un formulario con pestañas de historial y log.
+
+## Importar paquetes conservando los ids
+
+DreamFactory crea con ids nuevos lo que importa. En OpenFactory, `POST /api/v2/system/package?keep_ids=true` (o la
+casilla **Conservar los ids del paquete** en Paquetes) crea roles, servicios, apps, usuarios, administradores,
+plantillas de correo, claves globales y CORS con el mismo id que tenían en la instancia de origen. Las referencias
+entre ellos (accesos del rol, rol de la app, rol por app del usuario, rol por defecto del servicio) quedan
+apuntando a esos ids. Las filas de relación (accesos y roles por app) reciben ids nuevos, como en DF.
+
+- Antes de escribir nada se revisa cada id. Si otro registro (con otro nombre o correo) ya lo usa, se responde 400
+  con la lista en `error.context.conflicts` y no se importa nada. La pantalla muestra la lista y pregunta si se
+  sobrescriben esos registros.
+- `id_conflict=overwrite` reemplaza el registro que ocupa el id por el del paquete (sus accesos y roles por app pasan
+  a ser los del paquete). Un usuario no reemplaza a un administrador ni al revés. `id_conflict=renumber` importa ese
+  registro con un id nuevo y lo avisa en el log.
+- Si ya existe un registro con el mismo nombre o correo y otro id, se deja como está (se avisa en el log).
+- Al terminar se ajusta el siguiente autoincremental: PostgreSQL (`setval`), SQL Server (`DBCC CHECKIDENT`) y
+  Oracle (secuencia de knex); SQLite y MySQL/MariaDB lo hacen solos. Probado con SQLite, PostgreSQL y MariaDB.
 
 ## Idiomas de la interfaz
 

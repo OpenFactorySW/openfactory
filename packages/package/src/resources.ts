@@ -34,7 +34,11 @@ export class PackageResource extends InputResource {
       const password = (this.input('password') as string | undefined) ?? null;
       const overwrite = this.request.paramBool('overwrite');
       const pkg = await Package.fromFile(this.ctx, uploaded ? { name: uploaded.name, type: uploaded.type, data: uploaded.data } : String(url), password);
-      const importer = new Importer(this.ctx, pkg, overwrite);
+      // OpenFactory: keep_ids conserva los ids del paquete; id_conflict=abort|overwrite|renumber decide qué hacer si un id está ocupado.
+      const keepIds = this.request.paramBool('keep_ids');
+      const mode = String(this.request.param('id_conflict') ?? 'abort');
+      const onIdConflict = mode === 'renumber' || mode === 'overwrite' ? mode : 'abort';
+      const importer = new Importer(this.ctx, pkg, { overwrite, keepIds, onIdConflict });
       const imported = await importer.import();
       const log = importer.getLog();
       return new ServiceResponse({ success: imported, log: Object.keys(log).length ? log : [] }, imported ? 201 : 200);

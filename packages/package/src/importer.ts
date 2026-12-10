@@ -1,5 +1,5 @@
 import {
-  ForbiddenException, InternalServerErrorException, RestException, UnauthorizedException, type HandlerContext, type Row,
+  BadRequestException, ForbiddenException, runKeepingIds, syncSequences, InternalServerErrorException, RestException, UnauthorizedException, type HandlerContext, type Row,
 } from '@openfactory/core';
 import { getFileService } from '@openfactory/file';
 import { call, exceptionFromResponse, unwrap } from './calls.ts';
@@ -8,12 +8,42 @@ import { md5, type Package } from './pkg.ts';
 
 type Log = Record<string, string[]>;
 
+/** Qué hacer si se piden ids conservados y un id del paquete ya lo usa otro registro en el destino. */
+export type IdConflictMode = 'abort' | 'renumber' | 'overwrite';
+
+export interface ImportOptions { overwrite?: boolean; keepIds?: boolean; onIdConflict?: IdConflictMode }
+
+/** Recursos del sistema cuyo id se conserva: archivo del paquete, tabla y campo que identifica al registro. */
+const KEEP_ID_RESOURCES: { file: string; table: string; key: string }[] = [
+  { file: 'system/role.json', table: 'role', key: 'name' },
+  { file: 'system/service.json', table: 'service', key: 'name' },
+  { file: 'system/app.json', table: 'app', key: 'name' },
+  { file: 'system/user.json', table: 'user', key: 'email' },
+  { file: 'system/admin.json', table: 'user', key: 'email' },
+  { file: 'system/email_template.json', table: 'email_template', key: 'name' },
+  { file: 'system/lookup.json', table: 'lookup', key: 'name' },
+  { file: 'system/cors.json', table: 'cors_config', key: 'path' },
+];
+
 /** Importer de df-core: crea los recursos de un paquete en orden y registra lo que salta. */
 export class Importer {
   private log: Log = {};
   private overwrote = false;
+  private overwriteExisting: boolean;
+  private keepIds: boolean;
+  private onIdConflict: IdConflictMode;
+  /** Registros (por objeto) a los que se les quitó el id por choque, en modo 'renumber'. */
+  private renumbered = new Set<Row>();
+  /** Registros del paquete que reemplazan al registro del destino que ocupa su id, en modo 'overwrite'. */
+  private overwriteIds = new Map<Row, number>();
+  private zipCache = new Map<string, Row[]>();
 
-  constructor(private ctx: HandlerContext, private pkg: Package, private overwriteExisting = false) {}
+  constructor(private ctx: HandlerContext, private pkg: Package, opts: boolean | ImportOptions = false) {
+    const o = typeof opts === 'boolean' ? { overwrite: opts } : opts;
+    this.overwriteExisting = !!o.overwrite;
+    this.keepIds = !!o.keepIds;
+    this.onIdConflict = o.onIdConflict ?? 'abort';
+  }
 
   getLog(): Log { return this.log; }
 
@@ -22,6 +52,80 @@ export class Importer {
    * propias peticiones internas, así que un error a mitad deja creado lo anterior (se informa en el error).
    */
   async import(): Promise<boolean> {
+    if (!this.keepIds) return this.importAll();
+    await this.checkIdConflicts();
+    try {
+      return await runKeepingIds([...new Set(KEEP_ID_RESOURCES.map((r) => r.table))], () => this.importAll());
+    } finally {
+      // Aunque falle a mitad: lo creado con id explícito no debe dejar la secuencia atrás.
+      await syncSequences(this.ctx.db, KEEP_ID_RESOURCES.map((r) => r.table).filter((t, i, a) => a.indexOf(t) === i))
+        .catch((e) => this.add('warning', `Could not update the id sequences. ${(e as Error).message}`));
+    }
+  }
+
+  /**
+   * Conservar ids: antes de escribir nada, revisa que cada id del paquete esté libre en el destino o sea del
+   * mismo registro (mismo nombre o correo). Un registro que ya existe con otro id se deja como está y se avisa.
+   */
+  private async checkIdConflicts(): Promise<void> {
+    const conflicts: { resource: string; name: string; id: number; used_by: string }[] = [];
+    for (const { file, table, key } of KEEP_ID_RESOURCES) {
+      const api = file.replace(/\.json$/, '');
+      for (const rec of this.zipList(file)) {
+        const id = Number(rec.id);
+        if (!Number.isInteger(id) || id <= 0 || rec[key] === undefined || rec[key] === null) continue;
+        const same = (await this.ctx.db(table).select('id').where(key, rec[key] as string).first()) as Row | undefined;
+        if (same) {
+          if (Number(same.id) !== id) this.add('warning', `${api} with ${key} ${rec[key]} already exists with id ${same.id}; the package has id ${id}. The existing id is kept.`);
+          continue;
+        }
+        const other = (await this.ctx.db(table).select(table === 'user' ? ['id', key, 'is_sys_admin'] : ['id', key]).where('id', id).first()) as Row | undefined;
+        if (!other) continue;
+        const msg = `${api} '${rec[key]}' has id ${id}, already used by '${other[key]}'`;
+        // Un usuario no puede pisar a un administrador ni al revés: son recursos distintos de la API.
+        const crossType = table === 'user' && !!Number(other.is_sys_admin ?? 0) !== (api === 'system/admin');
+        if (this.onIdConflict === 'overwrite' && !crossType) {
+          this.overwriteIds.set(rec, id);
+          this.add('notice', `${msg}. It was overwritten with the package record.`);
+        } else if (this.onIdConflict === 'renumber') {
+          this.renumbered.add(rec);
+          this.add('warning', `${msg}. It was imported with a new id.`);
+        } else conflicts.push({ resource: api, name: String(rec[key]), id, used_by: String(other[key]) });
+      }
+    }
+    if (conflicts.length) {
+      const list = conflicts.map((c) => `${c.resource} '${c.name}' has id ${c.id}, already used by '${c.used_by}'`).join('; ');
+      throw new BadRequestException(`Nothing was imported: some ids in the package are already in use. ${list}.`, { conflicts });
+    }
+  }
+
+  /** Quita el id salvo que se conserven ids y el registro no haya tenido que renumerarse. */
+  private dropId(original: Row, copy: Row): Row {
+    if (!this.keepIds || this.renumbered.has(original)) delete copy.id;
+    return copy;
+  }
+
+  /**
+   * Crea los registros nuevos con POST y, en modo 'overwrite', reemplaza con PATCH los que ocupan su id. Al
+   * reemplazar un rol o un usuario se quitan sus accesos/roles por app anteriores: quedan los del paquete.
+   */
+  private async createOrOverwrite(service: string, resource: string, originals: Row[], payload: Row[], params: Row = {}): Promise<void> {
+    const fresh: Row[] = [];
+    for (let i = 0; i < payload.length; i++) {
+      const id = this.overwriteIds.get(originals[i]);
+      if (id === undefined) { fresh.push(payload[i]); continue; }
+      const body: Row = { ...payload[i] };
+      delete body.id;
+      if (resource === 'user' || resource === 'admin') delete body.password;
+      if (resource === 'role') await this.ctx.db('role_service_access').where('role_id', id).delete();
+      if (resource === 'user' || resource === 'admin') await this.ctx.db('user_to_app_to_role').where('user_id', id).delete();
+      await this.patch(service, `${resource}/${id}`, body);
+      this.overwrote = true;
+    }
+    if (fresh.length) await this.post(service, resource, { resource: fresh }, params);
+  }
+
+  private async importAll(): Promise<boolean> {
     let imported = (await this.insertRole()) || false;
     imported = (await this.insertService()) || imported;
     imported = (await this.insertRoleServiceAccess()) || imported;
@@ -41,8 +145,12 @@ export class Importer {
   }
 
   private zipList(file: string): Row[] {
+    const hit = this.zipCache.get(file);
+    if (hit) return hit;
     const d = this.pkg.getResourceFromZip(file);
-    return Array.isArray(d) ? (d as Row[]) : d && typeof d === 'object' ? Object.values(d as Row) as Row[] : [];
+    const list = Array.isArray(d) ? (d as Row[]) : d && typeof d === 'object' ? Object.values(d as Row) as Row[] : [];
+    this.zipCache.set(file, list);
+    return list;
   }
 
   private async post(service: string, resource: string, payload: unknown, params: Row = {}): Promise<void> {
@@ -59,8 +167,8 @@ export class Importer {
     const roles = await this.cleanDuplicates(this.zipList('system/role.json'), 'system', 'role');
     if (!roles.length) return false;
     try {
-      const payload = roles.map((r) => { const x = this.fixCommonFields({ ...r }); delete x.role_service_access_by_role_id; return x; });
-      await this.post('system', 'role', { resource: payload });
+      const payload = roles.map((r) => { const x = this.dropId(r, this.fixCommonFields({ ...r }, false)); delete x.role_service_access_by_role_id; return x; });
+      await this.createOrOverwrite('system', 'role', roles, payload);
       return true;
     } catch (e) { return this.throwExceptions(e, 'Failed to insert roles'); }
   }
@@ -69,8 +177,8 @@ export class Importer {
     const users = await this.cleanDuplicates(this.zipList('system/user.json'), 'system', 'user');
     if (!users.length) return false;
     try {
-      const payload = users.map((u) => { const x = this.fixCommonFields({ ...u }); delete x.user_to_app_to_role_by_user_id; return x; });
-      await this.post('system', 'user', { resource: payload });
+      const payload = users.map((u) => { const x = this.dropId(u, this.fixCommonFields({ ...u }, false)); delete x.user_to_app_to_role_by_user_id; return x; });
+      await this.createOrOverwrite('system', 'user', users, payload);
       await this.updateUserPassword(payload);
       return true;
     } catch (e) { return this.throwExceptions(e, 'Failed to insert users'); }
@@ -132,8 +240,7 @@ export class Importer {
     try {
       const payload: Row[] = [];
       for (const s0 of services) {
-        const s: Row = { ...s0 };
-        delete s.id;
+        const s: Row = this.dropId(s0, { ...s0 });
         delete s.last_modified_by_id;
         s.created_by_id = this.ctx.session.user?.id ?? null;
         const cfg = s.config as Row | undefined;
@@ -149,7 +256,7 @@ export class Importer {
         if (s.doc) { s.service_doc_by_service_id = s.doc; delete s.doc; }
         payload.push(s);
       }
-      await this.post('system', 'service', { resource: payload });
+      await this.createOrOverwrite('system', 'service', services, payload);
       return true;
     } catch (e) { return this.throwExceptions(e, 'Failed to insert services'); }
   }
@@ -198,7 +305,7 @@ export class Importer {
     try {
       const payload: Row[] = [];
       for (const a0 of apps) {
-        const a = this.unsetImportedRelations(this.fixCommonFields({ ...a0 }));
+        const a = this.unsetImportedRelations(this.dropId(a0, this.fixCommonFields({ ...a0 }, false)));
         const newStorage = await this.getNewServiceId(a.storage_service_id);
         const newRole = await this.getNewRoleId(a.role_id);
         if (!newStorage && a.storage_service_id) this.add('warning', `Skipping storage_service_id for app ${a.name}. Service not found for ${a.storage_service_id}`);
@@ -210,7 +317,7 @@ export class Importer {
         a.role_id = newRole;
         payload.push(a);
       }
-      await this.post('system', 'app', { resource: payload });
+      await this.createOrOverwrite('system', 'app', apps, payload);
       return true;
     } catch (e) { return this.throwExceptions(e, 'Failed to insert apps'); }
   }
@@ -271,8 +378,8 @@ export class Importer {
     const records = await this.cleanDuplicates(data, service, resource);
     if (!records.length) return merged;
     try {
-      const payload = records.map((r) => this.unsetImportedRelations(this.fixCommonFields({ ...r })));
-      await this.post(service, resource, { resource: payload }, { continue: true });
+      const payload = records.map((r) => this.unsetImportedRelations(this.dropId(r, this.fixCommonFields({ ...r }, false))));
+      await this.createOrOverwrite(service, resource, records, payload, { continue: true });
       if (`${service}/${resource}` === 'system/admin') await this.updateUserPassword(records);
       return true;
     } catch (e) { return this.throwExceptions(e, `Failed to insert ${service}/${resource}`); }

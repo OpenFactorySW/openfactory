@@ -385,6 +385,13 @@ const dict: Record<string, string> = {
   "Idioma": "Language",
   "Idioma de la administración y el Launchpad para todos los usuarios. Al guardar se recarga la página.": "Language of the administration and the Launchpad for all users. Saving reloads the page.",
   "Idioma guardado": "Language saved",
+  "Hay ids ocupados en esta instancia": "Some ids are already in use in this instance",
+  "No se importó nada. Estos registros del paquete tienen un id que aquí ya usa otro registro:": "Nothing was imported. These package records have an id that another record already uses here:",
+  "(id {0}) ocupa el lugar de": "(id {0}) takes the place of",
+  "Si sobrescribes, esos registros pasan a ser los del paquete con el mismo id (sus accesos y roles por app se reemplazan).": "If you overwrite, those records become the package ones with the same id (their access and per-app roles are replaced).",
+  "Sobrescribir e importar": "Overwrite and import",
+  "Cancelar importación": "Cancel import",
+  "Conservar los ids del paquete (roles, servicios, apps, usuarios…)": "Keep the package ids (roles, services, apps, users…)",
 };
 
 export default dict;
