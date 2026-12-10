@@ -22,6 +22,8 @@ export const SCHEDULER_SCHEMA: Record<string, TableMeta> = {
       col('verb_mask', 'integer', false, '1'),
       col('frequency', 'integer', true, '5'),
       col('payload', 'text', true),
+      col('cron', 'string', true),
+      col('timezone', 'string', true),
       col('created_date', 'datetime', true),
       col('last_modified_date', 'datetime', false),
       col('created_by_id', 'integer', true),
