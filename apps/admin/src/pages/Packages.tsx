@@ -1,8 +1,8 @@
 import { DownloadOutlined, ExportOutlined, ImportOutlined, InboxOutlined } from '@ant-design/icons';
-import { Alert, Button, Card, Checkbox, Col, Form, Input, Row as GridRow, Select, Space, Tree, Typography, Upload } from 'antd';
+import { Alert, App, Button, Card, Checkbox, Col, Form, Input, Row as GridRow, Select, Space, Tree, Typography, Upload } from 'antd';
 import type { DataNode } from 'antd/es/tree';
 import { useMemo, useState } from 'react';
-import { get, loadSession, post, type Row } from '../api';
+import { ApiError, get, loadSession, post, type Row } from '../api';
 import { servicesByGroup } from '../data';
 import { useAction, useLoad } from '../hooks';
 import { t } from '../i18n';
@@ -86,20 +86,67 @@ function Export() {
   );
 }
 
+interface IdConflict { resource: string; name: string; id: number; used_by: string }
+
+/** Conflictos de ids que devuelve el servidor al importar con "conservar ids", si los hay. */
+function idConflicts(e: unknown): IdConflict[] | null {
+  if (!(e instanceof ApiError) || e.status !== 400) return null;
+  const list = (e.body as Row)?.error?.context?.conflicts;
+  return Array.isArray(list) && list.length ? (list as IdConflict[]) : null;
+}
+
 function Import() {
   const [file, setFile] = useState<File | null>(null);
   const [password, setPassword] = useState('');
   const [overwrite, setOverwrite] = useState(false);
+  const [keepIds, setKeepIds] = useState(false);
   const [log, setLog] = useState<Row | null>(null);
-  const { run, busy } = useAction();
-  const doImport = async () => {
-    if (!file) return;
+  const { message, modal } = App.useApp();
+  const [busy, setBusy] = useState(false);
+  const send = (idConflict?: 'overwrite') => {
     const fd = new FormData();
-    fd.append('files', file);
+    fd.append('files', file!);
     if (password) fd.append('password', password);
-    const r = await run(() => post('system/package', fd, overwrite ? { overwrite: true } : undefined), t("Paquete importado"));
-    if (r) setLog(r);
+    const q: Record<string, string | boolean> = {};
+    if (overwrite) q.overwrite = true;
+    if (keepIds) q.keep_ids = true;
+    if (idConflict) q.id_conflict = idConflict;
+    return post('system/package', fd, Object.keys(q).length ? q : undefined);
   };
+  const finish = async (p: Promise<Row>, retried = false) => {
+    setBusy(true);
+    try {
+      const r = await p;
+      message.success(t("Paquete importado"));
+      setLog(r);
+    } catch (e) {
+      const conflicts = idConflicts(e);
+      if (!conflicts || retried) { message.error((e as Error).message, 6); return; }
+      // Ids ocupados: no se importó nada. Se pregunta si se sobrescriben esos registros o se cancela.
+      modal.confirm({
+        title: t("Hay ids ocupados en esta instancia"),
+        width: 560,
+        content: (
+          <div>
+            <Typography.Paragraph>{t("No se importó nada. Estos registros del paquete tienen un id que aquí ya usa otro registro:")}</Typography.Paragraph>
+            <ul className="id-conflicts">
+              {conflicts.map((c) => (
+                <li key={`${c.resource}-${c.id}`}>
+                  <span className="mono">{c.resource}</span> <b>{c.name}</b> {t("(id {0}) ocupa el lugar de", c.id)} <b>{c.used_by}</b>
+                </li>
+              ))}
+            </ul>
+            <Typography.Paragraph type="secondary">{t("Si sobrescribes, esos registros pasan a ser los del paquete con el mismo id (sus accesos y roles por app se reemplazan).")}</Typography.Paragraph>
+          </div>
+        ),
+        okText: t("Sobrescribir e importar"),
+        okButtonProps: { danger: true },
+        cancelText: t("Cancelar importación"),
+        onOk: () => finish(send('overwrite'), true),
+      });
+    } finally { setBusy(false); }
+  };
+  const doImport = () => { if (file) void finish(send()); };
   return (
     <Card title={<Space><ImportOutlined />{t("Importar")}</Space>}>
       <Typography.Paragraph type="secondary">{t("Paquetes .zip de OpenFactory o DreamFactory, o paquetes de app .dfpkg.")}</Typography.Paragraph>
@@ -110,6 +157,7 @@ function Import() {
       <Space direction="vertical" style={{ marginTop: 12, width: '100%' }}>
         <Input.Password placeholder={t("Contraseña (si el paquete está cifrado)")} value={password} onChange={(e) => setPassword(e.target.value)} />
         <Checkbox checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)}>{t("Sobrescribir lo que ya existe")}</Checkbox>
+        <Checkbox checked={keepIds} onChange={(e) => setKeepIds(e.target.checked)}>{t("Conservar los ids del paquete (roles, servicios, apps, usuarios…)")}</Checkbox>
         <Button type="primary" icon={<ImportOutlined />} disabled={!file} loading={busy} onClick={doImport}>{t("Importar")}</Button>
       </Space>
       {log && <pre className="mono" style={{ marginTop: 12, maxHeight: 240, overflow: 'auto', background: '#fafafa', padding: 8 }}>{JSON.stringify(log, null, 2)}</pre>}

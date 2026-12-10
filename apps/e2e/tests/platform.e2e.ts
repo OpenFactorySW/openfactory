@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { confirmPop, drawer, expect, monaco, pick, success, test } from './fixtures.ts';
 
 test.describe.configure({ mode: 'serial' });
@@ -88,6 +88,33 @@ test('paquetes: exportar un rol, descargarlo e importarlo de nuevo', async ({ pa
   await page.getByRole('button', { name: 'Importar' }).last().click();
   await success(page);
   expect((await api('system/role?filter=name%3De2e_pkg_role')).resource[0]?.description).toBe('para paquete');
+});
+
+test('paquetes: importar conservando ids y sobrescribir el registro que ocupa el id', async ({ page, api }, info) => {
+  const id = (await api('system/role', { method: 'POST', body: { resource: [{ name: 'e2e_kid', description: 'del paquete', is_active: true }] } })).resource[0].id;
+  const exp = await api('system/package', { method: 'POST', body: { service: { system: { role: [id] } } } });
+  // Descarga del paquete con la sesión del administrador.
+  await page.goto('/admin/packages');
+  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('openfactory.session')!).session_token);
+  const bin = Buffer.from(await (await fetch(exp.path, { headers: { 'X-DreamFactory-Session-Token': token } })).arrayBuffer());
+  const zip = info.outputPath('ids.zip');
+  writeFileSync(zip, bin);
+  // Otro registro pasa a ocupar ese id.
+  await api(`system/role/${id}`, { method: 'PATCH', body: { name: 'e2e_kid_otro', description: 'del destino' } });
+
+  await page.locator('.ant-upload input[type=file]').last().setInputFiles(zip);
+  await page.getByRole('checkbox', { name: /Conservar los ids/ }).check();
+  await page.getByRole('button', { name: 'Importar' }).last().click();
+  const dialog = page.locator('.ant-modal-confirm');
+  await expect(dialog).toContainText('Hay ids ocupados');
+  await expect(dialog).toContainText('e2e_kid_otro');
+  await dialog.getByRole('button', { name: 'Sobrescribir e importar' }).click();
+  await success(page);
+  const role = (await api('system/role?filter=name%3De2e_kid')).resource[0];
+  expect(role.id).toBe(id);
+  expect(role.description).toBe('del paquete');
+  expect((await api('system/role?filter=name%3De2e_kid_otro')).resource).toHaveLength(0);
+  await api(`system/role/${id}`, { method: 'DELETE' });
 });
 
 for (const lang of [

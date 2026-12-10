@@ -8,6 +8,7 @@ import { nowString } from './db.ts';
 import type { ServiceRequest } from './request.ts';
 import type { SessionContext } from './session.ts';
 import { decrypt, encrypt } from './crypto.ts';
+import { explicitIdFor, insertWithId } from './keep-ids.ts';
 
 export type Row = Record<string, unknown>;
 
@@ -339,7 +340,13 @@ export class SystemModel {
     if (this.hasCol('created_by_id') && ctx.session.user) row.created_by_id = ctx.session.user.id;
     await this.encryptFields(row, ctx);
     let id: unknown;
-    if (this.pk === 'id') {
+    const keepId = this.pk === 'id' ? explicitIdFor(this.def.table, data) : undefined;
+    if (keepId !== undefined) {
+      // Importación con "conservar ids" (ver keep-ids.ts).
+      row.id = keepId;
+      await insertWithId(trx, this.def.table, row);
+      id = keepId;
+    } else if (this.pk === 'id') {
       const ins = await trx(this.def.table).insert(row, ['id']);
       const first = ins[0] as unknown;
       id = typeof first === 'object' && first !== null ? (first as Row).id : first;
