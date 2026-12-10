@@ -68,6 +68,20 @@ export function registerSetupRoutes(app: FastifyInstance, platform: Platform): v
       return reply.status(err.statusCode ?? 500).type('text/html; charset=utf-8').send(PAGE(err.message));
     }
   });
+  // Ajustes públicos de la instancia que la administración y el Launchpad necesitan antes del login.
+  // El idioma se guarda en system_custom 'admin_locale' (Configuración → Idioma). Sin guardar: OF_DEFAULT_LOCALE o inglés.
+  app.get('/openfactory/settings', async (_req, reply) => {
+    const valid = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z]{2}(-[A-Za-z]{2})?$/.test(v);
+    let locale = valid(process.env.OF_DEFAULT_LOCALE) ? process.env.OF_DEFAULT_LOCALE : 'en';
+    try {
+      const row = await platform.db('system_custom').where('name', 'admin_locale').first();
+      const raw = row?.value;
+      let v: unknown = raw;
+      if (typeof raw === 'string') { try { v = JSON.parse(raw); } catch { v = raw; } }
+      if (valid(v)) locale = v;
+    } catch { /* sin tabla o sin valor: predeterminado */ }
+    return reply.header('Cache-Control', 'no-store').send({ locale });
+  });
   app.get('/', async (_req, reply) => {
     if (!(await hasAdmin(platform))) return reply.redirect('/setup');
     // Igual que DreamFactory: la raíz abre la app de administración.

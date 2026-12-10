@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { del, get, patch, post, resources, type Row } from '../api';
 import ServicePicker from '../components/ServicePicker';
 import { useAction, useLoad } from '../hooks';
+import { t as tr } from '../i18n';
 
 function cellText(v: unknown): string {
   if (v === null || v === undefined) return '';
@@ -61,8 +62,8 @@ export default function Data() {
       if (!editing && f?.auto_increment && (val === null || val === '')) continue;
       body[k] = typeof val === 'string' && /^[[{]/.test(val.trim()) ? (() => { try { return JSON.parse(val); } catch { return val; } })() : val;
     }
-    const ok = editing ? await run(() => patch(`${base}/${encodeURIComponent(editing[pk])}`, body), 'Registro guardado')
-      : await run(() => post(base, { resource: [body] }), 'Registro creado');
+    const ok = editing ? await run(() => patch(`${base}/${encodeURIComponent(editing[pk])}`, body), tr("Registro guardado"))
+      : await run(() => post(base, { resource: [body] }), tr("Registro creado"));
     if (ok) { setEditing(undefined); rows.reload(); }
   };
 
@@ -70,24 +71,24 @@ export default function Data() {
     <div>
       <div className="page-head">
         <div>
-          <Typography.Title level={3} style={{ margin: 0 }}>Datos</Typography.Title>
-          <Typography.Text type="secondary">Ver y editar registros de las tablas.</Typography.Text>
+          <Typography.Title level={3} style={{ margin: 0 }}>{tr("Datos")}</Typography.Title>
+          <Typography.Text type="secondary">{tr("Ver y editar registros de las tablas.")}</Typography.Text>
         </div>
         <Space wrap>
           <ServicePicker groups={['Database']} value={service} onChange={(n) => { setService(n); setTable(undefined); }} />
-          <Select showSearch placeholder={tables.data ? `Tabla (${tables.data.length})` : 'Tabla'} style={{ width: 220 }} value={table} onChange={setTable} loading={tables.loading} options={(tables.data ?? []).map((t) => ({ value: t }))} />
+          <Select showSearch placeholder={tables.data ? tr("Tabla ({0})", tables.data.length) : tr("Tabla")} style={{ width: 220 }} value={table} onChange={setTable} loading={tables.loading} options={(tables.data ?? []).map((t) => ({ value: t }))} />
         </Space>
       </div>
-      {!service ? <Empty description="Elige un servicio de base de datos" /> : !table ? (
+      {!service ? <Empty description={tr("Elige un servicio de base de datos")} /> : !table ? (
         tables.loading ? <div style={{ textAlign: 'center', padding: 48 }}><Spin /></div>
-          : tables.error ? <Alert type="error" showIcon message={`No se pudieron leer las tablas de ${service}`} description={tables.error} />
+          : tables.error ? <Alert type="error" showIcon message={tr("No se pudieron leer las tablas de {0}", service)} description={tables.error} />
             : !(tables.data ?? []).length ? (
-              <Empty description={<>El servicio <b>{service}</b> no tiene tablas visibles. Revisa la base de datos y el esquema configurados en el servicio, y que el usuario tenga permisos sobre ellas.</>} />
+              <Empty description={<>{tr("El servicio")}{' '}<b>{service}</b>{' '}{tr("no tiene tablas visibles. Revisa la base de datos y el esquema configurados en el servicio, y que el usuario tenga permisos sobre ellas.")}</>} />
             ) : (
               <div>
                 <Space style={{ marginBottom: 12 }}>
-                  <Input.Search allowClear placeholder="Buscar tabla" style={{ width: 280 }} onChange={(e) => setTableSearch(e.target.value)} />
-                  <Typography.Text type="secondary">{tables.data!.length} tablas en {service}. Elige una para ver sus registros.</Typography.Text>
+                  <Input.Search allowClear placeholder={tr("Buscar tabla")} style={{ width: 280 }} onChange={(e) => setTableSearch(e.target.value)} />
+                  <Typography.Text type="secondary">{tables.data!.length}{' '}{tr("tablas en")}{' '}{service}{tr(". Elige una para ver sus registros.")}</Typography.Text>
                 </Space>
                 <div className="table-grid">
                   {tables.data!.filter((t) => t.toLowerCase().includes(tableSearch.toLowerCase())).map((t) => (
@@ -99,9 +100,9 @@ export default function Data() {
       ) : (
         <>
           <Space style={{ marginBottom: 12 }} wrap>
-            <Input.Search allowClear placeholder="Filtro, por ejemplo: name like 'A%'" style={{ width: 360 }} onSearch={setFilter} enterButton="Filtrar" />
+            <Input.Search allowClear placeholder={tr("Filtro, por ejemplo: name like 'A%'")} style={{ width: 360 }} onSearch={setFilter} enterButton={tr("Filtrar")} />
             <Button icon={<ReloadOutlined />} onClick={rows.reload} />
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => open(null)}>Nuevo registro</Button>
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => open(null)}>{tr("Nuevo registro")}</Button>
           </Space>
           {(rows.error || schema.error) && <Typography.Paragraph type="danger">{rows.error ?? schema.error}</Typography.Paragraph>}
           <Table size="small" rowKey={(r) => cellText(r[pk]) || JSON.stringify(r)} loading={rows.loading} dataSource={data} scroll={{ x: 'max-content' }}
@@ -112,7 +113,7 @@ export default function Data() {
               { title: '', key: '_a', fixed: 'right' as const, width: 90, render: (_: unknown, r: Row) => (
                 <Space size={4}>
                   <Button size="small" icon={<EditOutlined />} onClick={() => open(r)} />
-                  <Popconfirm title="¿Borrar este registro?" onConfirm={async () => { if (await run(() => del(`${base}/${encodeURIComponent(r[pk])}`), 'Registro borrado')) rows.reload(); }}>
+                  <Popconfirm title={tr("¿Borrar este registro?")} onConfirm={async () => { if (await run(() => del(`${base}/${encodeURIComponent(r[pk])}`), tr("Registro borrado"))) rows.reload(); }}>
                     <Button size="small" danger icon={<DeleteOutlined />} />
                   </Popconfirm>
                 </Space>
@@ -120,8 +121,8 @@ export default function Data() {
             ]} />
         </>
       )}
-      <Drawer open={editing !== undefined} onClose={() => setEditing(undefined)} width={560} title={editing ? `Registro ${cellText(editing[pk])}` : 'Nuevo registro'}
-        extra={<Button type="primary" loading={busy} onClick={save}>Guardar</Button>} destroyOnHidden>
+      <Drawer open={editing !== undefined} onClose={() => setEditing(undefined)} width={560} title={editing ? tr("Registro {0}", cellText(editing[pk])) : tr("Nuevo registro")}
+        extra={<Button type="primary" loading={busy} onClick={save}>{tr("Guardar")}</Button>} destroyOnHidden>
         <Form form={form} layout="vertical">
           {(fields.length ? fields : columnsFrom.map((c) => ({ name: c, type: 'string' }) as Row)).map((f) => (
             <Form.Item key={f.name} name={f.name} label={`${f.label ?? f.name}`} valuePropName={f.type === 'boolean' ? 'checked' : 'value'}

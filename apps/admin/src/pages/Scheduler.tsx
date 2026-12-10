@@ -6,6 +6,7 @@ import CrudPage from '../components/CrudPage';
 import { get, resources, type Row } from '../api';
 import { VERBS } from '../data';
 import { useLoad } from '../hooks';
+import { t } from '../i18n';
 
 /** Componentes de un servicio (?as_access_list=true) para autocompletar el recurso. */
 function ComponentInput({ service, value, onChange }: { service?: string; value?: string; onChange?: (v: string) => void }) {
@@ -19,14 +20,14 @@ function ComponentInput({ service, value, onChange }: { service?: string; value?
 
 function frequencyLabel(f: unknown): string {
   const n = Number(f ?? 5);
-  if (n >= 60) return 'cada hora';
-  return n === 1 ? 'cada minuto' : `cada ${n} min`;
+  if (n >= 60) return t("cada hora");
+  return n === 1 ? t("cada minuto") : t("cada {0} min", n);
 }
 
 /** Días en el orden de la semana (lunes primero), con su número de cron. */
 const DAYS = [
-  { value: 1, label: 'Lun' }, { value: 2, label: 'Mar' }, { value: 3, label: 'Mié' }, { value: 4, label: 'Jue' },
-  { value: 5, label: 'Vie' }, { value: 6, label: 'Sáb' }, { value: 0, label: 'Dom' },
+  { value: 1, label: t("Lun") }, { value: 2, label: t("Mar") }, { value: 3, label: t("Mié") }, { value: 4, label: t("Jue") },
+  { value: 5, label: t("Vie") }, { value: 6, label: t("Sáb") }, { value: 0, label: t("Dom") },
 ];
 
 const BROWSER_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -53,12 +54,12 @@ function scheduleLabel(r: Row): string {
   const d = cronToDays(String(r.cron));
   const tz = r.timezone ? ` (${r.timezone})` : '';
   if (!d) return `cron ${r.cron}${tz}`;
-  const names = d.days.length === 7 ? 'todos los días' : DAYS.filter((x) => d.days.includes(x.value)).map((x) => x.label.toLowerCase()).join(', ');
+  const names = d.days.length === 7 ? t("todos los días") : DAYS.filter((x) => d.days.includes(x.value)).map((x) => x.label.toLowerCase()).join(', ');
   return `${names} ${d.time}${tz}`;
 }
 
 function statusTag(code: unknown) {
-  if (code == null) return <Tag color="processing">Ejecutando</Tag>;
+  if (code == null) return <Tag color="processing">{t("Ejecutando")}</Tag>;
   const n = Number(code);
   return <Tag color={n < 300 ? 'green' : 'red'}>{n}</Tag>;
 }
@@ -72,41 +73,41 @@ function when(v: unknown): string {
 
 function LastRun({ task }: { task: Row }) {
   const s = task.run_status as Row | undefined;
-  if (!s?.last_run) return <Typography.Text type="secondary">Nunca</Typography.Text>;
+  if (!s?.last_run) return <Typography.Text type="secondary">{t("Nunca")}</Typography.Text>;
   const r = s.last_run as Row;
   return (
     <Space size={4}>
-      {s.is_running ? <Tag color="processing">Ejecutando</Tag> : statusTag(r.status_code)}
+      {s.is_running ? <Tag color="processing">{t("Ejecutando")}</Tag> : statusTag(r.status_code)}
       <Typography.Text type="secondary">{when(r.started_at)}</Typography.Text>
     </Space>
   );
 }
 
 function History({ runs }: { runs: Row[] }) {
-  if (!runs.length) return <Empty description="Todavía no se ha ejecutado" />;
+  if (!runs.length) return <Empty description={t("Todavía no se ha ejecutado")} />;
   const sorted = [...runs].sort((a, b) => Number(b.id) - Number(a.id));
   return (
     <Table rowKey="id" size="small" dataSource={sorted} pagination={{ pageSize: 20, hideOnSinglePage: true }}
       expandable={{ rowExpandable: (r) => !!r.output, expandedRowRender: (r) => <pre className="mono run-output">{String(r.output)}</pre> }}
       columns={[
-        { title: 'Inicio', dataIndex: 'started_at', render: when },
-        { title: 'Duración', key: 'dur', width: 90, render: (_: unknown, r: Row) => {
+        { title: t("Inicio"), dataIndex: 'started_at', render: when },
+        { title: t("Duración"), key: 'dur', width: 90, render: (_: unknown, r: Row) => {
           if (!r.finished_at) return '';
           const ms = new Date(String(r.finished_at).replace(' ', 'T') + 'Z').getTime() - new Date(String(r.started_at).replace(' ', 'T') + 'Z').getTime();
           return `${Math.max(0, Math.round(ms / 1000))} s`;
         } },
-        { title: 'Estado', dataIndex: 'status_code', width: 100, render: (c: unknown, r: Row) => (r.finished_at ? statusTag(c) : <Tag color="processing">Ejecutando</Tag>) },
+        { title: t("Estado"), dataIndex: 'status_code', width: 100, render: (c: unknown, r: Row) => (r.finished_at ? statusTag(c) : <Tag color="processing">{t("Ejecutando")}</Tag>) },
       ]} />
   );
 }
 
 function TaskLog({ log, taskId }: { log: Row | undefined; taskId: unknown }) {
-  const open = <Button icon={<ExportOutlined />} onClick={() => openViewer('task-log', { id: String(taskId) })}>Abrir en ventana nueva</Button>;
-  if (!log) return <Space direction="vertical">{open}<Alert type="success" showIcon message="Sin errores: la última ejecución terminó bien o la tarea no se ha ejecutado." /></Space>;
+  const open = <Button icon={<ExportOutlined />} onClick={() => openViewer('task-log', { id: String(taskId) })}>{t("Abrir en ventana nueva")}</Button>;
+  if (!log) return <Space direction="vertical">{open}<Alert type="success" showIcon message={t("Sin errores: la última ejecución terminó bien o la tarea no se ha ejecutado.")} /></Space>;
   return (
     <Space direction="vertical" style={{ width: '100%' }}>
       {open}
-      <Alert type="error" showIcon message={`Último error: código ${log.status_code}`} description={`Registrado ${when(log.last_modified_date ?? log.created_date)}`} />
+      <Alert type="error" showIcon message={t("Último error: código {0}", log.status_code)} description={t("Registrado {0}", when(log.last_modified_date ?? log.created_date))} />
       <pre className="mono run-output">{String(log.content ?? '')}</pre>
     </Space>
   );
@@ -119,62 +120,61 @@ function TaskForm({ form, record, services, apps, users }: { form: FormInstance;
   const svc = services.find((s) => s.id === serviceId);
   const fields = (
     <>
-      <Form.Item name="name" label="Nombre" rules={[{ required: true, message: 'Nombre de la tarea' }, { max: 64 }]}><Input /></Form.Item>
-      <Form.Item name="description" label="Descripción"><Input /></Form.Item>
-      <Form.Item name="is_active" label="Activa" valuePropName="checked" initialValue={true}><Switch /></Form.Item>
+      <Form.Item name="name" label={t("Nombre")} rules={[{ required: true, message: t("Nombre de la tarea") }, { max: 64 }]}><Input /></Form.Item>
+      <Form.Item name="description" label={t("Descripción")}><Input /></Form.Item>
+      <Form.Item name="is_active" label={t("Activa")} valuePropName="checked" initialValue={true}><Switch /></Form.Item>
       <div style={{ display: 'flex', gap: 12 }}>
-        <Form.Item name="verb_mask" label="Verbo" initialValue={1} style={{ width: 130 }}>
+        <Form.Item name="verb_mask" label={t("Verbo")} initialValue={1} style={{ width: 130 }}>
           <Select options={VERBS.map((v) => ({ value: v.bit, label: v.name }))} />
         </Form.Item>
-        <Form.Item name="service_id" label="Servicio" rules={[{ required: true, message: 'Servicio' }]} style={{ flex: 1 }}>
+        <Form.Item name="service_id" label={t("Servicio")} rules={[{ required: true, message: t("Servicio") }]} style={{ flex: 1 }}>
           <Select showSearch optionFilterProp="label" options={services.map((s) => ({ value: s.id, label: s.name }))} />
         </Form.Item>
       </div>
-      <Form.Item name="component" label="Recurso" extra="Ruta dentro del servicio, por ejemplo _table/contactos o _proc/limpiar. Vacío llama a la raíz del servicio.">
+      <Form.Item name="component" label={t("Recurso")} extra={t("Ruta dentro del servicio, por ejemplo _table/contactos o _proc/limpiar. Vacío llama a la raíz del servicio.")}>
         <ComponentInput service={svc?.name} />
       </Form.Item>
-      <Form.Item name="__mode" label="Programación" initialValue="minutes">
+      <Form.Item name="__mode" label={t("Programación")} initialValue="minutes">
         <Radio.Group optionType="button" options={[
-          { value: 'minutes', label: 'Cada N minutos' }, { value: 'days', label: 'Días y hora' }, { value: 'cron', label: 'Expresión cron' },
+          { value: 'minutes', label: t("Cada N minutos") }, { value: 'days', label: t("Días y hora") }, { value: 'cron', label: t("Expresión cron") },
         ]} />
       </Form.Item>
       {mode === 'minutes' && (
-        <Form.Item name="frequency" label="Frecuencia (minutos)" initialValue={5} rules={[{ required: true }]}
-          extra="Corre cuando el minuto del reloj es múltiplo de este número (cron */N). Con 60 o más corre una vez por hora.">
+        <Form.Item name="frequency" label={t("Frecuencia (minutos)")} initialValue={5} rules={[{ required: true }]}
+          extra={t("Corre cuando el minuto del reloj es múltiplo de este número (cron */N). Con 60 o más corre una vez por hora.")}>
           <InputNumber min={1} style={{ width: 140 }} />
         </Form.Item>
       )}
       {mode === 'days' && (
         <>
-          <Form.Item name="__days" label="Días" rules={[{ required: true, message: 'Elige al menos un día' }]}>
+          <Form.Item name="__days" label={t("Días")} rules={[{ required: true, message: t("Elige al menos un día") }]}>
             <Checkbox.Group options={DAYS} />
           </Form.Item>
-          <Form.Item name="__time" label="Hora" initialValue="09:00" rules={[{ required: true, pattern: /^([01]\d|2[0-3]):[0-5]\d$/, message: 'Hora en formato HH:MM' }]}>
+          <Form.Item name="__time" label={t("Hora")} initialValue="09:00" rules={[{ required: true, pattern: /^([01]\d|2[0-3]):[0-5]\d$/, message: t("Hora en formato HH:MM") }]}>
             <Input type="time" style={{ width: 140 }} />
           </Form.Item>
         </>
       )}
       {mode === 'cron' && (
-        <Form.Item name="cron" label="Expresión cron" rules={[{ required: true, message: 'Expresión de 5 campos' }]}
-          extra="minuto hora día-del-mes mes día-de-la-semana (0 o 7 = domingo). Ejemplo: 30 8 1 * * corre el día 1 de cada mes a las 8:30.">
+        <Form.Item name="cron" label={t("Expresión cron")} rules={[{ required: true, message: t("Expresión de 5 campos") }]}
+          extra={t("minuto hora día-del-mes mes día-de-la-semana (0 o 7 = domingo). Ejemplo: 30 8 1 * * corre el día 1 de cada mes a las 8:30.")}>
           <Input className="mono" placeholder="0 9 * * 1,2" style={{ width: 260 }} />
         </Form.Item>
       )}
       {mode !== 'minutes' && (
-        <Form.Item name="timezone" label="Zona horaria" initialValue={BROWSER_TZ}>
+        <Form.Item name="timezone" label={t("Zona horaria")} initialValue={BROWSER_TZ}>
           <Select showSearch style={{ width: 280 }} options={TIME_ZONES.map((z) => ({ value: z, label: z }))} />
         </Form.Item>
       )}
-      <Form.Item name="payload" label="Payload (JSON)" rules={[{ validator: async (_, v) => { if (v && String(v).trim()) JSON.parse(String(v)); } , message: 'El payload no es JSON válido' }]}>
+      <Form.Item name="payload" label={t("Payload (JSON)")} rules={[{ validator: async (_, v) => { if (v && String(v).trim()) JSON.parse(String(v)); } , message: t("El payload no es JSON válido") }]}>
         <Input.TextArea rows={6} className="mono" placeholder='{"resource": [{"nombre": "ejemplo"}]}' />
       </Form.Item>
-      <Typography.Title level={5}>Ejecutar como</Typography.Title>
+      <Typography.Title level={5}>{t("Ejecutar como")}</Typography.Title>
       <Typography.Paragraph type="secondary">
-        Opcional. Con una app, la tarea corre con su rol y sus lookups, y las llamadas internas de los scripts se revisan contra ese rol.
-        El usuario usa su rol en esa app.
+        {t("Opcional. Con una app, la tarea corre con su rol y sus lookups, y las llamadas internas de los scripts se revisan contra ese rol. El usuario usa su rol en esa app.")}
       </Typography.Paragraph>
-      <Form.Item name="app_id" label="App"><Select allowClear placeholder="Sin identidad" options={apps.map((a) => ({ value: a.id, label: a.name }))} /></Form.Item>
-      <Form.Item name="user_id" label="Usuario"><Select allowClear disabled={!appId} placeholder={appId ? 'Solo la app' : 'Elige primero una app'} showSearch optionFilterProp="label"
+      <Form.Item name="app_id" label={t("App")}><Select allowClear placeholder={t("Sin identidad")} options={apps.map((a) => ({ value: a.id, label: a.name }))} /></Form.Item>
+      <Form.Item name="user_id" label={t("Usuario")}><Select allowClear disabled={!appId} placeholder={appId ? t("Solo la app") : t("Elige primero una app")} showSearch optionFilterProp="label"
         options={users.map((u) => ({ value: u.id, label: `${u.name} (${u.email})` }))} /></Form.Item>
     </>
   );
@@ -183,9 +183,9 @@ function TaskForm({ form, record, services, apps, users }: { form: FormInstance;
   const log = ((record.task_log_by_task_id as Row[] | undefined) ?? [])[0];
   return (
     <Tabs items={[
-      { key: 'task', label: 'Tarea', children: fields, forceRender: true },
-      { key: 'runs', label: `Historial (${runs.length})`, children: <History runs={runs} /> },
-      { key: 'log', label: log ? <span>Log <Tag color="red" style={{ marginInlineStart: 4 }}>error</Tag></span> : 'Log', children: <TaskLog log={log} taskId={record.id} /> },
+      { key: 'task', label: t("Tarea"), children: fields, forceRender: true },
+      { key: 'runs', label: t("Historial ({0})", runs.length), children: <History runs={runs} /> },
+      { key: 'log', label: log ? <span>{t("Log")}{' '}<Tag color="red" style={{ marginInlineStart: 4 }}>error</Tag></span> : t("Log"), children: <TaskLog log={log} taskId={record.id} /> },
     ]} />
   );
 }
@@ -197,20 +197,20 @@ export default function Scheduler() {
   const svcName = (id: unknown) => (services.data ?? []).find((s) => s.id === id)?.name ?? id;
   return (
     <CrudPage
-      title="Tareas programadas"
-      description="Llamadas a la API que el servidor hace solo cada cierto número de minutos."
+      title={t("Tareas programadas")}
+      description={t("Llamadas a la API que el servidor hace solo cada cierto número de minutos.")}
       path="system/scheduler"
-      newLabel="Nueva tarea"
+      newLabel={t("Nueva tarea")}
       drawerWidth={680}
       editQuery={{ related: 'task_run_by_task_id,task_log_by_task_id' }}
       columns={[
-        { title: 'Nombre', dataIndex: 'name', sorter: (a, b) => String(a.name).localeCompare(String(b.name)) },
-        { title: 'Llamada', key: 'call', render: (_: unknown, r: Row) => (
+        { title: t("Nombre"), dataIndex: 'name', sorter: (a, b) => String(a.name).localeCompare(String(b.name)) },
+        { title: t("Llamada"), key: 'call', render: (_: unknown, r: Row) => (
           <Typography.Text className="mono">{r.verb} {svcName(r.service_id)}{r.component ? `/${r.component}` : ''}</Typography.Text>
         ) },
-        { title: 'Programación', key: 'schedule', width: 230, render: (_: unknown, r: Row) => scheduleLabel(r) },
-        { title: 'Activa', dataIndex: 'is_active', width: 80, render: (v: boolean) => (v ? <Tag color="green">Sí</Tag> : <Tag>No</Tag>) },
-        { title: 'Última ejecución', key: 'last', width: 260, render: (_: unknown, r: Row) => <LastRun task={r} /> },
+        { title: t("Programación"), key: 'schedule', width: 230, render: (_: unknown, r: Row) => scheduleLabel(r) },
+        { title: t("Activa"), dataIndex: 'is_active', width: 80, render: (v: boolean) => (v ? <Tag color="green">{t("Sí")}</Tag> : <Tag>{t("No")}</Tag>) },
+        { title: t("Última ejecución"), key: 'last', width: 260, render: (_: unknown, r: Row) => <LastRun task={r} /> },
       ]}
       toForm={(r) => ({
         ...r,

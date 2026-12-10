@@ -289,6 +289,18 @@ Copia del scheduler de las versiones nuevas de DreamFactory (paquete `df-schedul
   - `task_log` guarda el último error y se borra cuando la tarea vuelve a funcionar.
 - **Admin:** la pantalla **Tareas programadas** tiene la lista con la última ejecución, y un formulario con pestañas de historial y log.
 
+## Idiomas de la interfaz
+
+La administración y el Launchpad están en inglés (por defecto), español, portugués de Brasil, francés, alemán,
+chino simplificado y japonés. El idioma es de la instancia: se elige en **Configuración → Idioma** y se guarda en
+`system_custom` con el nombre `admin_locale`; vale para todos los usuarios. Antes de elegirlo se usa
+`OF_DEFAULT_LOCALE` o, si no está, inglés. La ruta pública `GET /openfactory/settings` devuelve `{ "locale": "en" }`.
+
+Los textos fuente están en español dentro del código (`t('Guardar')`) y cada idioma tiene su archivo en
+`apps/admin/src/locales/<código>.ts` con pares `'texto en español': 'traducción'`. Para agregar un idioma, copia
+`locales/en.ts`, traduce los valores y agrégalo a `LANGUAGES` y `LOADERS` en `apps/admin/src/i18n.ts`. Un texto que falte
+en un archivo se muestra en español. La API, los mensajes de error del servidor y los logs no se traducen.
+
 ## Log de la aplicación
 
 Como DreamFactory, OpenFactory escribe su log en `storage/logs/dreamfactory.log`, la carpeta que expone el servicio `logs`. Así se puede ver desde la API (`GET /api/v2/logs/dreamfactory.log`) o desde la pantalla Archivos de la admin.

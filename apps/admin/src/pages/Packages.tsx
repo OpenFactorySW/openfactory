@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { get, loadSession, post, type Row } from '../api';
 import { servicesByGroup } from '../data';
 import { useAction, useLoad } from '../hooks';
+import { t } from '../i18n';
 
 function label(item: unknown): string {
   if (item && typeof item === 'object') { const o = item as Row; return String(o.email ?? o.name ?? o.path ?? JSON.stringify(o)); }
@@ -50,7 +51,7 @@ function Export() {
     const v = form.getFieldsValue();
     const body: Row = { service: buildManifest(manifest.data, checked), storage: { name: v.storage || 'files', folder: v.folder || '__EXPORTS' } };
     if (v.secured) { body.secured = true; body.password = v.password; }
-    const r = await run(() => post('system/package', body), 'Paquete exportado');
+    const r = await run(() => post('system/package', body), t("Paquete exportado"));
     if (r) setResult(r);
   };
   const download = async () => {
@@ -62,23 +63,23 @@ function Export() {
     a.click();
   };
   return (
-    <Card title={<Space><ExportOutlined />Exportar</Space>}>
-      <Typography.Paragraph type="secondary">Elige qué incluir. El paquete .zip se guarda en un servicio de archivos y desde ahí se descarga.</Typography.Paragraph>
+    <Card title={<Space><ExportOutlined />{t("Exportar")}</Space>}>
+      <Typography.Paragraph type="secondary">{t("Elige qué incluir. El paquete .zip se guarda en un servicio de archivos y desde ahí se descarga.")}</Typography.Paragraph>
       {manifest.error && <Alert type="error" title={manifest.error} />}
       <div style={{ maxHeight: 380, overflow: 'auto', border: '1px solid #f0f0f0', borderRadius: 6, padding: 8, marginBottom: 12 }}>
         <Tree checkable selectable={false} treeData={tree} checkedKeys={checked} onCheck={(k) => setChecked((Array.isArray(k) ? k : k.checked).map(String))} />
       </div>
       <Form form={form} layout="vertical" initialValues={{ storage: 'files', folder: '__EXPORTS' }}>
         <GridRow gutter={12}>
-          <Col span={12}><Form.Item name="storage" label="Guardar en"><Select options={(files.data ?? []).map((s) => ({ value: s.name, label: s.name }))} /></Form.Item></Col>
-          <Col span={12}><Form.Item name="folder" label="Carpeta"><Input /></Form.Item></Col>
+          <Col span={12}><Form.Item name="storage" label={t("Guardar en")}><Select options={(files.data ?? []).map((s) => ({ value: s.name, label: s.name }))} /></Form.Item></Col>
+          <Col span={12}><Form.Item name="folder" label={t("Carpeta")}><Input /></Form.Item></Col>
         </GridRow>
-        <Form.Item name="secured" valuePropName="checked"><Checkbox>Cifrar con contraseña (incluye datos sensibles de los servicios)</Checkbox></Form.Item>
-        <Form.Item noStyle shouldUpdate>{({ getFieldValue }) => getFieldValue('secured') ? <Form.Item name="password" label="Contraseña" rules={[{ required: true }]}><Input.Password /></Form.Item> : null}</Form.Item>
+        <Form.Item name="secured" valuePropName="checked"><Checkbox>{t("Cifrar con contraseña (incluye datos sensibles de los servicios)")}</Checkbox></Form.Item>
+        <Form.Item noStyle shouldUpdate>{({ getFieldValue }) => getFieldValue('secured') ? <Form.Item name="password" label={t("Contraseña")} rules={[{ required: true }]}><Input.Password /></Form.Item> : null}</Form.Item>
       </Form>
       <Space>
-        <Button type="primary" icon={<ExportOutlined />} loading={busy} disabled={!checked.some((k) => k.startsWith('l|'))} onClick={doExport}>Exportar</Button>
-        {result?.path && <Button icon={<DownloadOutlined />} onClick={download}>Descargar</Button>}
+        <Button type="primary" icon={<ExportOutlined />} loading={busy} disabled={!checked.some((k) => k.startsWith('l|'))} onClick={doExport}>{t("Exportar")}</Button>
+        {result?.path && <Button icon={<DownloadOutlined />} onClick={download}>{t("Descargar")}</Button>}
       </Space>
       {result?.path && <Typography.Paragraph className="mono" style={{ marginTop: 12 }} copyable>{String(result.path)}</Typography.Paragraph>}
     </Card>
@@ -96,20 +97,20 @@ function Import() {
     const fd = new FormData();
     fd.append('files', file);
     if (password) fd.append('password', password);
-    const r = await run(() => post('system/package', fd, overwrite ? { overwrite: true } : undefined), 'Paquete importado');
+    const r = await run(() => post('system/package', fd, overwrite ? { overwrite: true } : undefined), t("Paquete importado"));
     if (r) setLog(r);
   };
   return (
-    <Card title={<Space><ImportOutlined />Importar</Space>}>
-      <Typography.Paragraph type="secondary">Paquetes .zip de OpenFactory o DreamFactory, o paquetes de app .dfpkg.</Typography.Paragraph>
+    <Card title={<Space><ImportOutlined />{t("Importar")}</Space>}>
+      <Typography.Paragraph type="secondary">{t("Paquetes .zip de OpenFactory o DreamFactory, o paquetes de app .dfpkg.")}</Typography.Paragraph>
       <Upload.Dragger maxCount={1} beforeUpload={(f) => { setFile(f); return false; }} onRemove={() => setFile(null)} accept=".zip,.dfpkg">
         <p className="ant-upload-drag-icon"><InboxOutlined /></p>
-        <p>Arrastra el paquete aquí o haz clic para elegirlo</p>
+        <p>{t("Arrastra el paquete aquí o haz clic para elegirlo")}</p>
       </Upload.Dragger>
       <Space direction="vertical" style={{ marginTop: 12, width: '100%' }}>
-        <Input.Password placeholder="Contraseña (si el paquete está cifrado)" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <Checkbox checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)}>Sobrescribir lo que ya existe</Checkbox>
-        <Button type="primary" icon={<ImportOutlined />} disabled={!file} loading={busy} onClick={doImport}>Importar</Button>
+        <Input.Password placeholder={t("Contraseña (si el paquete está cifrado)")} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Checkbox checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)}>{t("Sobrescribir lo que ya existe")}</Checkbox>
+        <Button type="primary" icon={<ImportOutlined />} disabled={!file} loading={busy} onClick={doImport}>{t("Importar")}</Button>
       </Space>
       {log && <pre className="mono" style={{ marginTop: 12, maxHeight: 240, overflow: 'auto', background: '#fafafa', padding: 8 }}>{JSON.stringify(log, null, 2)}</pre>}
     </Card>
@@ -121,8 +122,8 @@ export default function Packages() {
     <div>
       <div className="page-head">
         <div>
-          <Typography.Title level={3} style={{ margin: 0 }}>Paquetes</Typography.Title>
-          <Typography.Text type="secondary">Exporta e importa servicios, apps, roles, esquemas, scripts y archivos entre instancias.</Typography.Text>
+          <Typography.Title level={3} style={{ margin: 0 }}>{t("Paquetes")}</Typography.Title>
+          <Typography.Text type="secondary">{t("Exporta e importa servicios, apps, roles, esquemas, scripts y archivos entre instancias.")}</Typography.Text>
         </div>
       </div>
       <GridRow gutter={16}>

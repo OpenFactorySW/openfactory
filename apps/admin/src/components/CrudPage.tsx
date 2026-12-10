@@ -3,6 +3,7 @@ import { Button, Drawer, Form, Input, Popconfirm, Space, Table, Typography, type
 import { useMemo, useState, type ReactNode } from 'react';
 import { del, get, patch, post, resources, type Row } from '../api';
 import { useAction, useLoad } from '../hooks';
+import { t } from '../i18n';
 
 export interface CrudPageProps {
   title: string;
@@ -56,12 +57,12 @@ export default function CrudPage(p: CrudPageProps) {
         return fn(`${p.path}/${encodeURIComponent(editing[idField])}`, payload, query);
       }
       return post(p.path, { resource: [payload] }, query);
-    }, editing ? 'Cambios guardados' : 'Creado');
+    }, editing ? t("Cambios guardados") : t("Creado"));
     if (ok) { setOpen(false); list.reload(); }
   };
 
   const remove = async (record: Row) => {
-    const ok = await run(() => del(`${p.path}/${encodeURIComponent(record[idField])}`), 'Eliminado');
+    const ok = await run(() => del(`${p.path}/${encodeURIComponent(record[idField])}`), t("Eliminado"));
     if (ok) list.reload();
   };
 
@@ -80,9 +81,9 @@ export default function CrudPage(p: CrudPageProps) {
       render: (_: unknown, r: Row) => (
         <Space size={4}>
           {p.rowActions?.(r, list.reload)}
-          <Button size="small" icon={<EditOutlined />} onClick={() => openEditor(r)} aria-label="Editar" />
-          <Popconfirm title="¿Eliminar este registro?" okText="Eliminar" cancelText="Cancelar" onConfirm={() => remove(r)}>
-            <Button size="small" danger icon={<DeleteOutlined />} aria-label="Eliminar" />
+          <Button size="small" icon={<EditOutlined />} onClick={() => openEditor(r)} aria-label={t("Editar")} />
+          <Popconfirm title={t("¿Eliminar este registro?")} okText={t("Eliminar")} cancelText={t("Cancelar")} onConfirm={() => remove(r)}>
+            <Button size="small" danger icon={<DeleteOutlined />} aria-label={t("Eliminar")} />
           </Popconfirm>
         </Space>
       ),
@@ -97,19 +98,19 @@ export default function CrudPage(p: CrudPageProps) {
           {p.description && <Typography.Text type="secondary">{p.description}</Typography.Text>}
         </div>
         <Space>
-          <Input.Search allowClear placeholder="Buscar" onChange={(e) => setSearch(e.target.value)} style={{ width: 220 }} />
+          <Input.Search allowClear placeholder={t("Buscar")} onChange={(e) => setSearch(e.target.value)} style={{ width: 220 }} />
           {p.extraActions}
-          <Button icon={<ReloadOutlined />} onClick={list.reload} aria-label="Recargar" />
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => openEditor(null)}>{p.newLabel ?? 'Nuevo'}</Button>
+          <Button icon={<ReloadOutlined />} onClick={list.reload} aria-label={t("Recargar")} />
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => openEditor(null)}>{p.newLabel ?? t("Nuevo")}</Button>
         </Space>
       </div>
       {list.error && <Typography.Text type="danger">{list.error}</Typography.Text>}
       <Table rowKey={idField} size="middle" loading={list.loading} dataSource={rows} columns={columns} pagination={{ pageSize: 25, hideOnSinglePage: true }}
         onRow={(r) => ({ onDoubleClick: () => openEditor(r) })} />
       <Drawer
-        title={editing ? `Editar ${editing.name ?? editing.email ?? editing.path ?? editing[idField]}` : p.newLabel ?? 'Nuevo'}
+        title={editing ? t("Editar {0}", editing.name ?? editing.email ?? editing.path ?? editing[idField]) : p.newLabel ?? t("Nuevo")}
         open={open} onClose={() => setOpen(false)} width={p.drawerWidth ?? 560} destroyOnHidden
-        extra={<Space><Button onClick={() => setOpen(false)}>Cancelar</Button><Button type="primary" loading={busy} onClick={save}>Guardar</Button></Space>}
+        extra={<Space><Button onClick={() => setOpen(false)}>{t("Cancelar")}</Button><Button type="primary" loading={busy} onClick={save}>{t("Guardar")}</Button></Space>}
       >
         <Form form={form} layout="vertical" requiredMark="optional">{open && p.form(form, editing)}</Form>
       </Drawer>

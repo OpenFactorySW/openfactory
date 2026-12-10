@@ -1,5 +1,4 @@
 import { App as AntApp, ConfigProvider } from 'antd';
-import esES from 'antd/locale/es_ES';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
@@ -9,10 +8,16 @@ import { lazy, Suspense } from 'react';
 const Root = lazy(() => import('./Root'));
 const Launchpad = lazy(() => import('./pages/Launchpad'));
 import './styles.css';
+import { antdLocale, fetchInstanceLanguage, loadLanguage } from './i18n';
+
+// El idioma es de la instancia (Configuración → Idioma) y se carga antes de pintar: los textos de las
+// páginas se traducen al importarlas.
+await loadLanguage(await fetchInstanceLanguage());
+const locale = (await antdLocale()) as Parameters<typeof ConfigProvider>[0]['locale'];
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ConfigProvider locale={esES} theme={{ token: { colorPrimary: '#0f766e', borderRadius: 6, fontFamily: 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif' } }}>
+    <ConfigProvider locale={locale} theme={{ token: { colorPrimary: '#0f766e', borderRadius: 6, fontFamily: 'Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif' } }}>
       <AntApp>
         {/* /launchpad es la portada de usuarios finales; /admin, la administración. Mismo build. */}
         <Suspense fallback={null}>

@@ -6,6 +6,7 @@ import { api, apiUrl, del, get, loadSession, post, resources, type Row } from '.
 import CodeEditor from '../components/CodeEditor';
 import ServicePicker from '../components/ServicePicker';
 import { useAction, useLoad } from '../hooks';
+import { t } from '../i18n';
 
 const TEXT = /\.(txt|md|json|js|mjs|ts|tsx|jsx|css|html?|xml|ya?ml|csv|php|py|sql|ini|env|sh|svg|log)$/i;
 
@@ -43,8 +44,8 @@ export default function Files() {
   const newFolder = () => {
     let name = '';
     Modal.confirm({
-      title: 'Nueva carpeta', content: <Input autoFocus placeholder="Nombre" onChange={(e) => { name = e.target.value; }} />, okText: 'Crear', cancelText: 'Cancelar',
-      onOk: async () => { if (name && await run(() => post(`${service}/${enc(path + name)}/`), 'Carpeta creada')) list.reload(); },
+      title: t("Nueva carpeta"), content: <Input autoFocus placeholder={t("Nombre")} onChange={(e) => { name = e.target.value; }} />, okText: t("Crear"), cancelText: t("Cancelar"),
+      onOk: async () => { if (name && await run(() => post(`${service}/${enc(path + name)}/`), t("Carpeta creada"))) list.reload(); },
     });
   };
   const crumbs = path.split('/').filter(Boolean);
@@ -53,20 +54,20 @@ export default function Files() {
     <div>
       <div className="page-head">
         <div>
-          <Typography.Title level={3} style={{ margin: 0 }}>Archivos</Typography.Title>
-          <Typography.Text type="secondary">Explorar, subir y editar archivos de los servicios de archivos.</Typography.Text>
+          <Typography.Title level={3} style={{ margin: 0 }}>{t("Archivos")}</Typography.Title>
+          <Typography.Text type="secondary">{t("Explorar, subir y editar archivos de los servicios de archivos.")}</Typography.Text>
         </div>
         <Space wrap>
           <ServicePicker groups={['File']} value={service} onChange={(n) => { setService(n); setPath(''); }} />
-          <Button icon={<FolderAddOutlined />} disabled={!service} onClick={newFolder}>Carpeta</Button>
+          <Button icon={<FolderAddOutlined />} disabled={!service} onClick={newFolder}>{t("Carpeta")}</Button>
           <Upload showUploadList={false} multiple disabled={!service}
             customRequest={async ({ file, onSuccess, onError }) => {
               const fd = new FormData();
               fd.append('files', file as File);
-              const ok = await run(() => post(`${service}/${enc(path)}`, fd), `Subido ${(file as File).name}`);
+              const ok = await run(() => post(`${service}/${enc(path)}`, fd), t("Subido {0}", (file as File).name));
               if (ok) { onSuccess?.(ok); list.reload(); } else onError?.(new Error('upload'));
             }}>
-            <Button type="primary" icon={<UploadOutlined />} disabled={!service}>Subir</Button>
+            <Button type="primary" icon={<UploadOutlined />} disabled={!service}>{t("Subir")}</Button>
           </Upload>
           <Button icon={<ReloadOutlined />} onClick={list.reload} />
         </Space>
@@ -78,34 +79,34 @@ export default function Files() {
       {list.error && <Typography.Paragraph type="danger">{list.error}</Typography.Paragraph>}
       <Table size="middle" rowKey="path" loading={list.loading} dataSource={list.data ?? []} pagination={{ pageSize: 50, hideOnSinglePage: true }}
         columns={[
-          { title: 'Nombre', dataIndex: 'name', sorter: (a, b) => (a.type === b.type ? String(a.name).localeCompare(String(b.name)) : a.type === 'folder' ? -1 : 1), defaultSortOrder: 'ascend',
+          { title: t("Nombre"), dataIndex: 'name', sorter: (a, b) => (a.type === b.type ? String(a.name).localeCompare(String(b.name)) : a.type === 'folder' ? -1 : 1), defaultSortOrder: 'ascend',
             render: (v: string, r: Row) => r.type === 'folder'
               ? <a onClick={() => setPath(r.path.endsWith('/') ? r.path : `${r.path}/`)}><FolderOutlined /> {v}</a>
               : <span><FileOutlined /> {v}</span> },
-          { title: 'Tipo', dataIndex: 'content_type', width: 200 },
-          { title: 'Tamaño', dataIndex: 'content_length', width: 110, render: (v: number) => size(v) },
-          { title: 'Modificado', dataIndex: 'last_modified', width: 240 },
+          { title: t("Tipo"), dataIndex: 'content_type', width: 200 },
+          { title: t("Tamaño"), dataIndex: 'content_length', width: 110, render: (v: number) => size(v) },
+          { title: t("Modificado"), dataIndex: 'last_modified', width: 240 },
           { title: '', key: 'a', width: 160, render: (_: unknown, r: Row) => (
             <Space size={4}>
-              {r.type === 'file' && TEXT.test(r.name) && <Button size="small" icon={<EditOutlined />} onClick={() => openText(r)} aria-label="Editar" />}
+              {r.type === 'file' && TEXT.test(r.name) && <Button size="small" icon={<EditOutlined />} onClick={() => openText(r)} aria-label={t("Editar")} />}
               {r.type === 'file' && TEXT.test(r.name) && (
-                <Tooltip title="Abrir en ventana nueva">
-                  <Button size="small" icon={<ExportOutlined />} aria-label="Abrir en ventana nueva" onClick={() => openViewer('file', { service: service!, path: r.path })} />
+                <Tooltip title={t("Abrir en ventana nueva")}>
+                  <Button size="small" icon={<ExportOutlined />} aria-label={t("Abrir en ventana nueva")} onClick={() => openViewer('file', { service: service!, path: r.path })} />
                 </Tooltip>
               )}
               {r.type === 'file' && <Button size="small" icon={<DownloadOutlined />} onClick={() => download(r)} />}
-              <Popconfirm title={`¿Borrar ${r.name}${r.type === 'folder' ? ' y todo su contenido' : ''}?`} okText="Borrar" cancelText="Cancelar"
-                onConfirm={async () => { if (await run(() => del(`${service}/${enc(r.path)}`, r.type === 'folder' ? { force: true } : undefined), 'Borrado')) list.reload(); }}>
+              <Popconfirm title={t("¿Borrar {0}{1}?", r.name, r.type === 'folder' ? t(' y todo su contenido') : '')} okText={t("Borrar")} cancelText={t("Cancelar")}
+                onConfirm={async () => { if (await run(() => del(`${service}/${enc(r.path)}`, r.type === 'folder' ? { force: true } : undefined), t("Borrado"))) list.reload(); }}>
                 <Button size="small" danger icon={<DeleteOutlined />} />
               </Popconfirm>
             </Space>
           ) },
         ]} />
       <Modal open={!!editor} width={900}
-        title={editor && <Space>{editor.path}<Button size="small" type="link" icon={<ExportOutlined />} onClick={() => openViewer('file', { service: service!, path: editor.path })}>Abrir en ventana nueva</Button></Space>} onCancel={() => setEditor(null)} okText="Guardar" cancelText="Cerrar" confirmLoading={busy}
+        title={editor && <Space>{editor.path}<Button size="small" type="link" icon={<ExportOutlined />} onClick={() => openViewer('file', { service: service!, path: editor.path })}>{t("Abrir en ventana nueva")}</Button></Space>} onCancel={() => setEditor(null)} okText={t("Guardar")} cancelText={t("Cerrar")} confirmLoading={busy}
         onOk={async () => {
           if (!editor) return;
-          const ok = await run(() => api(`${service}/${enc(editor.path)}`, { method: 'PUT', body: new Blob([editor.content], { type: 'text/plain' }), headers: { 'Content-Type': 'text/plain' } }), 'Archivo guardado');
+          const ok = await run(() => api(`${service}/${enc(editor.path)}`, { method: 'PUT', body: new Blob([editor.content], { type: 'text/plain' }), headers: { 'Content-Type': 'text/plain' } }), t("Archivo guardado"));
           if (ok !== undefined) { setEditor(null); list.reload(); }
         }}>
         {editor && <CodeEditor value={editor.content} onChange={(c) => setEditor({ ...editor, content: c })} language={langOf(editor.path)} height={480} />}

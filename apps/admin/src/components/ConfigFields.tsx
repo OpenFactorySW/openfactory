@@ -3,6 +3,7 @@ import { Button, Checkbox, Form, Input, InputNumber, Select, Space, Switch, Tabl
 import type { Row } from '../api';
 import { VERBS } from '../data';
 import CodeEditor, { scriptLanguage } from './CodeEditor';
+import { t } from '../i18n';
 
 export interface Lists { roles: Row[]; apps: Row[]; fileServices: Row[] }
 
@@ -30,12 +31,12 @@ function KeyValue({ value, onChange }: { value?: Row | null; onChange?: (v: Row)
     <div>
       {pairs.map(([k, v], i) => (
         <Space key={i} style={{ display: 'flex', marginBottom: 4 }}>
-          <Input value={k} placeholder="Nombre" style={{ width: 180 }} onChange={(e) => { const l = [...pairs]; l[i] = [e.target.value, v]; set(l); }} />
-          <Input value={typeof v === 'string' ? v : JSON.stringify(v)} placeholder="Valor" style={{ width: 240 }} onChange={(e) => { const l = [...pairs]; l[i] = [k, e.target.value]; set(l); }} />
+          <Input value={k} placeholder={t("Nombre")} style={{ width: 180 }} onChange={(e) => { const l = [...pairs]; l[i] = [e.target.value, v]; set(l); }} />
+          <Input value={typeof v === 'string' ? v : JSON.stringify(v)} placeholder={t("Valor")} style={{ width: 240 }} onChange={(e) => { const l = [...pairs]; l[i] = [k, e.target.value]; set(l); }} />
           <Button type="text" danger icon={<DeleteOutlined />} onClick={() => set(pairs.filter((_, j) => j !== i))} />
         </Space>
       ))}
-      <Button size="small" icon={<PlusOutlined />} onClick={() => set([...pairs, ['', '']])}>Agregar</Button>
+      <Button size="small" icon={<PlusOutlined />} onClick={() => set([...pairs, ['', '']])}>{t("Agregar")}</Button>
     </div>
   );
 }
@@ -51,7 +52,7 @@ function StringList({ value, onChange }: { value?: string[] | null; onChange?: (
           <Button type="text" danger icon={<DeleteOutlined />} onClick={() => onChange?.(list.filter((_, j) => j !== i))} />
         </Space>
       ))}
-      <Button size="small" icon={<PlusOutlined />} onClick={() => onChange?.([...list, ''])}>Agregar</Button>
+      <Button size="small" icon={<PlusOutlined />} onClick={() => onChange?.([...list, ''])}>{t("Agregar")}</Button>
     </div>
   );
 }
@@ -76,7 +77,7 @@ function ObjectList({ items, value, onChange, lists }: { items: Row[]; value?: R
           ...items.map((it) => ({ title: <Tooltip title={it.description}>{it.label ?? it.name}</Tooltip>, key: it.name, render: (_: unknown, _r: Row, i: number) => <Cell item={it} value={list[i]?.[it.name]} onChange={(v) => set(i, it.name, v)} lists={lists} /> })),
           { title: '', key: '_del', width: 40, render: (_: unknown, _r: Row, i: number) => <Button type="text" danger icon={<DeleteOutlined />} onClick={() => onChange?.(list.filter((_, j) => j !== i))} /> },
         ]} />
-      <Button size="small" style={{ marginTop: 6 }} icon={<PlusOutlined />} onClick={() => onChange?.([...list, Object.fromEntries(items.map((it) => [it.name, it.default ?? null]))])}>Agregar fila</Button>
+      <Button size="small" style={{ marginTop: 6 }} icon={<PlusOutlined />} onClick={() => onChange?.([...list, Object.fromEntries(items.map((it) => [it.name, it.default ?? null]))])}>{t("Agregar fila")}</Button>
     </div>
   );
 }
@@ -88,7 +89,7 @@ export default function ConfigFields({ schema, lists, scriptType }: { schema: Ro
       {schema.map((f) => {
         const name = ['config', f.name];
         const label = f.label ?? f.name;
-        const common = { key: f.name, name, label, tooltip: f.description || undefined, rules: f.required ? [{ required: true, message: `${label} es obligatorio` }] : undefined };
+        const common = { key: f.name, name, label, tooltip: f.description || undefined, rules: f.required ? [{ required: true, message: t("{0} es obligatorio", label) }] : undefined };
         const opts = options(f, lists);
         if (f.name === 'content' && scriptType) {
           return <Form.Item {...common} label="Script"><CodeEditor language={scriptLanguage(scriptType)} height={360} /></Form.Item>;
@@ -104,7 +105,7 @@ export default function ConfigFields({ schema, lists, scriptType }: { schema: Ro
           case 'array':
             if (Array.isArray(f.items)) return <Form.Item {...common}><ObjectList items={f.items} lists={lists} /></Form.Item>;
             if (f.items === 'string' || !f.items) {
-              if (f.name === 'group_role_map') return <Form.Item {...common}><ObjectList items={[{ name: 'dn', label: 'Grupo (DN)', type: 'string' }, { name: 'role_id', label: 'Rol', type: 'picklist', ref_table: 'role' }]} lists={lists} /></Form.Item>;
+              if (f.name === 'group_role_map') return <Form.Item {...common}><ObjectList items={[{ name: 'dn', label: t("Grupo (DN)"), type: 'string' }, { name: 'role_id', label: t("Rol"), type: 'picklist', ref_table: 'role' }]} lists={lists} /></Form.Item>;
               return <Form.Item {...common}><StringList /></Form.Item>;
             }
             return <Form.Item {...common}><StringList /></Form.Item>;

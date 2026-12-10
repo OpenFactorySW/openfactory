@@ -3,6 +3,7 @@ import { Button, Empty, Input, Space, Switch, Tag, Typography } from 'antd';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api, get, type Row } from '../api';
+import { t as tr } from '../i18n';
 
 /** URL del visor en ventana aparte (fuera del menú de la administración). */
 export function viewerUrl(kind: 'file' | 'task-log', params: Record<string, string | number>): string {
@@ -32,7 +33,7 @@ export default function Viewer() {
   const service = q.get('service') ?? '';
   const path = q.get('path') ?? '';
   const taskId = q.get('id') ?? '';
-  const title = kind === 'file' ? `${service}/${path}` : `Log de tarea ${taskId}`;
+  const title = kind === 'file' ? `${service}/${path}` : tr("Log de tarea {0}", taskId);
 
   const [text, setText] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -50,15 +51,15 @@ export default function Viewer() {
         const t = await get(`system/scheduler/${encodeURIComponent(taskId)}`, { related: 'task_log_by_task_id,task_run_by_task_id' });
         const log = ((t.task_log_by_task_id as Row[] | undefined) ?? [])[0];
         const runs = [...((t.task_run_by_task_id as Row[]) ?? [])].sort((a, b) => Number(a.id) - Number(b.id));
-        const lines = runs.map((r) => `[${r.started_at}] ${r.finished_at ? r.status_code : 'ejecutando'}${r.output ? `\n${r.output}` : ''}`);
-        setText([`Tarea: ${t.name} (${t.verb} ${t.component ?? ''})`, log ? `Último error (${log.status_code}):\n${log.content}` : 'Sin errores pendientes.', '', 'Historial:', ...lines].join('\n'));
+        const lines = runs.map((r) => `[${r.started_at}] ${r.finished_at ? r.status_code : tr('ejecutando')}${r.output ? `\n${r.output}` : ''}`);
+        setText([tr("Tarea: {0} ({1} {2})", t.name, t.verb, t.component ?? ''), log ? tr("Último error ({0}):\n{1}", log.status_code, log.content) : tr("Sin errores pendientes."), '', tr('Historial:'), ...lines].join('\n'));
       }
       setError(null);
       setLoadedAt(new Date());
     } catch (e) { setError((e as Error).message); }
   }, [kind, service, path, taskId]);
 
-  useEffect(() => { document.title = `${title} · OpenFactory`; void load(); }, [load, title]);
+  useEffect(() => { document.title = tr("{0} · OpenFactory", title); void load(); }, [load, title]);
   useEffect(() => {
     if (!follow) return;
     const t = setInterval(() => void load(), 5000);
@@ -86,16 +87,16 @@ export default function Viewer() {
       <div className="viewer-head">
         <Typography.Text strong className="mono">{title}</Typography.Text>
         <Space wrap>
-          <Input.Search allowClear placeholder="Filtrar líneas" style={{ width: 240 }} onChange={(e) => setFilter(e.target.value)} />
-          <Space size={4}><Switch size="small" checked={follow} onChange={setFollow} aria-label="Seguir" /> <span>Seguir (cada 5 s)</span></Space>
+          <Input.Search allowClear placeholder={tr("Filtrar líneas")} style={{ width: 240 }} onChange={(e) => setFilter(e.target.value)} />
+          <Space size={4}><Switch size="small" checked={follow} onChange={setFollow} aria-label={tr("Seguir")} /> <span>{tr("Seguir (cada 5 s)")}</span></Space>
           {loadedAt && <Typography.Text type="secondary">{loadedAt.toLocaleTimeString()}</Typography.Text>}
-          {filter && <Tag>{lines.length} líneas</Tag>}
-          <Button icon={<ReloadOutlined />} onClick={() => void load()} aria-label="Recargar" />
-          <Button icon={<DownloadOutlined />} onClick={download} disabled={text === null}>Descargar</Button>
+          {filter && <Tag>{lines.length}{' '}{tr("líneas")}</Tag>}
+          <Button icon={<ReloadOutlined />} onClick={() => void load()} aria-label={tr("Recargar")} />
+          <Button icon={<DownloadOutlined />} onClick={download} disabled={text === null}>{tr("Descargar")}</Button>
         </Space>
       </div>
       {error && <Typography.Paragraph type="danger" style={{ padding: 16 }}>{error}</Typography.Paragraph>}
-      {text === null && !error ? null : text === '' ? <Empty style={{ marginTop: 48 }} description="El archivo está vacío" /> : (
+      {text === null && !error ? null : text === '' ? <Empty style={{ marginTop: 48 }} description={tr("El archivo está vacío")} /> : (
         <pre className="mono viewer-body">
           {lines.map((l, i) => <div key={i} className={lineClass(l)}>{l || ' '}</div>)}
           <div ref={bottom} />
