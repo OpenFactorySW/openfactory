@@ -130,3 +130,12 @@ test('scripts: la lista de scripts creados abre el script directo', async ({ pag
   await expect(page.locator('.ant-card-head-title .mono')).toHaveText(name);
   await api(`system/event_script/${name}`, { method: 'DELETE' });
 });
+
+test('configuración: lenguajes de scripts con versión, ejecutable y variable del .env, sin edición', async ({ page }) => {
+  await page.goto('/admin/config');
+  await page.getByRole('tab', { name: 'Lenguajes de scripts' }).click();
+  const node = page.locator('.script-engines .ant-table-row', { hasText: 'Node.js' });
+  await expect(node).toContainText('Instalado');
+  await expect(node).toContainText('DF_NODEJS_PATH');
+  await expect(page.locator('.script-engines input')).toHaveCount(0);
+});

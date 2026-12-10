@@ -19,19 +19,22 @@ function run(command: string, args: string[]): Promise<string> {
   });
 }
 
-type Versions = Record<string, { command: string; version: string | null; error?: string }>;
+type Versions = Record<string, { command: string; version: string | null; error?: string; env?: string; env_set?: boolean }>;
 let cache: { at: number; data: Promise<Versions> } | null = null;
 
 /** Versiones instaladas de node, php, python3, go y cargo (se guardan un minuto). v8js corre dentro del servidor. */
 export function scriptVersions(): Promise<Versions> {
   if (cache && Date.now() - cache.at < 60_000) return cache.data;
   const data = (async () => {
-    const out: Versions = { v8js: { command: 'node (integrado)', version: process.version } };
+    const out: Versions = { v8js: { command: process.execPath, version: process.version } };
     await Promise.all(Object.entries(PROGRAMS).map(async ([type, p]) => {
       const command = programFor(p.env, p.command);
-      try { out[type] = { command, version: await run(command, p.args) }; } catch (e) {
+      const info = { env: p.env, env_set: !!process.env[p.env] };
+      try { out[type] = { command, version: await run(command, p.args), ...info }; } catch (e) {
         const code = (e as NodeJS.ErrnoException).code;
-        out[type] = { command, version: null, error: code === 'ENOENT' ? `No se encontró "${command}" en el PATH ni en las carpetas comunes. Instálalo o indica la ruta con ${p.env}.` : (e as Error).message.split('\n')[0] };
+        out[type] = { ...info, command, version: null, error: code === 'ENOENT' ? (command.includes('/')
+          ? `No existe "${command}". Revisa la ruta en ${p.env}.`
+          : `No se encontró "${command}" en el PATH ni en las carpetas comunes. Instálalo o indica la ruta con ${p.env}.`) : (e as Error).message.split('\n')[0] };
       }
     }));
     return out;

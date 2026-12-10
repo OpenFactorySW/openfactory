@@ -103,14 +103,15 @@ export const SCRIPT_TYPES: Row[] = [
 ];
 
 /** Versión del intérprete o compilador de cada tipo de script (la registra el paquete de scripts). */
-export type ScriptVersionProvider = () => Promise<Record<string, { command: string; version: string | null; error?: string }>>;
+export type ScriptVersionProvider = () => Promise<Record<string, { command: string; version: string | null; error?: string; env?: string; env_set?: boolean }>>;
 let versionProvider: ScriptVersionProvider | null = null;
 export function onScriptTypeVersions(fn: ScriptVersionProvider): void { versionProvider = fn; }
 
 /** system/script_type. Con ?versions=true agrega a cada tipo el comando y la versión instalada (extensión de OpenFactory). */
 export class ScriptTypeResource extends ReadOnlyResource {
   protected async list(): Promise<Row[]> {
-    if (!this.request.paramBool('versions') || !versionProvider) return SCRIPT_TYPES;
+    // Las rutas de los ejecutables solo las ven los administradores.
+    if (!this.request.paramBool('versions') || !versionProvider || !this.ctx.session.isSysAdmin) return SCRIPT_TYPES;
     const v = await versionProvider();
     return SCRIPT_TYPES.map((t) => ({ ...t, ...(v[String(t.name)] ?? { command: null, version: null }) }));
   }
