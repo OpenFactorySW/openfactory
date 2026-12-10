@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+storage
+.env
+.env.*
+!.env.example
+.git
+*.sqlite
+*.tar.gz
+coverage
+.DS_Store
