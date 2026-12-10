@@ -18,6 +18,23 @@ const TYPES: Record<string, string> = {
   '.ttf': 'font/ttf', '.eot': 'application/vnd.ms-fontobject', '.otf': 'font/otf', '.txt': 'text/plain; charset=utf-8',
 };
 
+/**
+ * Encabezados de seguridad de la app de administración y el launchpad. La CSP solo permite scripts propios;
+ * los estilos en línea los necesitan Ant Design y Swagger UI; frame-src abierto porque el launchpad
+ * muestra apps de cualquier URL.
+ */
+export const ADMIN_SECURITY_HEADERS: Record<string, string> = {
+  'Content-Security-Policy': [
+    "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https:",
+    "font-src 'self' data:", "connect-src 'self'", "worker-src 'self' blob:", "frame-src 'self' http: https:",
+    "frame-ancestors 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'",
+  ].join('; '),
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+};
+
 export function hasNewAdminApp(): boolean { return existsSync(join(ADMIN_DIR, 'index.html')); }
 export function hasAdminApp(): boolean { return hasNewAdminApp() || existsSync(join(PUBLIC_DIR, LEGACY_ADMIN_URL)); }
 /** URL a la que lleva la raíz: la app nueva si está compilada; si no, la anterior. */
@@ -52,6 +69,7 @@ export function registerStatic(app: FastifyInstance): (req: unknown, reply: unkn
       if (!existsSync(file)) { reply.status(404); return reply.send('La app de administración no está compilada: pnpm --filter @openfactory/admin build'); }
     }
     reply.header('Cache-Control', rel.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache');
+    for (const [k, v] of Object.entries(ADMIN_SECURITY_HEADERS)) reply.header(k, v);
     reply.type(TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream');
     return reply.send(createReadStream(file));
   };

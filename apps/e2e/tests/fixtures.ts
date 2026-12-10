@@ -48,6 +48,7 @@ export const test = base.extend<{ api: Api; jsErrors: string[] }>({
   jsErrors: async ({ page }, use) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) errors.push(m.text()); });
     await use(errors);
     expect(errors, 'errores de JavaScript en la página').toEqual([]);
   },
