@@ -58,7 +58,13 @@ export class AppLogger {
   }
 
   log(level: LogLevel, ...args: unknown[]): void {
-    if (!this.writesFiles || !this.enabled(level)) return;
+    if (!this.enabled(level)) return;
+    this.always(level, ...args);
+  }
+
+  /** Escribe sin mirar APP_LOG_LEVEL (la línea de arranque, para que el archivo exista desde el inicio). */
+  always(level: LogLevel, ...args: unknown[]): void {
+    if (!this.writesFiles) return;
     const d = this.now();
     const msg = format(...args.map((a) => (a instanceof Error ? a.stack ?? a.message : a)));
     this.write(d, `[${stamp(d)}] ${this.env}.${level.toUpperCase()}: ${msg}\n`);

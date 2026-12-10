@@ -15,11 +15,13 @@ describe('log de la aplicación', () => {
     log.info('no se escribe');
     log.warning('cuidado %s', 'x');
     log.error(new Error('falló'));
+    log.always('notice', 'arranque');
     await log.close();
     const text = readFileSync(join(dir, 'dreamfactory.log'), 'utf8');
     expect(text).not.toContain('no se escribe');
     expect(text).toContain('[2026-12-10 09:05:07] local.WARNING: cuidado x\n');
     expect(text).toMatch(/local\.ERROR: Error: falló\n\s+at /);
+    expect(text).toContain('local.NOTICE: arranque');
   });
 
   it('modo daily: un archivo por día y solo los últimos N', async () => {
