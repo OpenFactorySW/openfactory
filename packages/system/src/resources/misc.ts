@@ -102,8 +102,18 @@ export const SCRIPT_TYPES: Row[] = [
   { name: 'v8js', label: 'V8js', description: 'Server-side JavaScript handler using the V8js engine.', sandboxed: true, supports_inline_execution: false },
 ];
 
+/** Versión del intérprete o compilador de cada tipo de script (la registra el paquete de scripts). */
+export type ScriptVersionProvider = () => Promise<Record<string, { command: string; version: string | null; error?: string }>>;
+let versionProvider: ScriptVersionProvider | null = null;
+export function onScriptTypeVersions(fn: ScriptVersionProvider): void { versionProvider = fn; }
+
+/** system/script_type. Con ?versions=true agrega a cada tipo el comando y la versión instalada (extensión de OpenFactory). */
 export class ScriptTypeResource extends ReadOnlyResource {
-  protected async list(): Promise<Row[]> { return SCRIPT_TYPES; }
+  protected async list(): Promise<Row[]> {
+    if (!this.request.paramBool('versions') || !versionProvider) return SCRIPT_TYPES;
+    const v = await versionProvider();
+    return SCRIPT_TYPES.map((t) => ({ ...t, ...(v[String(t.name)] ?? { command: null, version: null }) }));
+  }
 }
 
 export class ConstantResource extends ReadOnlyResource {

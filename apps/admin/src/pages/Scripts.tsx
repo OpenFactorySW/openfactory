@@ -18,6 +18,12 @@ const TEMPLATES: Record<string, string> = {
   rust: '// Cuerpo de fn run(event: &mut Value, platform: &mut Platform) -> Value. Se compila al guardar.\n// event["response"]["content"]["x"] = json!(1); event.set_response(json!({...}), 200, "");\n// platform.api.get("db/_table/x"), platform.store.get/set, platform.config, platform.session\n// Usa `return valor;` para devolver algo; si no, devuelve null.\nprintln!("{}", event["request"]["method"]);\n',
 };
 
+/** "PHP 8.3.6 (cli) (built: …)" → "8.3.6"; "go version go1.24.7 linux/amd64" → "1.24.7". */
+function shortVersion(v: string): string {
+  const m = /(\d+\.\d+(?:\.\d+)?)/.exec(v);
+  return m ? m[1] : v;
+}
+
 /** Go y Rust se compilan en el servidor: la primera vez puede tardar unos segundos. */
 const COMPILED = new Set(['go', 'rust']);
 
@@ -67,7 +73,7 @@ function pathOf(events: Row, service: string, name: string): string | null {
 export default function Scripts() {
   const events = useLoad(() => get('system/event'));
   const scripts = useLoad(() => get('system/event_script', { fields: 'name,type,is_active' }).then(resources));
-  const types = useLoad(() => get('system/script_type').then(resources));
+  const types = useLoad(() => get('system/script_type', { versions: true }).then(resources));
   const fileServices = useLoad(() => servicesByGroup('File'));
   const [service, setService] = useState<string>('system');
   const [params, setParams] = useState<Record<string, string>>({});
@@ -187,8 +193,18 @@ export default function Scripts() {
               </Space>}>
               <Form form={form} layout="vertical">
                 <Space wrap size="large">
-                  <Form.Item name="type" label="Lenguaje">
-                    <Select style={{ width: 180 }} options={(types.data ?? []).map((t) => ({ value: t.name, label: t.label }))}
+                  <Form.Item name="type" label="Lenguaje" extra={(() => {
+                    const t = (types.data ?? []).find((x) => x.name === type);
+                    if (!t || !('command' in t)) return null;
+                    return t.version
+                      ? <span className="script-version">{t.version} <span className="muted">({t.command})</span></span>
+                      : <Typography.Text type="danger">{t.command}: {t.error ?? 'no disponible'}</Typography.Text>;
+                  })()}>
+                    <Select style={{ width: 180 }} popupMatchSelectWidth={false} options={(types.data ?? []).map((t) => ({ value: t.name, label: t.label, title: t.version ?? t.error }))}
+                      optionRender={(o) => {
+                        const t = (types.data ?? []).find((x) => x.name === o.value);
+                        return <Space>{o.label}{t && 'command' in t && (t.version ? <Typography.Text type="secondary" style={{ fontSize: 12 }}>{shortVersion(t.version)}</Typography.Text> : <Tag color="red">no instalado</Tag>)}</Space>;
+                      }}
                       onChange={(t) => { const c = form.getFieldValue('content'); if (!c || Object.values(TEMPLATES).includes(c)) form.setFieldValue('content', TEMPLATES[t] ?? ''); }} />
                   </Form.Item>
                   <Form.Item name="is_active" label="Activo" valuePropName="checked"><Switch /></Form.Item>
