@@ -1,5 +1,5 @@
 import {
-  RequestorTypes, SessionContext, SystemModel, ValidationException, internalRequest, maskToVerbs, nowString, setSessionData,
+  RequestorTypes, SessionContext, logger, SystemModel, ValidationException, internalRequest, maskToVerbs, nowString, setSessionData,
   type HandlerContext, type Knex, type ModelContext, type Platform, type Row,
 } from '@openfactory/core';
 import { SystemResource } from './resource.ts';
@@ -312,6 +312,8 @@ export async function runTask(platform: Platform, task: Row, running = new Set<n
       result = { statusCode: 500, output: (e as Error).stack ?? String(e) };
     }
     await finishRun(db, id, runId, result);
+    if (result.statusCode < 300) logger().info(`Scheduled task "${task.name}" finished: ${result.statusCode}`);
+    else logger().warning(`Scheduled task "${task.name}" failed: ${result.statusCode}\n${clipOutput(result.output)}`);
     return result;
   } finally { running.delete(id); }
 }

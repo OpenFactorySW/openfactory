@@ -16,6 +16,7 @@ export * from './platform.ts';
 export * from './auth.ts';
 export * from './http.ts';
 export * from './formats.ts';
+export * from './logger.ts';
 export { SYSTEM_SCHEMA } from './schema-meta.ts';
 export { SCHEDULER_SCHEMA } from './schema-meta-scheduler.ts';
 export type { Knex } from 'knex';
