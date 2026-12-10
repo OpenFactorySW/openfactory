@@ -13,6 +13,7 @@
     "@openfactory/package": "workspace:*",
     "@openfactory/cache": "workspace:*",
     "@openfactory/remote": "workspace:*",
+    "@openfactory/ai": "workspace:*",
     "@openfactory/oauth": "workspace:*",
     "@openfactory/nosql": "workspace:*",
     "@openfactory/ldap": "workspace:*"
