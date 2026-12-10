@@ -1,10 +1,11 @@
 import { PassThrough } from 'node:stream';
 import {
-  BadRequestException, BaseRestService, NotFoundException, ServiceResponse, decrypt, encrypt, toBool,
+  BadRequestException, BaseRestService, ForbiddenException, NotFoundException, ServiceResponse, VerbsMask, decrypt, encrypt, toBool,
   type ConfigHandler, type HandlerContext, type Row, type ServiceInfo, type ServiceTypeDef,
 } from '@openfactory/core';
 import { catalogEntry } from '@openfactory/system';
-import { PROVIDERS, chat, providerInfo, type ChatMessage, type ChatRequest, type ProviderConfig, type ProviderName } from './providers.ts';
+import { PROVIDERS, chat, providerInfo, type ChatMessage, type ChatRequest, type ChatResult, type ProviderConfig, type ProviderName } from './providers.ts';
+import { ASSIST_ACTIONS, buildAssistPrompt, splitAnswer, type AssistAction } from './script-assist.ts';
 
 /**
  * Servicio de IA (tipo "ai"), propio de OpenFactory: conecta con Claude, ChatGPT, Gemini, Mistral, Ollama o
@@ -20,6 +21,8 @@ const FIELDS = ['provider', 'api_key', 'base_url', 'model', 'system_prompt', 'te
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
 const DEFAULT_MAX_TOKENS = 4096;
 const DEFAULT_TIMEOUT = 300;
+/** Para el asistente de scripts, si el servicio no fija un máximo: un script completo no cabe en 4096. */
+const SCRIPT_MAX_TOKENS = 16000;
 
 async function rawConfig(serviceId: number, ctx: HandlerContext): Promise<Row> {
   const row = (await ctx.db('service').where('id', serviceId).first()) as Row | undefined;
@@ -81,6 +84,13 @@ function messagesFrom(body: Row): ChatMessage[] {
   });
 }
 
+function providerConfig(cfg: Row, provider: ProviderName): ProviderConfig {
+  return {
+    provider, apiKey: cfg.api_key ? String(cfg.api_key) : null, baseUrl: cfg.base_url ? String(cfg.base_url) : null,
+    timeoutMs: (num(cfg.timeout) ?? DEFAULT_TIMEOUT) * 1000,
+  };
+}
+
 export class AiService extends BaseRestService {
   private async settings(): Promise<Row> {
     const cfg = await rawConfig(this.info.id, this.ctx);
@@ -92,6 +102,7 @@ export class AiService extends BaseRestService {
     const list: string[] = [];
     if (ctx.session.getServicePermissions(this.info.name)) list.push('', '*');
     if (ctx.session.getServicePermissions(this.info.name, 'chat')) list.push('chat');
+    if (ctx.session.getServicePermissions(this.info.name, 'script')) list.push('script');
     return list;
   }
 
@@ -103,7 +114,10 @@ export class AiService extends BaseRestService {
   protected async handleGET(): Promise<unknown> {
     if (this.request.paramBool('as_access_list')) return { resource: await this.accessList(this.ctx) };
     if (!this.resourcePath) {
-      const list = [{ name: 'chat', label: 'Chat', description: 'Send messages to the configured AI model (POST).' }];
+      const list = [
+        { name: 'chat', label: 'Chat', description: 'Send messages to the configured AI model (POST).' },
+        { name: 'script', label: 'Script assistant', description: 'Generate, fix or explain an event script (POST, administrators only).' },
+      ];
       return { resource: this.request.paramBool('as_list') ? list.map((r) => r.name) : list };
     }
     if (this.resourcePath.toLowerCase() !== 'chat') throw new NotFoundException(`Resource '${this.resourcePath}' not found for service '${this.info.name}'.`);
@@ -116,7 +130,9 @@ export class AiService extends BaseRestService {
   }
 
   protected async handlePOST(): Promise<unknown> {
-    if (this.resourcePath.toLowerCase() !== 'chat') {
+    const res = this.resourcePath.toLowerCase();
+    if (res === 'script') return this.scriptAssist();
+    if (res !== 'chat') {
       if (!this.resourcePath) return false;
       throw new NotFoundException(`Resource '${this.resourcePath}' not found for service '${this.info.name}'.`);
     }
@@ -141,27 +157,63 @@ export class AiService extends BaseRestService {
       temperature: num(body.temperature) ?? num(cfg.temperature),
       effort: cfg.effort ? String(cfg.effort) : null,
     };
-    const pc: ProviderConfig = {
-      provider, apiKey: cfg.api_key ? String(cfg.api_key) : null, baseUrl: cfg.base_url ? String(cfg.base_url) : null,
-      timeoutMs: (num(cfg.timeout) ?? DEFAULT_TIMEOUT) * 1000,
-    };
-    const wantsStream = toBool(body.stream ?? false) || this.request.paramBool('stream') || (this.request.header('accept') ?? '').includes('text/event-stream');
-    if (!wantsStream) return chat(pc, req);
+    const pc = providerConfig(cfg, provider);
+    if (!this.wantsStream(body)) return chat(pc, req);
     return this.stream(pc, req);
+  }
+
+  private wantsStream(body: Row): boolean {
+    return toBool(body.stream ?? false) || this.request.paramBool('stream') || (this.request.header('accept') ?? '').includes('text/event-stream');
+  }
+
+  /**
+   * POST {servicio}/script: genera, corrige o explica un script de evento. Solo para administradores (el
+   * esquema de las tablas se lee con su sesión) que además pueden guardar scripts (system/event_script).
+   */
+  private async scriptAssist(): Promise<unknown> {
+    const session = this.ctx.session;
+    if (!session.isSysAdmin) throw new ForbiddenException('Only administrators can use the script assistant.');
+    if (!(session.getServicePermissions('system', 'event_script') & VerbsMask.POST)) throw new ForbiddenException('You do not have access to event scripts.');
+    const body = (this.request.payload && typeof this.request.payload === 'object' ? this.request.payload : {}) as Row;
+    const action = String(body.action ?? 'generate') as AssistAction;
+    if (!ASSIST_ACTIONS.includes(action)) throw new BadRequestException(`action must be one of: ${ASSIST_ACTIONS.join(', ')}.`);
+    const str = (v: unknown) => (typeof v === 'string' ? v : '');
+    const input = {
+      action, event: str(body.event) || null, type: str(body.type) || 'nodejs', code: str(body.code),
+      prompt: str(body.prompt).trim(), error: str(body.error).trim() || null, locale: str(body.locale) || null,
+    };
+    if (action === 'generate' && !input.prompt) throw new BadRequestException('Describe what the script must do in "prompt".');
+    if (action !== 'generate' && !input.code.trim()) throw new BadRequestException('There is no script to fix or explain.');
+    const cfg = await this.settings();
+    const provider = providerInfo(String(cfg.provider ?? 'anthropic')).name as ProviderName;
+    if (!cfg.model) throw new BadRequestException('The AI service has no model configured.');
+    const { system, user } = await buildAssistPrompt(this.ctx, input);
+    const req: ChatRequest = {
+      model: String(cfg.model),
+      messages: [{ role: 'user', content: user }],
+      system: [cfg.system_prompt, system].filter((s) => typeof s === 'string' && s.trim()).join('\n\n'),
+      maxTokens: num(cfg.max_tokens) ?? SCRIPT_MAX_TOKENS,
+      temperature: num(cfg.temperature),
+      effort: cfg.effort ? String(cfg.effort) : null,
+    };
+    const finish = (r: ChatResult) => ({ action, ...splitAnswer(r.content, action), provider: r.provider, model: r.model, stop_reason: r.stop_reason, usage: r.usage });
+    const pc = providerConfig(cfg, provider);
+    if (!this.wantsStream(body)) return finish(await chat(pc, req));
+    return this.stream(pc, req, finish);
   }
 
   /**
    * Respuesta en text/event-stream: "data: {type: delta, text}" por cada parte y "data: {type: done, ...}" al
    * final. Un error antes de la primera parte responde con su código HTTP normal; después, como evento "error".
    */
-  private async stream(pc: ProviderConfig, req: ChatRequest): Promise<ServiceResponse> {
+  private async stream(pc: ProviderConfig, req: ChatRequest, finish: (r: ChatResult) => Row = (r) => ({ ...r })): Promise<ServiceResponse> {
     const out = new PassThrough();
     const send = (o: unknown) => out.write(`data: ${JSON.stringify(o)}\n\n`);
     let started = false;
     let markStarted!: () => void;
     const first = new Promise<void>((r) => { markStarted = r; });
     const run = chat(pc, req, (text) => { if (!started) { started = true; markStarted(); } send({ type: 'delta', text }); })
-      .then((result) => { send({ type: 'done', ...result }); out.end(); })
+      .then((result) => { send({ type: 'done', ...finish(result) }); out.end(); })
       .catch((e: Error & { statusCode?: number }) => {
         if (!started) throw e;
         send({ type: 'error', error: { message: e.message, code: e.statusCode ?? 500 } });
