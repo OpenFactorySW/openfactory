@@ -353,9 +353,12 @@ derecha se puede editar) y se aplica con **Aceptar cambios** o se descarta. Apli
 botón de siempre.
 
 El contexto lo arma el servidor en `POST /api/v2/<servicio de IA>/script` (`action`: `generate`, `fix` o
-`explain`; `event`, `type`, `code`, `prompt`, `error`, `locale`, `stream`): la API del lenguaje elegido, los
+`explain`; `event`, `type`, `code`, `prompt`, `error`, `locale`, `include_schema`, `stream`): la API del lenguaje elegido, los
 objetos `event` y `platform`, el evento (servicio, verbo y etapa) y, en eventos de tablas, el esquema de la tabla
-(o la lista de tablas si el evento es genérico), leído con la sesión del administrador. Solo lo pueden usar
+con sus tablas relacionadas (llaves foráneas, relaciones y tablas intermedias) y los nombres de las demás tablas,
+leído con la sesión del administrador. El interruptor **Incluir todo el esquema** (apagado por defecto, solo en eventos
+de tablas; `include_schema: true` en la API) manda además la estructura de todas las tablas del servicio, hasta unos
+100 mil caracteres; las que no caben van solo con su nombre. Solo lo pueden usar
 administradores con permiso para guardar scripts (`system/event_script`); una app o un rol con acceso al servicio
 de IA no lo puede usar. Si el servicio no fija un máximo de tokens, el asistente usa 16000.
 

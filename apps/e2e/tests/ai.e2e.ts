@@ -168,3 +168,39 @@ test('IA en Scripts: crear un servicio de IA desde el editor', async ({ page, ap
   await api(`system/service/${svc.id}`, { method: 'DELETE' });
   await api('system/event_script/system.role.get.queued', { method: 'DELETE' });
 });
+
+test('IA en Scripts: esquema de la tabla, sus relacionadas y, a pedido, todas las tablas', async ({ page, api }) => {
+  await api('db/_schema', { method: 'POST', body: { resource: [
+    { name: 'e2eai_pais', field: [{ name: 'id', type: 'id' }, { name: 'nombre_pais', type: 'string' }] },
+    { name: 'e2eai_cliente', field: [{ name: 'id', type: 'id' }, { name: 'nombre', type: 'string', allow_null: false }, { name: 'pais_id', type: 'reference', ref_table: 'e2eai_pais', ref_field: 'id' }] },
+    { name: 'e2eai_otra', field: [{ name: 'id', type: 'id' }, { name: 'columna_suelta', type: 'string' }] },
+  ] } });
+  const ask = (include_schema: boolean) => api('e2eia/script', { method: 'POST', body: { action: 'generate', event: 'db._table.e2eai_cliente.post.pre_process', type: 'nodejs', prompt: 'valida', include_schema } });
+  await ask(false);
+  let ctx = last.body.messages[1].content as string;
+  expect(ctx).toContain('Table "e2eai_cliente"');
+  expect(ctx).toMatch(/pais_id: reference .*references e2eai_pais\.id/);
+  expect(ctx).toContain('Related tables:');
+  expect(ctx).toContain('nombre_pais: string');
+  expect(ctx).not.toContain('columna_suelta');
+  expect(ctx).toMatch(/All tables in "db" \(names only\):.*e2eai_otra/);
+  await ask(true);
+  ctx = last.body.messages[1].content as string;
+  expect(ctx).toContain('Other tables in "db"');
+  expect(ctx).toContain('columna_suelta: string');
+
+  // El interruptor del panel, apagado por defecto, solo aparece en eventos de tablas.
+  await api('system/event_script/db._table.e2eai_cliente.post.pre_process', { method: 'POST', body: { type: 'nodejs', is_active: false, content: '// e2e\n' } });
+  await page.goto('/admin/scripts');
+  await page.locator('.created-scripts .ant-table-row', { hasText: 'e2eai_cliente' }).first().click();
+  const sw = page.locator('.script-assistant').getByRole('switch', { name: 'Incluir todo el esquema' });
+  await expect(sw).not.toBeChecked();
+  await sw.click();
+  await pick(page, page.locator('.script-assistant .ant-select'), 'e2eia');
+  await page.locator('.script-assistant').getByLabel('Instrucciones para la IA').fill('valida');
+  await page.locator('.script-assistant').getByRole('button', { name: /Generar o modificar/ }).click();
+  await expect(page.locator('.script-assistant .script-diff')).toBeVisible();
+  expect(last.body.messages[1].content).toContain('columna_suelta');
+  await api('system/event_script/db._table.e2eai_cliente.post.pre_process', { method: 'DELETE' });
+  for (const t of ['e2eai_cliente', 'e2eai_pais', 'e2eai_otra']) await api(`db/_schema/${t}`, { method: 'DELETE' });
+});
