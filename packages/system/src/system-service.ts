@@ -15,6 +15,7 @@ import {
 } from './resources/misc.ts';
 import { catalogEntry } from './catalog.ts';
 import { EventResource, EventScriptResource } from './resources/scripts.ts';
+import { SchedulerResource } from './scheduler.ts';
 
 // Se instancian para que sus reglas apliquen al guardar relaciones anidadas.
 void roleServiceAccessModel; void userAppRoleModel;
@@ -40,6 +41,7 @@ export const SYSTEM_RESOURCES: ResourceEntry[] = [
   R('lookup', 'Lookup Keys', 'Allows configuration of lookup keys.', modelResource(lookupModel)),
   R('package', 'Package', 'Allows Package import/export', NotYetResource as never),
   R('role', 'Roles', 'Allows role configuration.', modelResource(roleModel)),
+  R('scheduler', 'Scheduler Service', 'Scheduled tasks', SchedulerResource as never),
   R('service', 'Services', 'Allows configuration of services.', ServiceResource as never),
   R('service_type', 'Service Types', 'Read-only system service types.', ServiceTypeResource as never, { readOnly: true }),
   R('script_type', 'Script Types', 'Read-only system scripting types.', ScriptTypeResource as never, { readOnly: true }),

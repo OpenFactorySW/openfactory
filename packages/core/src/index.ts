@@ -17,6 +17,7 @@ export * from './auth.ts';
 export * from './http.ts';
 export * from './formats.ts';
 export { SYSTEM_SCHEMA } from './schema-meta.ts';
+export { SCHEDULER_SCHEMA } from './schema-meta-scheduler.ts';
 export type { Knex } from 'knex';
 export type { FastifyInstance } from 'fastify';
 export { default as knex } from 'knex';

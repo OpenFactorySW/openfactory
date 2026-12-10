@@ -346,6 +346,10 @@ async function applyCors(platform: Platform, req: FastifyRequest, reply: Fastify
 export interface InternalRequestOptions {
   parameters?: Record<string, unknown>;
   headers?: Record<string, string>;
+  /** Tipo de solicitante (por defecto SCRIPT). */
+  requestor?: number;
+  /** No revisar permisos del rol en la llamada de primer nivel (tareas programadas por un admin). */
+  skipAccessCheck?: boolean;
 }
 
 /**
@@ -373,13 +377,14 @@ export async function internalRequest(ctx: HandlerContext, method: string, path:
     const headers: Record<string, string> = {};
     for (const [k, v] of Object.entries(opts.headers ?? {})) headers[k.toLowerCase()] = String(v);
     const session = Object.create(ctx.session) as SessionContext;
-    session.requestor = RequestorTypes.SCRIPT;
-    const sreq = new ServiceRequest(verb, params, body, headers, RequestorTypes.SCRIPT);
+    const requestor = opts.requestor ?? RequestorTypes.SCRIPT;
+    session.requestor = requestor;
+    const sreq = new ServiceRequest(verb, params, body, headers, requestor);
     sreq.service = service;
     sreq.resource = resource;
     sreq.uri = `/${ctx.platform.config.apiRoutePrefix}/v2/${p}`;
     const sub: HandlerContext = { ...ctx, session };
-    await accessCheck(ctx.platform, session, verb, service, resource.replace(/\/+$/, '').toLowerCase() || null);
+    if (!opts.skipAccessCheck) await accessCheck(ctx.platform, session, verb, service, resource.replace(/\/+$/, '').toLowerCase() || null);
     const svc = await ctx.platform.services.getService(service, sub);
     const res = await svc.handle(sreq, resource, sub);
     // Los archivos llegan como stream o Buffer; para el script son texto, como el contenido crudo en PHP.

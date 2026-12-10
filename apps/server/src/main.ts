@@ -1,6 +1,6 @@
 import { Platform, createHttpServer, flushServiceCacheOnPurge, getConfig, loadEnv } from '@openfactory/core';
 import { migrate, seed } from '@openfactory/core/migrations';
-import { registerSystem } from '@openfactory/system';
+import { registerSystem, startScheduler } from '@openfactory/system';
 import { closeSqlDb, registerSqlDb } from '@openfactory/sqldb';
 import { registerScripting } from '@openfactory/script';
 import { registerFiles, registerStorageRoutes } from '@openfactory/file';
@@ -50,8 +50,9 @@ async function main(): Promise<void> {
   const host = process.env.HOST ?? '0.0.0.0';
   await app.listen({ port, host });
   platform.localUrl = `http://${host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host}:${port}`;
+  const scheduler = startScheduler(platform);
   console.log(`OpenFactory escuchando en http://${host === '0.0.0.0' ? 'localhost' : host}:${port}  (admin: /admin/, anterior: /dreamfactory)`);
-  const stop = async () => { await app.close(); await closeSqlDb(); await platform.close(); process.exit(0); };
+  const stop = async () => { scheduler.stop(); await app.close(); await closeSqlDb(); await platform.close(); process.exit(0); };
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
 }
