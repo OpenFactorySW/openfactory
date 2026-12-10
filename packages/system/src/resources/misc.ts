@@ -169,7 +169,7 @@ export class EnvironmentResource extends BaseRestResource {
       const mctx = platform.modelContext(this.ctx);
       out.apps = await Promise.all(allowed.map(async (a) => ({
         id: a.id, name: a.name, description: a.description,
-        url: (await appModel.format(a, mctx, ['launch_url'])).launch_url,
+        url: (await appModel.format(a, mctx)).launch_url,
         is_default: sys?.default_app_id != null && Number(sys.default_app_id) === Number(a.id),
         allow_fullscreen_toggle: toBool(a.allow_fullscreen_toggle), requires_fullscreen: toBool(a.requires_fullscreen),
         toggle_location: a.toggle_location,
