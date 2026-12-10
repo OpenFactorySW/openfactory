@@ -385,6 +385,13 @@ const dict: Record<string, string> = {
   "Idioma": "言語",
   "Idioma de la administración y el Launchpad para todos los usuarios. Al guardar se recarga la página.": "すべてのユーザーに対する管理画面と Launchpad の言語。保存するとページが再読み込みされます。",
   "Idioma guardado": "言語を保存しました",
+  "Hay ids ocupados en esta instancia": "このインスタンスで既に使われている ID があります",
+  "No se importó nada. Estos registros del paquete tienen un id que aquí ya usa otro registro:": "何もインポートされていません。パッケージの次のレコードの ID は、ここで別のレコードが既に使っています:",
+  "(id {0}) ocupa el lugar de": "（ID {0}）が置き換える対象:",
+  "Si sobrescribes, esos registros pasan a ser los del paquete con el mismo id (sus accesos y roles por app se reemplazan).": "上書きすると、これらのレコードは同じ ID のパッケージのレコードになります（アクセス権とアプリ別のロールも置き換わります）。",
+  "Sobrescribir e importar": "上書きしてインポート",
+  "Cancelar importación": "インポートをキャンセル",
+  "Conservar los ids del paquete (roles, servicios, apps, usuarios…)": "パッケージの ID を保持（ロール、サービス、アプリ、ユーザー…）",
 };
 
 export default dict;

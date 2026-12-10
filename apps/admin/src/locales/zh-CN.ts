@@ -385,6 +385,13 @@ const dict: Record<string, string> = {
   "Idioma": "语言",
   "Idioma de la administración y el Launchpad para todos los usuarios. Al guardar se recarga la página.": "管理界面和 Launchpad 对所有用户使用的语言。保存后页面会重新加载。",
   "Idioma guardado": "语言已保存",
+  "Hay ids ocupados en esta instancia": "此实例中已有 ID 被占用",
+  "No se importó nada. Estos registros del paquete tienen un id que aquí ya usa otro registro:": "未导入任何内容。包中的以下记录的 ID 在此处已被其他记录使用：",
+  "(id {0}) ocupa el lugar de": "（ID {0}）将替换",
+  "Si sobrescribes, esos registros pasan a ser los del paquete con el mismo id (sus accesos y roles por app se reemplazan).": "如果覆盖，这些记录将变为包中具有相同 ID 的记录（其访问权限和按应用的角色会被替换）。",
+  "Sobrescribir e importar": "覆盖并导入",
+  "Cancelar importación": "取消导入",
+  "Conservar los ids del paquete (roles, servicios, apps, usuarios…)": "保留包中的 ID（角色、服务、应用、用户…）",
 };
 
 export default dict;
