@@ -1,0 +1,91 @@
+import { readFileSync } from 'node:fs';
+import { confirmPop, drawer, expect, monaco, pick, success, test } from './fixtures.ts';
+
+test.describe.configure({ mode: 'serial' });
+
+test('scripts: un script TypeScript modifica la respuesta y se borra', async ({ page, api }) => {
+  await page.goto('/admin/scripts');
+  await page.locator('.ant-tree-title', { hasText: /^system\.environment$/ }).first().click();
+  await page.locator('.ant-tree-title', { hasText: 'system.environment.get.post_process' }).first().click();
+  await pick(page, page.locator('.ant-form .ant-select').first(), 'TypeScript');
+  await page.getByLabel(/modificar/i).check();
+  await monaco(page, page, "const c = event.response.content as Record<string, unknown>;\nc.e2e = 'ok';\n");
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await success(page);
+  expect((await api('system/event_script/system.environment.get.post_process')).type).toBe('typescript');
+  expect((await api('system/environment')).e2e).toBe('ok');
+
+  await page.getByRole('button', { name: /Borrar/ }).click();
+  await confirmPop(page);
+  await expect.poll(async () => (await api('system/environment')).e2e).toBeUndefined();
+});
+
+test('configuración: CORS, clave global y vaciar caché', async ({ page, api }) => {
+  await page.goto('/admin/config');
+  await page.getByRole('tab', { name: 'CORS' }).click();
+  await page.locator('button:visible', { hasText: 'Nuevo' }).click();
+  let d = drawer(page);
+  await d.locator('#path').fill('api/v2/e2e*');
+  await d.locator('#origin').fill('https://e2e.test');
+  await d.getByRole('button', { name: 'Guardar' }).click();
+  await success(page);
+  expect((await api('system/cors?filter=origin%3Dhttps%3A%2F%2Fe2e.test')).resource).toHaveLength(1);
+
+  await page.getByRole('tab', { name: /Claves/ }).click();
+  await page.locator('button:visible', { hasText: 'Nuevo' }).click();
+  d = drawer(page);
+  await d.locator('#name').fill('e2e_key');
+  await d.locator('#value').fill('v1');
+  await d.getByRole('button', { name: 'Guardar' }).click();
+  await success(page);
+  expect((await api('system/lookup?filter=name%3De2e_key')).resource[0].value).toBe('v1');
+
+  await page.getByRole('tab', { name: /Caché/ }).click();
+  await page.getByRole('button', { name: /Vaciar todo/ }).click();
+  await confirmPop(page);
+  await success(page);
+});
+
+test('perfil: guardar el teléfono', async ({ page, api }) => {
+  await page.goto('/admin/profile');
+  await page.locator('#phone').fill('555-0101');
+  await page.getByRole('button', { name: 'Guardar' }).first().click();
+  await success(page);
+  expect((await api('system/admin/profile')).phone).toBe('555-0101');
+});
+
+test('API Docs: ejecutar una llamada con la sesión del admin', async ({ page }) => {
+  await page.goto('/admin/api-docs');
+  await expect(page.locator('.swagger-ui .info .title')).toBeVisible();
+  await pick(page, page.locator('.ant-select').first(), 'db');
+  await expect(page.locator('.swagger-ui .info .title')).toContainText('Local SQL Database');
+  await page.locator('.opblock-tag', { hasText: 'db' }).first().click();
+  await page.locator('.opblock-get .opblock-summary').first().click();
+  await page.getByRole('button', { name: 'Try it out' }).first().click();
+  await page.getByRole('button', { name: 'Execute' }).first().click();
+  await expect(page.locator('.live-responses-table tbody .response-col_status').first()).toHaveText(/200/);
+});
+
+test('paquetes: exportar un rol, descargarlo e importarlo de nuevo', async ({ page, api }, info) => {
+  await api('system/role', { method: 'POST', body: { resource: [{ name: 'e2e_pkg_role', description: 'para paquete', is_active: true }] } });
+  await page.goto('/admin/packages');
+  const node = (t: RegExp | string) => page.locator('.ant-tree-treenode', { has: page.locator('.ant-tree-title', { hasText: t }) }).first();
+  await node(/^system$/).locator('.ant-tree-switcher').click();
+  await expect(async () => {
+    // El árbol anima al expandir; se reintenta hasta que aparezca el rol.
+    if (!(await node('e2e_pkg_role').isVisible())) await node(/^role$/).locator('.ant-tree-switcher').click();
+    await expect(node('e2e_pkg_role')).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
+  await page.locator('.ant-tree-treenode', { hasText: 'e2e_pkg_role' }).last().locator('.ant-tree-checkbox').click();
+  await page.getByRole('button', { name: /Exportar/ }).click();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Descargar/ }).click()]);
+  const zip = info.outputPath('paquete.zip');
+  await dl.saveAs(zip);
+  expect(readFileSync(zip).subarray(0, 2).toString()).toBe('PK');
+
+  await api('system/role?filter=name%3De2e_pkg_role', { method: 'DELETE' });
+  await page.locator('.ant-upload input[type=file]').last().setInputFiles(zip);
+  await page.getByRole('button', { name: 'Importar' }).last().click();
+  await success(page);
+  expect((await api('system/role?filter=name%3De2e_pkg_role')).resource[0]?.description).toBe('para paquete');
+});
