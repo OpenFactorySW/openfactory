@@ -1,3 +1,4 @@
+import { programFor, withProgramDir } from './programs.ts';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmodSync, copyFileSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -38,7 +39,7 @@ function compileTimeout(): number {
 function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv): Promise<{ status: number; output: string }> {
   return new Promise((resolvePromise, reject) => {
     let output = '';
-    const child = spawn(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(command, args, { cwd, env: withProgramDir(command, env), stdio: ['ignore', 'pipe', 'pipe'] });
     const timer = setTimeout(() => { child.kill('SIGKILL'); output += '\nCompilation timed out.'; }, compileTimeout());
     child.stdout.on('data', (d) => { output += d; });
     child.stderr.on('data', (d) => { output += d; });
@@ -66,7 +67,7 @@ function compiledEngine(def: CompiledDef): Engine & { prepare(script: string, co
     const p = (async () => {
       mkdirSync(dir, { recursive: true });
       const tmp = `${bin}.${process.pid}.tmp`;
-      const err = await def.build(source, hash, tmp, String(commandPath || process.env[def.env] || def.command));
+      const err = await def.build(source, hash, tmp, programFor(def.env, def.command, commandPath));
       if (err !== null) {
         rmSync(tmp, { force: true });
         throw new BadRequestException(`${def.lang === 'go' ? 'Go' : 'Rust'} compilation error:\n${userLines(err, offset, indent)}`);
