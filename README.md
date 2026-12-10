@@ -238,6 +238,14 @@ Los scripts de eventos se crean en la pantalla Scripts o con `POST /api/v2/syste
 | `typescript` | `node`, después de compilar con esbuild | `DF_NODEJS_PATH` |
 | `php` | `php` (CLI) | `DF_PHP_PATH` |
 | `python` | `python3` | `DF_PYTHON_PATH` |
+| `go` | el binario compilado con `go build` (Go 1.21 o superior) | `DF_GO_PATH` |
+| `rust` | el binario compilado con `cargo build --release` (usa el crate `serde_json`) | `DF_CARGO_PATH` |
+
+**Go y Rust** (agregados de OpenFactory). El script es el cuerpo de una función, igual que en los demás lenguajes, y se compila al guardarlo: si no compila, el guardado responde 400 con los errores y las líneas de tu script. El binario queda en `DF_SCRIPT_CACHE` (por defecto `storage/script-cache`) con el hash del código, así que se compila una sola vez. La primera compilación de Rust descarga y compila `serde_json` (necesita acceso a crates.io o un registro local) y tarda unos segundos; Go no tiene dependencias externas. `DF_SCRIPT_COMPILE_TIMEOUT` limita la compilación (300 s). También existen como servicios de script (`go` y `rust`).
+
+- Go: `func run(event Event, platform *Platform) any`. `event.Get("request.parameters.id")`, `event.Set("response.content.x", v)`, `event.SetResponse(contenido, 200, "")`, `platform.Api.Get/Post/Put/Patch/Delete`, `platform.Store.Get/Set`, `platform.Config`, `platform.Session`. Se pueden usar `fmt`, `strings`, `strconv`, `time`, `math`, `sort` y `errors` sin importarlos. Los números JSON llegan como `float64`.
+- Rust: `fn run(event: &mut Value, platform: &mut Platform) -> Value` con `serde_json::Value` y `json!`. `event["response"]["content"]["x"] = json!(1)`, `event.set_response(...)`, `platform.api.get(...)` (llamadas a la API de la instancia y a URLs `http://`; `https://` externas no), `platform.store.get/set`. Usa `return valor;` para devolver algo.
+- Como en DreamFactory, si el script devuelve un valor, ese valor reemplaza la respuesta. Un `panic` queda como error del script.
 
 Otras variables: `DF_SCRIPT_TIMEOUT` (segundos, 60 por defecto), `DF_SCRIPTING_DISABLE` (`all` o una lista de tipos), `DF_SCRIPTING_STORAGE` y `DF_SCRIPTING_PATHS` (carpetas de librerías para `require`).
 
@@ -299,7 +307,7 @@ Cada caso de `packages/contract-tests/cases/*.json` puede llevar `compare` (`ful
 
 ### Pruebas de punta a punta (navegador)
 
-`apps/e2e` tiene 31 pruebas de Playwright que levantan el servidor real con una base de sistema temporal y recorren la app de administración y el launchpad: login, las 14 pantallas sin errores de JavaScript ni de CSP, altas, ediciones y bajas, scripts TypeScript, paquetes y launchpad.
+`apps/e2e` tiene 33 pruebas de Playwright que levantan el servidor real con una base de sistema temporal y recorren la app de administración y el launchpad: login, las 14 pantallas sin errores de JavaScript ni de CSP, altas, ediciones y bajas, scripts TypeScript, Go y Rust, paquetes y launchpad.
 
 ```bash
 pnpm --filter @openfactory/e2e exec playwright install chromium   # una vez

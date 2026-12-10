@@ -5,6 +5,7 @@ import {
 import type { Engine } from './engines/common.ts';
 import { v8Engine } from './engines/v8.ts';
 import { nodejsEngine, phpEngine, pythonEngine, typescriptEngine } from './engines/external.ts';
+import { goEngine, rustEngine } from './engines/compiled.ts';
 
 /** Motores por tipo de script (los mismos nombres que system/script_type). */
 export const ENGINES: Record<string, Engine> = {
@@ -13,6 +14,8 @@ export const ENGINES: Record<string, Engine> = {
   typescript: typescriptEngine,
   php: phpEngine,
   python: pythonEngine,
+  go: goEngine,
+  rust: rustEngine,
 };
 
 /** "empty" de PHP: null, false, 0, "", "0", [] y {} cuentan como vacíos. */

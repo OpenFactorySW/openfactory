@@ -97,6 +97,8 @@ export const SCRIPT_TYPES: Row[] = [
   { name: 'php', label: 'PHP', description: 'Script handler using native PHP.', sandboxed: false, supports_inline_execution: false },
   { name: 'python', label: 'Python', description: 'Script handler using native Python.', sandboxed: false, supports_inline_execution: false },
   { name: 'typescript', label: 'TypeScript', description: 'Server-side TypeScript handler using the Node.js engine.', sandboxed: false, supports_inline_execution: false },
+  { name: 'go', label: 'Go', description: 'Script handler written in Go, compiled on the server with the go toolchain.', sandboxed: false, supports_inline_execution: false },
+  { name: 'rust', label: 'Rust', description: 'Script handler written in Rust, compiled on the server with cargo.', sandboxed: false, supports_inline_execution: false },
   { name: 'v8js', label: 'V8js', description: 'Server-side JavaScript handler using the V8js engine.', sandboxed: true, supports_inline_execution: false },
 ];
 
