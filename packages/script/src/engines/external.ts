@@ -1,3 +1,4 @@
+import { programFor } from './programs.ts';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -71,7 +72,7 @@ function runExternal(def: ExternalDef): Engine {
       const code = await def.build(r.script);
       const file = join(scriptDir(), `${r.identifier.replace(/[^\w.-]/g, '_').slice(0, 80)}_${randomBytes(6).toString('hex')}.${def.ext}`);
       writeFileSync(file, code);
-      const command = String(r.config.command_path || process.env[def.env] || def.command);
+      const command = programFor(def.env, def.command, r.config.command_path);
       try {
         return await executeProgram(r, command, [file]);
       } finally {
