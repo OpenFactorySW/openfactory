@@ -16,11 +16,29 @@ const listeners: ScriptListener[] = [];
 export function onEventScriptChange(fn: ScriptListener): void { listeners.push(fn); }
 function changed(name: unknown): void { for (const l of listeners) l(String(name)); }
 
+type ScriptValidator = (type: string, content: string, config: Row) => Promise<void>;
+const validators: ScriptValidator[] = [];
+/** Revisa un script antes de guardarlo (los motores compilados lo compilan y devuelven el error). */
+export function onEventScriptValidate(fn: ScriptValidator): void { validators.push(fn); }
+
 export const eventScriptModel = new SystemModel({
   table: 'event_script',
   pk: 'name',
   casts: { is_active: 'boolean', allow_event_modification: 'boolean', storage_service_id: 'integer' },
   required: { name: '', type: '' },
+  async beforeSave(rec, op) {
+    if (!validators.length || (rec.type === undefined && rec.content === undefined)) return rec;
+    let { type, content } = rec;
+    if ((type === undefined || content === undefined) && !op.isCreate) {
+      const old = (await op.ctx.db('event_script').where('name', op.id as string).first()) as Row | undefined;
+      type ??= old?.type;
+      content ??= old?.content;
+    }
+    if (typeof type === 'string' && typeof content === 'string' && content.trim()) {
+      for (const v of validators) await v(type, content, (rec.config ?? {}) as Row);
+    }
+    return rec;
+  },
   afterSave(id) { changed(id); },
   afterDelete(row) { changed(row.name); },
 });
@@ -36,9 +54,15 @@ export class EventScriptResource extends SystemResource {
       throw new BadRequestException('No record(s) detected in request.' + WRAPPER_MSG);
     }
     // El nombre sale de la ruta si el cuerpo no lo trae (DreamFactory falla con un error de BD).
-    const rec = { ...(payload as Row), name: (payload as Row).name ?? this.id };
+    const rec: Row = { ...(payload as Row), name: (payload as Row).name ?? this.id };
     const ctx = this.mctx();
-    const exists = await ctx.db('event_script').where('name', this.id).first();
+    const exists = await ctx.db('event_script').where('name', this.id).first() as Row | undefined;
+    // Compila antes de abrir la transacción (Go y Rust pueden tardar); beforeSave luego usa la caché.
+    const type = rec.type ?? exists?.type;
+    const content = rec.content ?? exists?.content;
+    if (typeof type === 'string' && typeof content === 'string' && content.trim()) {
+      for (const v of validators) await v(type, content, (rec.config ?? {}) as Row);
+    }
     if (!exists) {
       const id = await ctx.db.transaction((trx) => this.model.createOne(rec, ctx, trx));
       const [out] = await this.model.writeResult([id], this.request, ctx, false);
