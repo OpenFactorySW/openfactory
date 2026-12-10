@@ -287,6 +287,23 @@ Copia del scheduler de las versiones nuevas de DreamFactory (paquete `df-schedul
   - `task_log` guarda el último error y se borra cuando la tarea vuelve a funcionar.
 - **Admin:** la pantalla **Tareas programadas** tiene la lista con la última ejecución, y un formulario con pestañas de historial y log.
 
+## Log de la aplicación
+
+Como DreamFactory, OpenFactory escribe su log en `storage/logs/dreamfactory.log`, la carpeta que expone el servicio `logs`. Así se puede ver desde la API (`GET /api/v2/logs/dreamfactory.log`) o desde la pantalla Archivos de la admin.
+
+- **Formato:** igual al de Laravel/Monolog: `[2026-12-10 09:00:00] local.ERROR: mensaje`. La fecha está en la zona horaria del servidor (`TZ`).
+- **Qué se registra:**
+  - Todo lo que el servidor escribe en consola: errores con su stack, avisos y la salida de los scripts.
+  - Las respuestas 5xx, con verbo, ruta y mensaje.
+  - El arranque.
+  - Las tareas programadas: INFO si terminan bien y WARNING con la respuesta si fallan.
+  - Con nivel `debug`, también cada petición a la API.
+- **Variables:**
+  - `APP_LOG`: `single` (por defecto), `daily` (`dreamfactory-AAAA-MM-DD.log`), o `syslog`/`errorlog`, que solo escriben en consola.
+  - `APP_LOG_LEVEL`: por defecto `warning`, como DF.
+  - `APP_LOG_MAX_FILES`: días que se guardan en modo `daily` (5).
+  - `APP_LOG_PATH`: carpeta del log, si no es `storage/logs`.
+
 ## Base de datos de sistema
 
 `DB_CONNECTION` acepta `sqlite`, `mysql`, `pgsql`, `sqlsrv` y `oracle`. Las migraciones usan el constructor de esquemas de knex, así que el mismo código crea las tablas en cualquier motor. `tools/gen_migration.py` regenera la migración y `packages/core/src/schema-meta.ts` a partir de una base DF de referencia.

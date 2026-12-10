@@ -1,4 +1,4 @@
-import { Platform, createHttpServer, flushServiceCacheOnPurge, getConfig, loadEnv } from '@openfactory/core';
+import { Platform, createHttpServer, flushServiceCacheOnPurge, getConfig, initLogger, loadEnv, logger } from '@openfactory/core';
 import { migrate, seed } from '@openfactory/core/migrations';
 import { registerSystem, startScheduler } from '@openfactory/system';
 import { closeSqlDb, registerSqlDb } from '@openfactory/sqldb';
@@ -17,6 +17,7 @@ import { registerStatic } from './static.ts';
 /** Arranque del servidor: config, BD (migración + semilla), servicios y HTTP. */
 async function main(): Promise<void> {
   loadEnv();
+  initLogger({ captureConsole: true });
   const config = getConfig();
   if (!config.appKey) {
     console.error('Falta APP_KEY. Genérala con: pnpm cli key:generate');
@@ -52,7 +53,8 @@ async function main(): Promise<void> {
   platform.localUrl = `http://${host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host}:${port}`;
   const scheduler = startScheduler(platform);
   console.log(`OpenFactory escuchando en http://${host === '0.0.0.0' ? 'localhost' : host}:${port}  (admin: /admin/, anterior: /dreamfactory)`);
-  const stop = async () => { scheduler.stop(); await app.close(); await closeSqlDb(); await platform.close(); process.exit(0); };
+  logger().notice(`OpenFactory ${config.version} iniciado en el puerto ${port}`);
+  const stop = async () => { scheduler.stop(); await logger().close(); await app.close(); await closeSqlDb(); await platform.close(); process.exit(0); };
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
 }
