@@ -42,7 +42,7 @@ export function registerStatic(app: FastifyInstance): (req: unknown, reply: unkn
   // Nueva app (SPA): archivos de apps/admin/dist; cualquier otra ruta sin extensión devuelve index.html.
   const adminRoot = normalize(ADMIN_DIR);
   const serveAdmin = async (req: { url: string }, reply: { status(n: number): unknown; type(t: string): unknown; send(b: unknown): unknown; header(k: string, v: string): unknown }) => {
-    const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/admin\/?/, '');
+    const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/(admin|launchpad)\/?/, '');
     let file = normalize(join(adminRoot, rel));
     if (!file.startsWith(adminRoot.endsWith(sep) ? adminRoot : adminRoot + sep) && file !== adminRoot) { reply.status(404); return reply.send('Not Found'); }
     const isFile = existsSync(file) && statSync(file).isFile();
@@ -56,6 +56,9 @@ export function registerStatic(app: FastifyInstance): (req: unknown, reply: unkn
     return reply.send(createReadStream(file));
   };
   app.get('/admin', async (_req, reply) => reply.redirect(NEW_ADMIN_URL));
+  // Launchpad de usuarios finales: el mismo build, que se muestra en modo launchpad según la ruta.
+  app.get('/launchpad', serveAdmin as never);
+  app.get('/launchpad/*', serveAdmin as never);
   app.get('/admin/*', serveAdmin as never);
   app.get('/dreamfactory', async (_req, reply) => reply.redirect(LEGACY_ADMIN_URL));
   app.get('/dreamfactory/*', serve as never);

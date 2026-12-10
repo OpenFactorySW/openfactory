@@ -100,7 +100,13 @@ Pantallas: Inicio, Apps (API key con copiar y regenerar, exportar .dfpkg), Admin
 
 Probado en Chrome (headless, contra el servidor): login; las 14 pantallas cargan sin errores de consola; crear rol con acceso a servicio y quitar el acceso; crear app, regenerar API key y borrarla; crear usuario con clave y borrar la clave; crear administrador; crear servicio de archivos y editarlo; crear carpeta, subir, editar y borrar archivo; crear tabla y agregar campo; crear, editar y borrar registro; crear un script TypeScript que modifica la respuesta de `system/environment` y borrarlo; crear CORS y clave global; vaciar caché; exportar paquete; editar perfil; ejecutar una llamada desde API Docs.
 
-Falta: launchpad para usuarios finales, pantalla de límites (en DF es comercial; `system/limit` no existe), importar paquete y descargar .dfpkg probados solo por API, y el pulido de producción (división del bundle, accesibilidad, temas).
+**Launchpad** (`/launchpad`): la portada para usuarios finales, con el mismo build. El usuario entra con `user/session` (o como administrador con `system/admin/session`), ve las apps que su rol puede abrir (`system/environment`) y las abre dentro de la página, en pantalla completa o en otra pestaña. Incluye recuperar contraseña y crear cuenta cuando el registro abierto está activo. Su sesión es distinta de la de administración.
+
+También probado en Chrome: exportar un rol a paquete, descargar el zip, borrar el rol e importarlo de nuevo; descargar el .dfpkg de una app; launchpad con usuario (solo ve las apps de su rol y abre una), contraseña incorrecta y administrador.
+
+Corrección en el servidor: `system/environment` devolvía la URL de las apps vacía (calculaba `launch_url` sin las columnas de la app).
+
+Falta: pantalla de límites (en DF es comercial; `system/limit` no existe).
 
 ## Fase 7: NoSQL y LDAP/AD
 

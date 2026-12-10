@@ -7,3 +7,11 @@ body { background: #f5f7f7; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
 .muted { color: #8c8c8c; }
 .full-height { height: calc(100vh - 160px); }
+
+/* Launchpad */
+.lp-header { display: flex; align-items: center; justify-content: space-between; background: #fff; border-bottom: 1px solid #eee; padding: 0 24px; }
+.lp-app { height: 100%; }
+.lp-frame { position: fixed; inset: 0; display: flex; flex-direction: column; background: #fff; }
+.lp-frame-bar { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; border-bottom: 1px solid #eee; }
+.lp-frame iframe { flex: 1; border: 0; width: 100%; }
+.lp-exit-full { position: fixed; right: 16px; bottom: 16px; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
