@@ -392,6 +392,10 @@ const dict: Record<string, string> = {
   "Sobrescribir e importar": "覆盖并导入",
   "Cancelar importación": "取消导入",
   "Conservar los ids del paquete (roles, servicios, apps, usuarios…)": "保留包中的 ID（角色、服务、应用、用户…）",
+  "Volver": "返回",
+  "Elige un servicio para ver y probar sus endpoints; las pruebas usan tu sesión de administrador.": "选择一个服务以查看并测试其端点；测试使用你的管理员会话。",
+  "Buscar servicio": "搜索服务",
+  "Sin servicios": "没有服务",
 };
 
 export default dict;

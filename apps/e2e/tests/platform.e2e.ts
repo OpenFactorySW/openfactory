@@ -54,16 +54,25 @@ test('perfil: guardar el teléfono', async ({ page, api }) => {
   expect((await api('system/admin/profile')).phone).toBe('555-0101');
 });
 
-test('API Docs: ejecutar una llamada con la sesión del admin', async ({ page }) => {
+test('API Docs: lista compacta, elegir un servicio, ejecutar una llamada y volver', async ({ page }) => {
   await page.goto('/admin/api-docs');
-  await expect(page.locator('.swagger-ui .info .title')).toBeVisible();
-  await pick(page, page.locator('.ant-select').first(), 'db');
-  await expect(page.locator('.swagger-ui .info .title')).toContainText('Local SQL Database');
-  await page.locator('.opblock-tag', { hasText: 'db' }).first().click();
+  await expect(page.locator('.doc-tile', { hasText: 'Local SQL Database' })).toBeVisible();
+  await page.getByPlaceholder('Buscar servicio').fill('sql database');
+  await expect(page.locator('.doc-tile')).toHaveCount(1);
+  await page.locator('.doc-tile', { hasText: 'Local SQL Database' }).click();
+  await expect(page).toHaveURL(/service=db/);
+  await expect(page.getByRole('heading', { name: 'Local SQL Database' })).toBeVisible();
+  await expect(page.locator('.swagger-ui .opblock').first()).toBeVisible();
+  // Solo los endpoints del servicio elegido.
+  await expect(page.locator('.swagger-ui .opblock-summary-path').first()).toContainText('/');
+  expect(await page.locator('.swagger-ui .opblock-summary-path', { hasText: '/system/' }).count()).toBe(0);
   await page.locator('.opblock-get .opblock-summary').first().click();
   await page.getByRole('button', { name: 'Try it out' }).first().click();
   await page.getByRole('button', { name: 'Execute' }).first().click();
   await expect(page.locator('.live-responses-table tbody .response-col_status').first()).toHaveText(/200/);
+  await page.getByRole('button', { name: 'Volver' }).click();
+  await expect(page.locator('.doc-tile').first()).toBeVisible();
+  await expect(page.locator('.swagger-ui')).toHaveCount(0);
 });
 
 test('paquetes: exportar un rol, descargarlo e importarlo de nuevo', async ({ page, api }, info) => {
