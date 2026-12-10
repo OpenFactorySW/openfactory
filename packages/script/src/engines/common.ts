@@ -25,6 +25,8 @@ export interface EngineResult {
 
 export interface Engine {
   run(r: EngineRun): Promise<EngineResult>;
+  /** Motores compilados: compila (o toma de la caché) el script; lanza el error de compilación. */
+  prepare?(script: string, commandPath?: string): Promise<unknown>;
 }
 
 /** Marca de las líneas de salida que traen el evento en JSON (los motores externos). */

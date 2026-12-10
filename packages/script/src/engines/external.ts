@@ -34,37 +34,48 @@ async function createToken(r: EngineRun): Promise<string> {
   return token;
 }
 
+/**
+ * Ejecuta un programa que recibe el evento por stdin y lo devuelve por stdout en una línea con MARK.
+ * Lo usan los motores interpretados (con el archivo del script como argumento) y los compilados (Go, Rust).
+ */
+export async function executeProgram(r: EngineRun, command: string, args: string[]): Promise<EngineResult> {
+  const token = await createToken(r);
+  const input = JSON.stringify({ event: r.data, platform: r.platform, token, base: r.ctx.platform.localUrl, prefix: `/${r.ctx.platform.config.apiRoutePrefix}/v2` });
+  try {
+    const { stdout, stderr, status } = await exec(command, args, input, scriptTimeout(), r.identifier);
+    const output: string[] = [];
+    let result: unknown = null;
+    let found = false;
+    for (const line of stdout.split(/\r?\n/)) {
+      if (line.startsWith(MARK)) {
+        try { result = JSON.parse(line.slice(MARK.length)); found = true; } catch { output.push(line); }
+      } else if (line.trim()) output.push(line);
+    }
+    if (stderr.trim()) output.push(...stderr.trim().split(/\r?\n/));
+    if (!found) {
+      if (status !== 0) {
+        if (output.length) console.error(`Script '${r.identifier}':\n${output.join('\n')}`);
+        throw new InternalServerErrorException(`Executed command returned with error code: ${status}`);
+      }
+      result = { ...r.data };
+    }
+    return { result, output, store: (result as Row | null)?.__store as Row | undefined };
+  } finally {
+    await r.ctx.platform.cache.forget(`script-token:${token}`);
+  }
+}
+
 function runExternal(def: ExternalDef): Engine {
   return {
     async run(r: EngineRun): Promise<EngineResult> {
       const code = await def.build(r.script);
       const file = join(scriptDir(), `${r.identifier.replace(/[^\w.-]/g, '_').slice(0, 80)}_${randomBytes(6).toString('hex')}.${def.ext}`);
       writeFileSync(file, code);
-      const token = await createToken(r);
-      const input = JSON.stringify({ event: r.data, platform: r.platform, token, base: r.ctx.platform.localUrl, prefix: `/${r.ctx.platform.config.apiRoutePrefix}/v2` });
       const command = String(r.config.command_path || process.env[def.env] || def.command);
       try {
-        const { stdout, stderr, status } = await exec(command, [file], input, scriptTimeout(), r.identifier);
-        const output: string[] = [];
-        let result: unknown = null;
-        let found = false;
-        for (const line of stdout.split(/\r?\n/)) {
-          if (line.startsWith(MARK)) {
-            try { result = JSON.parse(line.slice(MARK.length)); found = true; } catch { output.push(line); }
-          } else if (line.trim()) output.push(line);
-        }
-        if (stderr.trim()) output.push(...stderr.trim().split(/\r?\n/));
-        if (!found) {
-          if (status !== 0) {
-            if (output.length) console.error(`Script '${r.identifier}':\n${output.join('\n')}`);
-            throw new InternalServerErrorException(`Executed command returned with error code: ${status}`);
-          }
-          result = { ...r.data };
-        }
-        return { result, output, store: (result as Row | null)?.__store as Row | undefined };
+        return await executeProgram(r, command, [file]);
       } finally {
         rmSync(file, { force: true });
-        await r.ctx.platform.cache.forget(`script-token:${token}`);
       }
     },
   };

@@ -89,3 +89,32 @@ test('paquetes: exportar un rol, descargarlo e importarlo de nuevo', async ({ pa
   await success(page);
   expect((await api('system/role?filter=name%3De2e_pkg_role')).resource[0]?.description).toBe('para paquete');
 });
+
+for (const lang of [
+  { name: 'Go', type: 'go', code: 'c := event.Get("response.content").(map[string]any)\nc["e2e_compiled"] = "go"\n', bad: 'x := noExiste\n' },
+  { name: 'Rust', type: 'rust', code: 'event["response"]["content"]["e2e_compiled"] = json!("rust");\n', bad: 'let x: i32 = "texto";\n' },
+]) {
+  test(`scripts: un script ${lang.name} se compila al guardar y modifica la respuesta`, async ({ page, api }) => {
+    test.setTimeout(240_000);
+    await page.goto('/admin/scripts');
+    await page.locator('.ant-tree-title', { hasText: /^system\.environment$/ }).first().click();
+    await page.locator('.ant-tree-title', { hasText: 'system.environment.get.post_process' }).first().click();
+    await pick(page, page.locator('.ant-form .ant-select').first(), lang.name);
+    await expect(page.getByText(/se compila en el servidor/)).toBeVisible();
+    await page.getByLabel(/modificar/i).check();
+
+    await monaco(page, page, lang.bad);
+    await page.getByRole('button', { name: 'Compilar y guardar' }).click();
+    await expect(page.getByText('Error de compilación')).toBeVisible({ timeout: 180_000 });
+    await expect(page.locator('pre', { hasText: /line 1:/ })).toBeVisible();
+
+    await monaco(page, page, lang.code);
+    await page.getByRole('button', { name: 'Compilar y guardar' }).click();
+    await expect(page.locator('.ant-message-success').last()).toBeVisible({ timeout: 180_000 });
+    expect((await api('system/environment')).e2e_compiled).toBe(lang.type);
+
+    await page.getByRole('button', { name: /Borrar/ }).click();
+    await confirmPop(page);
+    await expect.poll(async () => (await api('system/environment')).e2e_compiled).toBeUndefined();
+  });
+}

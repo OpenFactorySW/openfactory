@@ -7,7 +7,11 @@ import { handleScript } from './runner.ts';
 import { loadStoredScript } from './storage.ts';
 
 /** Tipos de servicio de script (Script de df-script). TypeScript es un agregado de OpenFactory. */
-export const SCRIPT_SERVICE_TYPES = ['nodejs', 'php', 'python', 'typescript', 'v8js'] as const;
+export const SCRIPT_SERVICE_TYPES = ['nodejs', 'php', 'python', 'typescript', 'v8js', 'go', 'rust'] as const;
+
+/** Tipos agregados por OpenFactory: usan la configuración de nodejs del catálogo de DreamFactory. */
+const EXTRA_LABELS: Record<string, string> = { typescript: 'TypeScript', go: 'Go', rust: 'Rust' };
+const catalogName = (t: string) => (t in EXTRA_LABELS ? 'nodejs' : t);
 
 const FIELDS = ['content', 'config', 'queued', 'storage_service_id', 'scm_reference', 'scm_repository', 'storage_path', 'implements_access_list'];
 
@@ -37,6 +41,11 @@ export function scriptConfigHandler(type: string): ConfigHandler {
     },
 
     async save(serviceId, config, ctx) {
+      // Go y Rust: se compila al guardar para devolver los errores de compilación.
+      if ((type === 'go' || type === 'rust') && typeof config.content === 'string' && config.content.trim()) {
+        const { validateScript } = await import('./index.ts');
+        await validateScript(type, config.content, (typeof config.config === 'object' && config.config ? config.config : {}) as Row);
+      }
       const data: Row = {};
       for (const f of FIELDS) {
         if (!(f in config)) continue;
@@ -64,7 +73,7 @@ export function scriptConfigHandler(type: string): ConfigHandler {
     },
 
     async schema() {
-      return (catalogEntry(type === 'typescript' ? 'nodejs' : type)?.config_schema ?? []) as unknown[];
+      return (catalogEntry(catalogName(type))?.config_schema ?? []) as unknown[];
     },
   };
 }
@@ -143,11 +152,11 @@ export class ScriptService extends BaseRestService {
 }
 
 export function scriptServiceType(name: string): ServiceTypeDef {
-  const e = catalogEntry(name === 'typescript' ? 'nodejs' : name);
+  const e = catalogEntry(catalogName(name));
   return {
     name,
-    label: name === 'typescript' ? 'TypeScript' : e?.label ?? name,
-    description: e?.description ?? 'Service that allows client-callable scripts utilizing the system scripting.',
+    label: EXTRA_LABELS[name] ?? e?.label ?? name,
+    description: name === 'go' || name === 'rust' ? `Service that allows client-callable scripts written in ${EXTRA_LABELS[name]}, compiled on the server.` : e?.description ?? 'Service that allows client-callable scripts utilizing the system scripting.',
     group: e?.group ?? ServiceTypeGroups.SCRIPT,
     singleton: false,
     dependenciesRequired: e?.dependencies_required ?? null,

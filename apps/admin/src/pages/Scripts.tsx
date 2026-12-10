@@ -14,7 +14,12 @@ const TEMPLATES: Record<string, string> = {
   v8js: "// event.request, event.response, platform.api\nvar_dump(event.request.method);\n",
   php: "<?php\n// $event['request'], $event['response'], $platform['api']\n",
   python: "# event.request, event.response, platform.api\nprint(event.request.method)\n",
+  go: '// Cuerpo de func run(event Event, platform *Platform) any. Se compila al guardar.\n// event.Get("request.method"), event.Set("response.content.x", v), event.SetResponse(...)\n// platform.Api.Get("db/_table/x"), platform.Store.Get/Set, platform.Config, platform.Session\n// Disponibles sin importar: fmt, strings, strconv, time, math, sort, errors.\nfmt.Println(event.Get("request.method"))\n',
+  rust: '// Cuerpo de fn run(event: &mut Value, platform: &mut Platform) -> Value. Se compila al guardar.\n// event["response"]["content"]["x"] = json!(1); event.set_response(json!({...}), 200, "");\n// platform.api.get("db/_table/x"), platform.store.get/set, platform.config, platform.session\n// Usa `return valor;` para devolver algo; si no, devuelve null.\nprintln!("{}", event["request"]["method"]);\n',
 };
+
+/** Go y Rust se compilan en el servidor: la primera vez puede tardar unos segundos. */
+const COMPILED = new Set(['go', 'rust']);
 
 /** Árbol de eventos: servicio → ruta → evento (endpoint.etapa). */
 function buildTree(events: Row, service: string, scripts: Set<string>, params: Record<string, string>): DataNode[] {
@@ -68,9 +73,20 @@ export default function Scripts() {
       form.setFieldsValue({ type: 'nodejs', is_active: true, allow_event_modification: false, content: TEMPLATES.nodejs });
     }
   };
+  const [compileError, setCompileError] = useState<string | null>(null);
   const save = async () => {
     const v = await form.validateFields();
-    if (await run(() => post(`system/event_script/${encodeURIComponent(selected!)}`, { ...v, name: selected }), 'Script guardado')) { setIsNew(false); scripts.reload(); }
+    setCompileError(null);
+    const ok = await run(async () => {
+      try {
+        return await post(`system/event_script/${encodeURIComponent(selected!)}`, { ...v, name: selected });
+      } catch (e) {
+        // Los errores de compilación de Go y Rust tienen varias líneas: se muestran bajo el editor.
+        if (COMPILED.has(v.type) && /compilation error/i.test((e as Error).message)) setCompileError((e as Error).message);
+        throw e;
+      }
+    }, COMPILED.has(v.type) ? 'Script compilado y guardado' : 'Script guardado');
+    if (ok) { setIsNew(false); scripts.reload(); }
   };
   const remove = async () => {
     if (await run(() => del(`system/event_script/${encodeURIComponent(selected!)}`), 'Script borrado')) { setSelected(null); setCurrent(null); scripts.reload(); }
@@ -110,7 +126,7 @@ export default function Scripts() {
             <Card size="small" title={<Space><span className="mono">{selected}</span>{isNew && <Typography.Text type="secondary">(nuevo)</Typography.Text>}</Space>}
               extra={<Space>
                 {!isNew && <Popconfirm title="¿Borrar este script?" onConfirm={remove}><Button danger icon={<DeleteOutlined />}>Borrar</Button></Popconfirm>}
-                <Button type="primary" icon={<SaveOutlined />} loading={busy} onClick={save}>Guardar</Button>
+                <Button type="primary" icon={<SaveOutlined />} loading={busy} onClick={save}>{COMPILED.has(type) ? 'Compilar y guardar' : 'Guardar'}</Button>
               </Space>}>
               <Form form={form} layout="vertical">
                 <Space wrap size="large">
@@ -121,7 +137,9 @@ export default function Scripts() {
                   <Form.Item name="is_active" label="Activo" valuePropName="checked"><Switch /></Form.Item>
                   <Form.Item name="allow_event_modification" label="Puede modificar el evento" valuePropName="checked"><Switch /></Form.Item>
                 </Space>
+                {COMPILED.has(type) && <Alert type="info" showIcon style={{ marginBottom: 12 }} title={`${type === 'go' ? 'Go' : 'Rust'} se compila en el servidor al guardar (${type === 'go' ? 'go' : 'cargo'} debe estar instalado). La primera compilación puede tardar unos segundos; después se usa el binario en caché.`} />}
                 <Form.Item name="content"><CodeEditor language={scriptLanguage(type)} height={440} /></Form.Item>
+                {compileError && <Alert type="error" showIcon title="Error de compilación" description={<pre className="mono" style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{compileError}</pre>} />}
                 <Space wrap>
                   <Form.Item name="storage_service_id" label="Leer de un servicio de archivos (opcional)">
                     <Select allowClear style={{ width: 240 }} options={(fileServices.data ?? []).map((s) => ({ value: s.id, label: s.name }))} />

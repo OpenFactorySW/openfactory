@@ -15,6 +15,10 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      # Go y cargo (Rust) para los motores de scripts compilados; ubuntu-latest ya trae Rust.
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
