@@ -2,7 +2,7 @@
   "name": "openfactory",
   "private": true,
   "version": "0.1.0",
-  "description": "Reimplementaci\u00f3n de DreamFactory 2.14.2 en Node.js y TypeScript, compatible con su API REST /api/v2.",
+  "description": "Reimplementación de DreamFactory 2.14.2 en Node.js y TypeScript, compatible con su API REST /api/v2.",
   "license": "Apache-2.0",
   "type": "module",
   "packageManager": "pnpm@10.28.0",
@@ -15,7 +15,9 @@
     "cli": "tsx apps/cli/src/main.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "contract": "tsx packages/contract-tests/src/run.ts"
+    "contract": "tsx packages/contract-tests/src/run.ts",
+    "e2e": "pnpm --filter @openfactory/admin build && pnpm --filter @openfactory/e2e test",
+    "build": "pnpm --filter @openfactory/admin build"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
