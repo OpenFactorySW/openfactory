@@ -249,6 +249,8 @@ Los scripts de eventos se crean en la pantalla Scripts o con `POST /api/v2/syste
 
 Otras variables: `DF_SCRIPT_TIMEOUT` (segundos, 60 por defecto), `DF_SCRIPTING_DISABLE` (`all` o una lista de tipos), `DF_SCRIPTING_STORAGE` y `DF_SCRIPTING_PATHS` (carpetas de librerías para `require`).
 
+La pantalla Scripts muestra la versión del intérprete o compilador de cada lenguaje (node, php, python3, go, cargo, o los de `DF_*_PATH`) y avisa si alguno no está instalado. Los datos salen de `GET system/script_type?versions=true`, una extensión de OpenFactory: sin ese parámetro la respuesta es la misma de DF.
+
 ## Comandos de la CLI
 
 | Comando | Qué hace |
