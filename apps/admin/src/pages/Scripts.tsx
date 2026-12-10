@@ -1,5 +1,5 @@
 import { CodeOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
-import { Alert, Badge, Button, Card, Col, Empty, Form, Input, Popconfirm, Row as GridRow, Select, Space, Switch, Tree, Typography } from 'antd';
+import { Alert, Badge, Button, Card, Col, Collapse, Empty, Form, Input, Popconfirm, Row as GridRow, Select, Space, Switch, Table, Tag, Tree, Typography } from 'antd';
 import type { DataNode } from 'antd/es/tree';
 import { useMemo, useState } from 'react';
 import { del, get, post, resources, type Row } from '../api';
@@ -41,6 +41,29 @@ function buildTree(events: Row, service: string, scripts: Set<string>, params: R
   });
 }
 
+/** "db._table.{name}.get.pre_process" → servicio, evento y etapa. */
+function describeScript(name: string): { service: string; event: string; stage: string } {
+  const parts = name.split('.');
+  const last = parts[parts.length - 1];
+  const stage = STAGES.includes(last) ? last : 'evento';
+  return { service: parts[0], event: (STAGES.includes(last) ? parts.slice(1, -1) : parts.slice(1)).join('.'), stage };
+}
+
+const STAGE_LABEL: Record<string, { text: string; color: string }> = {
+  pre_process: { text: 'antes', color: 'blue' }, post_process: { text: 'después', color: 'purple' }, queued: { text: 'en cola', color: 'orange' }, evento: { text: 'evento', color: 'default' },
+};
+
+/** Ruta del árbol a la que pertenece un script, para desplegarla al abrirlo. */
+function pathOf(events: Row, service: string, name: string): string | null {
+  for (const [path, info] of Object.entries(events?.[service] ?? {}) as [string, Row][]) {
+    for (const e of (info.endpoints ?? []) as string[]) {
+      const re = new RegExp(`^${e.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\\\{\w+\\\}|\{\w+\}/g, '[^.]+')}(\\.(${STAGES.join('|')}))?$`);
+      if (re.test(name)) return `path:${path}`;
+    }
+  }
+  return null;
+}
+
 export default function Scripts() {
   const events = useLoad(() => get('system/event'));
   const scripts = useLoad(() => get('system/event_script', { fields: 'name,type,is_active' }).then(resources));
@@ -61,6 +84,21 @@ export default function Scripts() {
     return out;
   }, [events.data, service]);
   const type = Form.useWatch('type', form);
+  const [scriptSearch, setScriptSearch] = useState('');
+  const typeLabel = (t: string) => (types.data ?? []).find((x) => x.name === t)?.label ?? t;
+  const created = useMemo(() => (scripts.data ?? [])
+    .map((s) => ({ ...s, ...describeScript(String(s.name)) }))
+    .filter((s) => !scriptSearch || String(s.name).toLowerCase().includes(scriptSearch.toLowerCase()))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name))), [scripts.data, scriptSearch]);
+  const openExisting = (name: string) => {
+    const svc = describeScript(name).service;
+    if (events.data?.[svc]) {
+      setService(svc); setParams({});
+      const p = pathOf(events.data, svc, name);
+      setExpanded(p ? [p] : []);
+    }
+    void open(name);
+  };
 
   const open = async (name: string) => {
     setSelected(name);
@@ -108,6 +146,25 @@ export default function Scripts() {
           ))}
         </Space>
       </div>
+      <Collapse size="small" style={{ marginBottom: 16, background: '#fff' }} defaultActiveKey={['created']} items={[{
+        key: 'created',
+        label: <Space>Scripts creados <Tag>{scripts.data?.length ?? 0}</Tag></Space>,
+        extra: <Input.Search allowClear size="small" placeholder="Buscar script" style={{ width: 220 }} onClick={(e) => e.stopPropagation()} onChange={(e) => setScriptSearch(e.target.value)} />,
+        children: !(scripts.data ?? []).length
+          ? <Typography.Text type="secondary">Todavía no hay scripts. Elige un evento en el árbol para crear uno.</Typography.Text>
+          : (
+            <Table size="small" rowKey="name" dataSource={created} loading={scripts.loading} pagination={{ pageSize: 8, hideOnSinglePage: true, size: 'small' }}
+              rowClassName={(r) => (r.name === selected ? 'ant-table-row-selected' : '')} className="created-scripts"
+              onRow={(r) => ({ onClick: () => openExisting(String(r.name)), style: { cursor: 'pointer' } })}
+              columns={[
+                { title: 'Servicio', dataIndex: 'service', width: 140, render: (v: string) => <Tag color="cyan">{v}</Tag> },
+                { title: 'Evento', dataIndex: 'event', render: (v: string) => <span className="mono">{v || '(servicio)'}</span> },
+                { title: 'Etapa', dataIndex: 'stage', width: 100, render: (v: string) => <Tag color={STAGE_LABEL[v]?.color}>{STAGE_LABEL[v]?.text ?? v}</Tag> },
+                { title: 'Lenguaje', dataIndex: 'type', width: 140, render: (v: string) => typeLabel(v) },
+                { title: 'Activo', dataIndex: 'is_active', width: 90, render: (v: boolean) => (v ? <Badge status="success" text="Sí" /> : <Badge status="default" text="No" />) },
+              ]} />
+          ),
+      }]} />
       <GridRow gutter={16}>
         <Col xs={24} lg={8}>
           <Card size="small" title="Eventos" styles={{ body: { maxHeight: 'calc(100vh - 230px)', overflow: 'auto' } }} loading={events.loading}>
