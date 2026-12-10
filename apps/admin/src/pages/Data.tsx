@@ -1,5 +1,5 @@
-import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
-import { Button, Checkbox, Drawer, Empty, Form, Input, InputNumber, Popconfirm, Select, Space, Table, Typography } from 'antd';
+import { DeleteOutlined, EditOutlined, PlusOutlined, ReloadOutlined, TableOutlined } from '@ant-design/icons';
+import { Alert, Button, Checkbox, Drawer, Empty, Spin, Form, Input, InputNumber, Popconfirm, Select, Space, Table, Typography } from 'antd';
 import { useEffect, useState } from 'react';
 import { del, get, patch, post, resources, type Row } from '../api';
 import ServicePicker from '../components/ServicePicker';
@@ -27,6 +27,7 @@ export default function Data() {
   const [pageSize, setPageSize] = useState(25);
   const [filter, setFilter] = useState('');
   const [order, setOrder] = useState<string>();
+  const [tableSearch, setTableSearch] = useState('');
   const [editing, setEditing] = useState<Row | null | undefined>(undefined);
   const [form] = Form.useForm();
   const { run, busy } = useAction();
@@ -74,10 +75,28 @@ export default function Data() {
         </div>
         <Space wrap>
           <ServicePicker groups={['Database']} value={service} onChange={(n) => { setService(n); setTable(undefined); }} />
-          <Select showSearch placeholder="Tabla" style={{ width: 220 }} value={table} onChange={setTable} loading={tables.loading} options={(tables.data ?? []).map((t) => ({ value: t }))} />
+          <Select showSearch placeholder={tables.data ? `Tabla (${tables.data.length})` : 'Tabla'} style={{ width: 220 }} value={table} onChange={setTable} loading={tables.loading} options={(tables.data ?? []).map((t) => ({ value: t }))} />
         </Space>
       </div>
-      {!table ? <Empty description="Elige un servicio y una tabla" /> : (
+      {!service ? <Empty description="Elige un servicio de base de datos" /> : !table ? (
+        tables.loading ? <div style={{ textAlign: 'center', padding: 48 }}><Spin /></div>
+          : tables.error ? <Alert type="error" showIcon message={`No se pudieron leer las tablas de ${service}`} description={tables.error} />
+            : !(tables.data ?? []).length ? (
+              <Empty description={<>El servicio <b>{service}</b> no tiene tablas visibles. Revisa la base de datos y el esquema configurados en el servicio, y que el usuario tenga permisos sobre ellas.</>} />
+            ) : (
+              <div>
+                <Space style={{ marginBottom: 12 }}>
+                  <Input.Search allowClear placeholder="Buscar tabla" style={{ width: 280 }} onChange={(e) => setTableSearch(e.target.value)} />
+                  <Typography.Text type="secondary">{tables.data!.length} tablas en {service}. Elige una para ver sus registros.</Typography.Text>
+                </Space>
+                <div className="table-grid">
+                  {tables.data!.filter((t) => t.toLowerCase().includes(tableSearch.toLowerCase())).map((t) => (
+                    <Button key={t} className="table-chip" icon={<TableOutlined />} onClick={() => setTable(t)}>{t}</Button>
+                  ))}
+                </div>
+              </div>
+            )
+      ) : (
         <>
           <Space style={{ marginBottom: 12 }} wrap>
             <Input.Search allowClear placeholder="Filtro, por ejemplo: name like 'A%'" style={{ width: 360 }} onSearch={setFilter} enterButton="Filtrar" />
