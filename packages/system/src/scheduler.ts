@@ -31,6 +31,73 @@ export function isDue(frequency: unknown, minute: number): boolean {
   return minute % n === 0;
 }
 
+// ------------------------------------------------------------------------------- cron por días/hora
+
+const CRON_RANGES: [number, number][] = [[0, 59], [0, 23], [1, 31], [1, 12], [0, 7]];
+
+/** Campos de una expresión cron de 5 campos (minuto hora día-mes mes día-semana), o un error. */
+export function parseCron(expr: string): { sets: Set<number>[]; domAny: boolean; dowAny: boolean } {
+  const parts = expr.trim().split(/\s+/);
+  if (parts.length !== 5) throw new Error('The cron expression must have 5 fields: minute hour day month weekday.');
+  const sets = parts.map((field, i) => {
+    const [lo, hi] = CRON_RANGES[i];
+    const out = new Set<number>();
+    for (const item of field.split(',')) {
+      const m = /^(\*|(\d+)(?:-(\d+))?)(?:\/(\d+))?$/.exec(item);
+      if (!m) throw new Error(`Invalid cron field "${field}".`);
+      const step = m[4] ? Number(m[4]) : 1;
+      let a = lo, b = hi;
+      if (m[1] !== '*') { a = Number(m[2]); b = m[3] != null ? Number(m[3]) : m[4] ? hi : a; }
+      if (a < lo || b > hi || a > b || step < 1) throw new Error(`Invalid cron field "${field}".`);
+      for (let v = a; v <= b; v += step) out.add(i === 4 && v === 7 ? 0 : v);
+    }
+    return out;
+  });
+  return { sets, domAny: parts[2] === '*', dowAny: parts[4] === '*' };
+}
+
+export function isValidTimeZone(tz: string): boolean {
+  try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch { return false; }
+}
+
+/** Zona horaria por defecto de las tareas: OF_SCHEDULER_TIMEZONE, TZ o la del servidor. */
+export function defaultTimeZone(): string {
+  return process.env.OF_SCHEDULER_TIMEZONE || process.env.TZ || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+}
+
+const WEEKDAYS: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+/** Minuto, hora, día, mes y día de la semana de una fecha en una zona horaria. */
+export function zonedParts(now: Date, tz: string): { minute: number; hour: number; day: number; month: number; weekday: number } {
+  const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', minute: 'numeric', hour: 'numeric', day: 'numeric', month: 'numeric', weekday: 'short' });
+  const p = Object.fromEntries(f.formatToParts(now).map((x) => [x.type, x.value]));
+  return { minute: Number(p.minute), hour: Number(p.hour), day: Number(p.day), month: Number(p.month), weekday: WEEKDAYS[p.weekday] ?? 0 };
+}
+
+/** Si una expresión cron toca en este minuto, en la zona horaria dada (día-mes y día-semana se combinan con O, como cron). */
+export function cronMatches(expr: string, now: Date, tz: string): boolean {
+  const { sets, domAny, dowAny } = parseCron(expr);
+  const t = zonedParts(now, tz);
+  if (!sets[0].has(t.minute) || !sets[1].has(t.hour) || !sets[3].has(t.month)) return false;
+  const dom = sets[2].has(t.day), dow = sets[4].has(t.weekday);
+  if (domAny || dowAny) return dom && dow;
+  return dom || dow;
+}
+
+/** Si una tarea toca en este minuto: por cron (días y hora) si lo tiene, si no por frequency como DF. */
+export function taskIsDue(task: Row, now: Date): boolean {
+  const cron = typeof task.cron === 'string' ? task.cron.trim() : '';
+  if (cron) {
+    try { return cronMatches(cron, now, String(task.timezone || defaultTimeZone())); } catch { return false; }
+  }
+  return isDue(task.frequency ?? 5, now.getMinutes());
+}
+
+/** Intervalo para el candado: el de frequency, o 60 minutos para las tareas por días y hora. */
+function lockFrequency(task: Row): unknown {
+  return typeof task.cron === 'string' && task.cron.trim() ? 60 : task.frequency;
+}
+
 function toDate(v: unknown): Date | null {
   if (v == null || v === '') return null;
   if (v instanceof Date) return v;
@@ -59,8 +126,11 @@ export async function runStatus(db: Knex, task: Row): Promise<Row> {
   status.last_success = runRow(await base().whereNotNull('finished_at').where('status_code', '<', 300).first());
   status.last_failure = runRow(await base().whereNotNull('finished_at').where('status_code', '>=', 300).first());
   if (last && last.finished_at == null) {
-    let freq = task.frequency;
-    if (!('frequency' in task)) freq = (await db('scheduler_tasks').select('frequency').where('id', task.id as number).first())?.frequency;
+    let freq = lockFrequency(task);
+    if (!('frequency' in task) || !('cron' in task)) {
+      const cur = await db('scheduler_tasks').select('frequency', 'cron').where('id', task.id as number).first();
+      if (cur) freq = lockFrequency(cur as Row);
+    }
     const started = toDate(last.started_at);
     status.is_running = !!started && Date.now() - started.getTime() < overlapLockMinutes(freq) * 60_000;
   }
@@ -72,7 +142,7 @@ const READ_ONLY_RELATIONS = ['task_run_by_task_id', 'task_log_by_task_id'];
 
 export const schedulerTaskModel = new SystemModel({
   table: 'scheduler_tasks',
-  fillable: ['name', 'description', 'is_active', 'service_id', 'app_id', 'user_id', 'component', 'verb_mask', 'frequency', 'payload'],
+  fillable: ['name', 'description', 'is_active', 'service_id', 'app_id', 'user_id', 'component', 'verb_mask', 'frequency', 'payload', 'cron', 'timezone'],
   casts: { is_active: 'boolean', verb_mask: 'integer', service_id: 'integer', app_id: 'integer', user_id: 'integer' },
   required: { name: '', service_id: '' },
   appends: {
@@ -101,6 +171,12 @@ export const schedulerTaskModel = new SystemModel({
     if (rec.frequency != null && rec.frequency !== '' && !(Number.isInteger(Number(rec.frequency)) && Number(rec.frequency) >= 1)) {
       (errors.frequency ??= []).push('The frequency must be a whole number of minutes, 1 or more.');
     }
+    if (rec.cron != null && String(rec.cron).trim() !== '') {
+      try { parseCron(String(rec.cron)); } catch (e) { (errors.cron ??= []).push((e as Error).message); }
+    }
+    if (rec.timezone != null && rec.timezone !== '' && !isValidTimeZone(String(rec.timezone))) {
+      (errors.timezone ??= []).push('The timezone must be a valid IANA time zone, for example America/Lima.');
+    }
     if (rec.payload != null && rec.payload !== '' && typeof rec.payload === 'string') {
       try { JSON.parse(rec.payload); } catch { (errors.payload ??= []).push('The payload must be valid JSON.'); }
     }
@@ -110,7 +186,8 @@ export const schedulerTaskModel = new SystemModel({
     const out: Row = { ...rec };
     // El payload se guarda como texto JSON; se acepta también un objeto.
     if (out.payload != null && typeof out.payload === 'object') out.payload = JSON.stringify(out.payload);
-    for (const k of ['app_id', 'user_id', 'frequency']) if (out[k] === '') out[k] = null;
+    for (const k of ['app_id', 'user_id', 'frequency', 'cron', 'timezone']) if (out[k] === '') out[k] = null;
+    if (typeof out.cron === 'string') out.cron = out.cron.trim().replace(/\s+/g, ' ') || null;
     return out;
   },
 });
@@ -226,7 +303,7 @@ export async function runTask(platform: Platform, task: Row, running = new Set<n
   // Candado: hay una ejecución abierta dentro de la ventana (también cubre otros procesos con la misma BD).
   const open = await db('task_run').select('started_at').where('task_id', id).whereNull('finished_at').orderBy('id', 'desc').first();
   const started = toDate(open?.started_at);
-  if (started && Date.now() - started.getTime() < overlapLockMinutes(task.frequency) * 60_000) return null;
+  if (started && Date.now() - started.getTime() < overlapLockMinutes(lockFrequency(task)) * 60_000) return null;
   running.add(id);
   try {
     const runId = await startRun(db, id);
@@ -255,8 +332,7 @@ export function startScheduler(platform: Platform): SchedulerHandle {
       if (!(await platform.db.schema.hasTable('scheduler_tasks'))) return;
       tasks = (await platform.db('scheduler_tasks').where('is_active', true)) as Row[];
     } catch (e) { console.error(`scheduler: ${(e as Error).message}`); return; }
-    const minute = now.getMinutes();
-    await Promise.all(tasks.filter((t) => isDue(t.frequency ?? 5, minute)).map((t) => runTask(platform, t, running).catch((e) => {
+    await Promise.all(tasks.filter((t) => taskIsDue(t, now)).map((t) => runTask(platform, t, running).catch((e) => {
       console.error(`scheduler: la tarea "${t.name}" falló: ${(e as Error).message}`);
     })));
   };

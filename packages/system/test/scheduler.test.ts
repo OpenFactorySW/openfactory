@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Platform, getConfig, nowString } from '@openfactory/core';
 import { migrate, seed } from '@openfactory/core/migrations';
 import { registerSystem } from '../src/index.ts';
-import { KEEP_PER_TASK, OUTPUT_LIMIT, clipOutput, isDue, overlapLockMinutes, runStatus, runTask } from '../src/scheduler.ts';
+import { KEEP_PER_TASK, OUTPUT_LIMIT, clipOutput, cronMatches, isDue, overlapLockMinutes, parseCron, runStatus, runTask, taskIsDue } from '../src/scheduler.ts';
 
 describe('reglas del scheduler', () => {
   it('frecuencia como cron */N', () => {
@@ -24,6 +24,30 @@ describe('reglas del scheduler', () => {
   it('salida recortada a 16 KB sin NUL', () => {
     expect(Buffer.byteLength(clipOutput('ñ'.repeat(OUTPUT_LIMIT)))).toBeLessThanOrEqual(OUTPUT_LIMIT);
     expect(clipOutput('a\0b')).toBe('ab');
+  });
+});
+
+describe('programación por días y hora', () => {
+  // Lunes 14/12/2026 09:00 en Lima = 14:00 UTC.
+  const lunes9Lima = new Date('2026-12-14T14:00:00Z');
+  it('lunes y martes a las 9:00 en America/Lima', () => {
+    expect(cronMatches('0 9 * * 1,2', lunes9Lima, 'America/Lima')).toBe(true);
+    expect(cronMatches('0 9 * * 1,2', new Date('2026-12-15T14:00:00Z'), 'America/Lima')).toBe(true);
+    expect(cronMatches('0 9 * * 1,2', new Date('2026-12-16T14:00:00Z'), 'America/Lima')).toBe(false);
+    expect(cronMatches('0 9 * * 1,2', new Date('2026-12-14T09:00:00Z'), 'America/Lima')).toBe(false);
+    expect(cronMatches('0 9 * * 1,2', lunes9Lima, 'UTC')).toBe(false);
+    expect(cronMatches('30 8-17/3 * * 1-5', new Date('2026-12-14T16:30:00Z'), 'America/Lima')).toBe(true);
+    expect(cronMatches('0 0 * * 7', new Date('2026-12-13T05:00:00Z'), 'America/Lima')).toBe(true);
+  });
+  it('sin cron usa frequency, como DF', () => {
+    expect(taskIsDue({ frequency: 5, cron: null }, new Date('2026-12-14T14:10:00Z'))).toBe(true);
+    expect(taskIsDue({ frequency: 5, cron: '' }, new Date('2026-12-14T14:11:00Z'))).toBe(false);
+    expect(taskIsDue({ frequency: 1, cron: '0 9 * * 1', timezone: 'America/Lima' }, new Date('2026-12-14T14:01:00Z'))).toBe(false);
+  });
+  it('rechaza expresiones inválidas', () => {
+    expect(() => parseCron('0 9 * *')).toThrow();
+    expect(() => parseCron('61 9 * * 1')).toThrow();
+    expect(() => parseCron('0 9 * * lunes')).toThrow();
   });
 });
 

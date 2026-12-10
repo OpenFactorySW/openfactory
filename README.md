@@ -271,6 +271,11 @@ Copia del scheduler de las versiones nuevas de DreamFactory (paquete `df-schedul
   - `?related=task_run_by_task_id,task_log_by_task_id` devuelve el historial y el último error. El historial es de solo lectura: se ignora al escribir.
 - **Tablas:** `scheduler_tasks`, `task_log` y `task_run`, iguales a las de DF. Las crea la migración `20261210_0002_scheduler`, así que la base de sistema queda con 57 tablas.
 - **Frecuencia:** es la N de `*/N * * * *`. Con 60 o más corre una vez por hora, en el minuto 0.
+- **Días y hora (agregado de OpenFactory):** dos columnas opcionales, `cron` y `timezone` (migración `20261210_0003_scheduler_cron`).
+  - `cron` es una expresión de 5 campos, por ejemplo `0 9 * * 1,2` para lunes y martes a las 9:00.
+  - `timezone` es una zona IANA, por ejemplo `America/Lima`. Si falta, se usa `OF_SCHEDULER_TIMEZONE`, luego `TZ` y luego la del servidor.
+  - Con `cron` vacío la tarea usa `frequency`, igual que DF.
+  - En la admin, la programación puede ser "Cada N minutos", "Días y hora" (días de la semana y hora) o "Expresión cron".
 - **Cómo corre:** en DF hace falta un cron del sistema que ejecute `schedule:run` cada minuto. Aquí el servidor tiene su propio reloj, que despierta al inicio de cada minuto. Con varias instancias sobre la misma base, deja `OF_SCHEDULER_ENABLED=true` solo en una.
 - **Permisos:** la llamada de primer nivel no revisa permisos porque la programó un administrador.
   - Con `app_id`, la tarea corre con la sesión de esa app (su rol y sus lookups, `{app.api_key}` incluido). Con `user_id`, usa el rol de ese usuario en la app.
