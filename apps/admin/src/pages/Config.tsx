@@ -1,5 +1,5 @@
 import { ClearOutlined } from '@ant-design/icons';
-import { Button, Card, Checkbox, Col, Descriptions, Form, Input, InputNumber, List, Popconfirm, Row as GridRow, Select, Switch, Tabs, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Checkbox, Col, Descriptions, Form, Input, InputNumber, List, Popconfirm, Row as GridRow, Select, Space, Switch, Table, Tabs, Tag, Typography } from 'antd';
 import { del, get, resources, type Row } from '../api';
 import CodeEditor from '../components/CodeEditor';
 import CrudPage from '../components/CrudPage';
@@ -8,6 +8,36 @@ import { useAction, useLoad } from '../hooks';
 function flatten(o: unknown, prefix = ''): [string, string][] {
   if (o === null || typeof o !== 'object' || Array.isArray(o)) return [[prefix, Array.isArray(o) ? o.map((x) => (typeof x === 'object' ? JSON.stringify(x) : String(x))).join(', ') : String(o ?? '')]];
   return Object.entries(o as Row).flatMap(([k, v]) => flatten(v, prefix ? `${prefix}.${k}` : k));
+}
+
+const ENV_EXAMPLE: Record<string, string> = {
+  DF_NODEJS_PATH: '/opt/homebrew/bin/node', DF_PHP_PATH: '/opt/homebrew/bin/php', DF_PYTHON_PATH: '/opt/homebrew/bin/python3',
+  DF_GO_PATH: '/opt/homebrew/bin/go', DF_CARGO_PATH: '~/.cargo/bin/cargo',
+};
+
+/** Intérpretes y compiladores de los scripts: solo lectura; las rutas se cambian en el .env del servidor. */
+function ScriptEngines() {
+  const types = useLoad(() => get('system/script_type', { versions: true }).then(resources));
+  return (
+    <div>
+      <Alert type="info" showIcon style={{ marginBottom: 12 }}
+        title="Programas que usa el servidor para ejecutar cada lenguaje de scripts"
+        description={<>Por seguridad las rutas no se pueden cambiar desde aquí. Para usar otro ejecutable, agrega la variable indicada al <span className="mono">.env</span> con su ruta completa y reinicia el servidor. Si no hay variable, se busca en el PATH y en las carpetas comunes (Homebrew, ~/.cargo/bin, /usr/local/go/bin).</>} />
+      <Table size="small" rowKey="name" loading={types.loading} dataSource={types.data ?? []} pagination={false} className="script-engines"
+        columns={[
+          { title: 'Lenguaje', dataIndex: 'label', width: 130, render: (v: string) => <b>{v}</b> },
+          { title: 'Estado', key: 'ok', width: 130, render: (_: unknown, r: Row) => (r.version ? <Tag color="green">Instalado</Tag> : <Tag color="red">No encontrado</Tag>) },
+          { title: 'Versión', dataIndex: 'version', render: (v: string | null, r: Row) => (v ? <span className="mono">{v}</span> : <Typography.Text type="danger">{r.error}</Typography.Text>) },
+          { title: 'Ejecutable', dataIndex: 'command', width: 300, render: (v: string) => <Typography.Text className="mono" copyable={!!v}>{v}</Typography.Text> },
+          { title: 'Variable en .env', dataIndex: 'env', width: 260, render: (v: string | undefined, r: Row) => (v
+            ? <Space direction="vertical" size={0}>
+                <Typography.Text className="mono" copyable={{ text: `${v}=${ENV_EXAMPLE[v] ?? ''}` }}>{v}</Typography.Text>
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>{r.env_set ? 'definida en el .env' : 'no definida (detección automática)'}</Typography.Text>
+              </Space>
+            : <Typography.Text type="secondary">{r.name === 'v8js' ? 'integrado en el servidor' : ''}</Typography.Text>) },
+        ]} />
+    </div>
+  );
 }
 
 function SystemInfo() {
@@ -127,6 +157,7 @@ export default function Config() {
       <Typography.Title level={3} style={{ marginTop: 0 }}>Configuración</Typography.Title>
       <Tabs items={[
         { key: 'info', label: 'Sistema', children: <SystemInfo /> },
+        { key: 'scripts', label: 'Lenguajes de scripts', children: <ScriptEngines /> },
         { key: 'cache', label: 'Caché', children: <Cache /> },
         { key: 'cors', label: 'CORS', children: <Cors /> },
         { key: 'email', label: 'Plantillas de correo', children: <EmailTemplates /> },
