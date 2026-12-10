@@ -1,0 +1,13 @@
+{
+  "name": "@openfactory/ai",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
+    "@openfactory/core": "workspace:*",
+    "@openfactory/system": "workspace:*"
+  }
+}

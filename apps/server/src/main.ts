@@ -7,6 +7,7 @@ import { registerFiles, registerStorageRoutes } from '@openfactory/file';
 import { registerEmail } from '@openfactory/email';
 import { registerCache } from '@openfactory/cache';
 import { registerRemote } from '@openfactory/remote';
+import { registerAi } from '@openfactory/ai';
 import { registerOAuth } from '@openfactory/oauth';
 import { registerNoSql } from '@openfactory/nosql';
 import { registerLdap } from '@openfactory/ldap';
@@ -37,6 +38,7 @@ async function main(): Promise<void> {
   registerEmail(platform);
   registerCache(platform);
   registerRemote(platform);
+  registerAi(platform);
   registerOAuth(platform);
   registerNoSql(platform);
   registerLdap(platform);

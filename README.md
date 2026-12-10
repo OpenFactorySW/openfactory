@@ -319,6 +319,30 @@ Los textos fuente están en español dentro del código (`t('Guardar')`) y cada 
 `locales/en.ts`, traduce los valores y agrégalo a `LANGUAGES` y `LOADERS` en `apps/admin/src/i18n.ts`. Un texto que falte
 en un archivo se muestra en español. La API, los mensajes de error del servidor y los logs no se traducen.
 
+## Servicio de IA
+
+El tipo de servicio **AI Service** (`ai`, grupo AI) conecta OpenFactory con un modelo de IA. Proveedores:
+Anthropic Claude (SDK oficial `@anthropic-ai/sdk`), OpenAI (ChatGPT), Google Gemini, Mistral, Ollama local y
+cualquier API compatible con OpenAI (Groq, OpenRouter, vLLM, LM Studio, etc.). Se crea en **Servicios** y la
+configuración se guarda en `service.config` (sin tablas nuevas): proveedor, API key (cifrada con `APP_KEY` y
+mostrada como `**********`; guardar con ese valor conserva la clave), modelo, URL base (opcional, obligatoria para
+la API compatible), system prompt, máximo de tokens, temperatura, effort (solo Claude), si se permite elegir el
+modelo por petición y timeout.
+
+- `GET /api/v2/<servicio>/chat` devuelve el proveedor, el modelo y modelos sugeridos.
+- `POST /api/v2/<servicio>/chat` con `{ "messages": [{ "role": "user", "content": "..." }] }` o el atajo
+  `{ "prompt": "..." }`. Opcionales: `system` (se agrega al system prompt del servicio), `max_tokens` (no supera el
+  del servicio), `temperature`, `model` (solo si el servicio lo permite) y `stream`. Responde
+  `{ provider, model, content, stop_reason, usage: { input_tokens, output_tokens } }`.
+- Streaming: `"stream": true`, `?stream=true` o `Accept: text/event-stream` responde SSE con eventos
+  `{"type":"delta","text":"..."}` y al final `{"type":"done", ...}` con la respuesta completa (o `{"type":"error"}`).
+- Un error del proveedor responde 502 con el código del proveedor en `error.code` (un 401 del proveedor no se
+  confunde con la sesión de OpenFactory).
+- Claude: los modelos actuales no aceptan `temperature` (se ignora); se usa **Effort** (`low` a `max`). Para Opus
+  5.5, Sonnet 5.5 y Fable se activa el respaldo del lado del servidor ante un rechazo (`stop_reason: "refusal"`).
+- Acceso por roles con el componente `chat` (o `*`), eventos `<servicio>.chat.post` / `.get` para scripts
+  pre/post y documentación en API Docs.
+
 ## Log de la aplicación
 
 Como DreamFactory, OpenFactory escribe su log en `storage/logs/dreamfactory.log`, la carpeta que expone el servicio `logs`. Así se puede ver desde la API (`GET /api/v2/logs/dreamfactory.log`) o desde la pantalla Archivos de la admin.
@@ -361,6 +385,7 @@ packages/
   oauth/         servicios OAuth y login con proveedores externos
   nosql/         servicios NoSQL (MongoDB, GridFS, CouchDB, DynamoDB, Azure Table, DocumentDB, Cassandra, Couchbase)
   ldap/          login con LDAP y Active Directory
+  ai/            servicio de IA (Claude, OpenAI, Gemini, Mistral, Ollama, API compatible con OpenAI)
   package/       exportar e importar paquetes, import CSV y paquetes de app .dfpkg
   contract-tests/ comparación de respuestas contra DreamFactory PHP
 tools/           generadores
