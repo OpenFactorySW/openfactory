@@ -1,5 +1,5 @@
 import {
-  BadRequestException, BaseRestResource, checkPassword, InternalServerErrorException, NotFoundException, NotImplementedException, ServiceTypeGroups, ServiceUnavailableException, UnauthorizedException,
+  BadRequestException, BaseRestResource, RestException, checkPassword, InternalServerErrorException, NotFoundException, NotImplementedException, ServiceTypeGroups, ServiceUnavailableException, UnauthorizedException,
   getAppIdByApiKey, hashPassword, nowString, setSessionData, toBool, verifyCredentials,
   type HandlerContext, type Row, type SessionContext,
 } from '@openfactory/core';
@@ -21,6 +21,35 @@ export async function login(
   if (!user) return false;
   await startSession(ctx, user.id, user.email, remember, appId);
   return true;
+}
+
+/**
+ * Límite de intentos fallidos de login por cuenta (no existe en DreamFactory 2.14).
+ * OF_LOGIN_MAX_ATTEMPTS fallos dentro de OF_LOGIN_LOCK_MINUTES bloquean esa cuenta hasta que pase la ventana.
+ * OF_LOGIN_MAX_ATTEMPTS=0 lo desactiva. Se guarda en memoria del proceso.
+ */
+const failures = new Map<string, { count: number; first: number }>();
+function throttleConfig() {
+  const max = Number.parseInt(process.env.OF_LOGIN_MAX_ATTEMPTS ?? '10', 10);
+  const minutes = Number.parseInt(process.env.OF_LOGIN_LOCK_MINUTES ?? '15', 10);
+  return { max: Number.isFinite(max) ? max : 10, windowMs: (Number.isFinite(minutes) && minutes > 0 ? minutes : 15) * 60_000 };
+}
+export function assertLoginAllowed(key: string): void {
+  const { max, windowMs } = throttleConfig();
+  if (max <= 0) return;
+  const f = failures.get(key);
+  if (!f) return;
+  if (Date.now() - f.first > windowMs) { failures.delete(key); return; }
+  if (f.count >= max) throw new RestException('Too many failed login attempts. Try again later.', 429);
+}
+export function recordLoginResult(key: string, ok: boolean): void {
+  if (ok) { failures.delete(key); return; }
+  const { max, windowMs } = throttleConfig();
+  if (max <= 0) return;
+  const now = Date.now();
+  const f = failures.get(key);
+  if (!f || now - f.first > windowMs) failures.set(key, { count: 1, first: now }); else f.count++;
+  if (failures.size > 50_000) for (const [k, v] of failures) if (now - v.first > windowMs) failures.delete(k);
 }
 
 /** Servicio AD/LDAP con login por usuario y contraseña (lo implementa @openfactory/ldap). */
@@ -129,7 +158,11 @@ export class UserSessionResource extends BaseRestResource {
     const payload = this.getPayload<Row>();
     const cred = loginCredentials(this.ctx, payload, this.isSysAdminLogin);
     const appId = await getAppIdByApiKey(this.ctx.db, this.ctx.session.apiKey);
-    if (await login(this.ctx, cred, toBool(payload.remember_me), appId)) return this.ctx.session.publicInfo(this.ctx.platform.host);
+    const key = `${this.isSysAdminLogin ? 'admin' : 'user'}:${String(cred.email ?? cred.username ?? '').toLowerCase()}`;
+    assertLoginAllowed(key);
+    const ok = await login(this.ctx, cred, toBool(payload.remember_me), appId);
+    recordLoginResult(key, ok);
+    if (ok) return this.ctx.session.publicInfo(this.ctx.platform.host);
     throw new UnauthorizedException('Invalid credentials supplied.');
   }
 
