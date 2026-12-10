@@ -181,6 +181,7 @@ export class AiService extends BaseRestService {
     const input = {
       action, event: str(body.event) || null, type: str(body.type) || 'nodejs', code: str(body.code),
       prompt: str(body.prompt).trim(), error: str(body.error).trim() || null, locale: str(body.locale) || null,
+      allTables: toBool(body.include_schema ?? false),
     };
     if (action === 'generate' && !input.prompt) throw new BadRequestException('Describe what the script must do in "prompt".');
     if (action !== 'generate' && !input.code.trim()) throw new BadRequestException('There is no script to fix or explain.');

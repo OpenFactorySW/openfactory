@@ -424,6 +424,8 @@ const dict: Record<string, string> = {
   "Izquierda: script actual. Derecha: propuesta de la IA (puedes editarla antes de aceptar).": "Esquerda: script atual. Direita: proposta da IA (você pode editá-la antes de aceitar).",
   "Aceptar cambios": "Aceitar alterações",
   "Descartar": "Descartar",
+  "Además de esta tabla y sus relacionadas, manda la estructura de todas las tablas del servicio (más lento y usa más tokens).": "Além desta tabela e das relacionadas, envia a estrutura de todas as tabelas do serviço (mais lento e usa mais tokens).",
+  "Incluir todo el esquema": "Incluir todo o esquema",
 };
 
 export default dict;

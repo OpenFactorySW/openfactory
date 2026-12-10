@@ -243,6 +243,10 @@
                   },
                   "stream": {
                     "type": "boolean"
+                  },
+                  "include_schema": {
+                    "type": "boolean",
+                    "description": "Also send the structure of every table in the database service (table events only)."
                   }
                 }
               },

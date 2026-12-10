@@ -1,5 +1,5 @@
 import { BugOutlined, CheckOutlined, CloseOutlined, PlusOutlined, QuestionCircleOutlined, RobotOutlined, SettingOutlined, StopOutlined, ThunderboltOutlined } from '@ant-design/icons';
-import { Alert, App, Button, Card, Form, Input, Modal, Select, Skeleton, Space, Spin, Tooltip, Typography } from 'antd';
+import { Alert, App, Button, Card, Form, Input, Modal, Select, Skeleton, Space, Spin, Switch, Tooltip, Typography } from 'antd';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { api, get, patch, post, type Row } from '../api';
 import { scriptLanguage } from './CodeEditor';
@@ -104,6 +104,9 @@ export default function ScriptAssistant({ event, type, code, error, onAccept }: 
   const services = useLoad(() => servicesByGroup('AI'));
   const [svc, setSvc] = useState<string | undefined>(() => localStorage.getItem(STORE_KEY) ?? undefined);
   const [prompt, setPrompt] = useState('');
+  const [allSchema, setAllSchema] = useState(false);
+  /** Eventos de tablas de una base de datos: db._table.x..., db._schema.x... */
+  const isTableEvent = /^[^.]+\._(table|schema)(\.|$)/.test(event);
   const [running, setRunning] = useState<Action | null>(null);
   const [live, setLive] = useState('');
   const [result, setResult] = useState<Result | null>(null);
@@ -132,7 +135,7 @@ export default function ScriptAssistant({ event, type, code, error, onAccept }: 
     try {
       const res = await api<Response>(`${svc}/script`, {
         method: 'POST', raw: true, signal: ctrl.signal, headers: { Accept: 'text/event-stream' },
-        body: { action, event, type, code, prompt, error: action === 'fix' ? error : null, locale: currentLanguage(), stream: true },
+        body: { action, event, type, code, prompt, error: action === 'fix' ? error : null, locale: currentLanguage(), include_schema: isTableEvent && allSchema, stream: true },
       });
       const done = await readStream(res, (txt) => setLive((l) => l + txt));
       if (done.stop_reason === 'max_tokens' || done.stop_reason === 'length' || done.stop_reason === 'MAX_TOKENS') message.warning(t("La respuesta se cortó por el máximo de tokens del servicio de IA."), 6);
@@ -185,6 +188,14 @@ export default function ScriptAssistant({ event, type, code, error, onAccept }: 
             </Tooltip>
             <Button icon={<QuestionCircleOutlined />} disabled={!svc || !!running || !code.trim()} loading={running === 'explain'} onClick={() => ask('explain')}>{t("Explicar")}</Button>
             {running && <Button danger icon={<StopOutlined />} onClick={stop}>{t("Detener")}</Button>}
+            {isTableEvent && (
+              <Tooltip title={t("Además de esta tabla y sus relacionadas, manda la estructura de todas las tablas del servicio (más lento y usa más tokens).")}>
+                <Space size={6} className="ai-all-schema">
+                  <Switch size="small" checked={allSchema} onChange={setAllSchema} aria-label={t("Incluir todo el esquema")} />
+                  <Typography.Text>{t("Incluir todo el esquema")}</Typography.Text>
+                </Space>
+              </Tooltip>
+            )}
           </Space>
         </>
       )}
