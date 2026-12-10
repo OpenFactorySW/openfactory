@@ -58,7 +58,7 @@ export function registerStatic(app: FastifyInstance): (req: unknown, reply: unkn
   };
   // Nueva app (SPA): archivos de apps/admin/dist; cualquier otra ruta sin extensión devuelve index.html.
   const adminRoot = normalize(ADMIN_DIR);
-  const serveAdmin = async (req: { url: string }, reply: { status(n: number): unknown; type(t: string): unknown; send(b: unknown): unknown; header(k: string, v: string): unknown }) => {
+  const serveAdmin = async (req: { url: string; headers: Record<string, string | string[] | undefined> }, reply: { status(n: number): unknown; type(t: string): unknown; send(b: unknown): unknown; header(k: string, v: string): unknown }) => {
     const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/(admin|launchpad)\/?/, '');
     let file = normalize(join(adminRoot, rel));
     if (!file.startsWith(adminRoot.endsWith(sep) ? adminRoot : adminRoot + sep) && file !== adminRoot) { reply.status(404); return reply.send('Not Found'); }
@@ -71,6 +71,15 @@ export function registerStatic(app: FastifyInstance): (req: unknown, reply: unkn
     reply.header('Cache-Control', rel.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache');
     for (const [k, v] of Object.entries(ADMIN_SECURITY_HEADERS)) reply.header(k, v);
     reply.type(TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream');
+    // Versiones comprimidas generadas en el build (.br / .gz), si el navegador las acepta.
+    const accept = String(req.headers['accept-encoding'] ?? '');
+    reply.header('Vary', 'Accept-Encoding');
+    for (const [enc, ext] of [['br', '.br'], ['gzip', '.gz']] as const) {
+      if (new RegExp(`\\b${enc}\\b`).test(accept) && existsSync(file + ext)) {
+        reply.header('Content-Encoding', enc);
+        return reply.send(createReadStream(file + ext));
+      }
+    }
     return reply.send(createReadStream(file));
   };
   app.get('/admin', async (_req, reply) => reply.redirect(NEW_ADMIN_URL));
