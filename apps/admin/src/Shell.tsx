@@ -56,6 +56,7 @@ export default function Shell() {
         <Layout.Header style={{ background: '#fff', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', padding: '0 24px', borderBottom: '1px solid #f0f0f0' }}>
           <Dropdown menu={{ items: [
             { key: 'profile', icon: <UserOutlined />, label: 'Mi perfil', onClick: () => nav('/profile') },
+            { key: 'launchpad', icon: <AppstoreOutlined />, label: 'Abrir launchpad', onClick: () => window.open('/launchpad', '_blank') },
             { key: 'logout', icon: <LogoutOutlined />, label: 'Cerrar sesión', onClick: logout },
           ] }}>
             <span style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
