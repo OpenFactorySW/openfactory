@@ -54,6 +54,7 @@ export interface RequestOptions {
   body?: unknown;
   raw?: boolean;
   headers?: Record<string, string>;
+  signal?: AbortSignal;
 }
 
 export function apiUrl(path: string, query?: RequestOptions['query']): string {
@@ -69,7 +70,7 @@ export async function api<T = any>(path: string, opts: RequestOptions = {}): Pro
   let body: BodyInit | undefined;
   if (opts.body instanceof FormData || opts.body instanceof Blob) body = opts.body;
   else if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(opts.body); }
-  const res = await fetch(apiUrl(path, opts.query), { method: opts.method ?? 'GET', headers, body });
+  const res = await fetch(apiUrl(path, opts.query), { method: opts.method ?? 'GET', headers, body, signal: opts.signal });
   if (opts.raw && res.ok) return res as unknown as T;
   const text = await res.text();
   let data: any = text;
