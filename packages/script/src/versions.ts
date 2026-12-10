@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { programFor, withProgramDir } from './engines/programs.ts';
 
 /** Comando que usa cada tipo de script y cómo pedirle su versión. */
 const PROGRAMS: Record<string, { env: string; command: string; args: string[] }> = {
@@ -12,7 +13,7 @@ const PROGRAMS: Record<string, { env: string; command: string; args: string[] }>
 
 function run(command: string, args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile(command, args, { timeout: 10_000, env: { ...process.env, GOTOOLCHAIN: 'local' } }, (err, stdout, stderr) => {
+    execFile(command, args, { timeout: 10_000, env: withProgramDir(command, { ...process.env, GOTOOLCHAIN: 'local' }) }, (err, stdout, stderr) => {
       if (err) reject(err); else resolve(`${stdout}${stderr}`.trim().split('\n')[0] ?? '');
     });
   });
@@ -27,10 +28,10 @@ export function scriptVersions(): Promise<Versions> {
   const data = (async () => {
     const out: Versions = { v8js: { command: 'node (integrado)', version: process.version } };
     await Promise.all(Object.entries(PROGRAMS).map(async ([type, p]) => {
-      const command = process.env[p.env] || p.command;
+      const command = programFor(p.env, p.command);
       try { out[type] = { command, version: await run(command, p.args) }; } catch (e) {
         const code = (e as NodeJS.ErrnoException).code;
-        out[type] = { command, version: null, error: code === 'ENOENT' ? 'No está instalado o no está en el PATH' : (e as Error).message.split('\n')[0] };
+        out[type] = { command, version: null, error: code === 'ENOENT' ? `No se encontró "${command}" en el PATH ni en las carpetas comunes. Instálalo o indica la ruta con ${p.env}.` : (e as Error).message.split('\n')[0] };
       }
     }));
     return out;
