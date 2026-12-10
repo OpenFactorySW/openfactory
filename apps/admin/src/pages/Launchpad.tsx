@@ -2,6 +2,7 @@ import { AppstoreOutlined, ArrowLeftOutlined, ExportOutlined, FullscreenExitOutl
 import { Alert, App as AntApp, Avatar, Button, Card, Col, Empty, Form, Input, Layout, Result, Row as GridRow, Space, Spin, Tabs, Tooltip, Typography } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
 import { errorMessage, type Row } from '../api';
+import { t } from '../i18n';
 
 /**
  * Launchpad: la portada para usuarios finales (como el launchpad de DreamFactory).
@@ -48,43 +49,43 @@ function Login({ env, onLogin }: { env: Row; onLogin: (s: LpSession) => void }) 
     setBusy(true); setError(undefined);
     try {
       const r = await call('user/register?login=true', { method: 'POST', body: v });
-      if (r?.session_token) onLogin(r); else { message.success('Cuenta creada. Revisa tu correo para confirmarla.'); setTab('login'); }
+      if (r?.session_token) onLogin(r); else { message.success(t("Cuenta creada. Revisa tu correo para confirmarla.")); setTab('login'); }
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
   const reset = async (v: Row) => {
     setBusy(true); setError(undefined);
-    try { await call('user/password?reset=true', { method: 'POST', body: v }); message.success('Te enviamos un correo para restablecer la contraseña.'); setTab('login'); }
+    try { await call('user/password?reset=true', { method: 'POST', body: v }); message.success(t("Te enviamos un correo para restablecer la contraseña.")); setTab('login'); }
     catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
 
   const items = [
-    { key: 'login', label: 'Entrar', children: (
+    { key: 'login', label: t("Entrar"), children: (
       <Form layout="vertical" onFinish={login} requiredMark={false}>
-        <Form.Item name="email" label="Correo" rules={[{ required: true }]}><Input autoComplete="username" autoFocus /></Form.Item>
-        <Form.Item name="password" label="Contraseña" rules={[{ required: true }]}><Input.Password autoComplete="current-password" /></Form.Item>
-        <Button type="primary" htmlType="submit" block loading={busy}>Entrar</Button>
-        <Button type="link" block onClick={() => setTab('reset')} style={{ marginTop: 8 }}>¿Olvidaste tu contraseña?</Button>
+        <Form.Item name="email" label={t("Correo")} rules={[{ required: true }]}><Input autoComplete="username" autoFocus /></Form.Item>
+        <Form.Item name="password" label={t("Contraseña")} rules={[{ required: true }]}><Input.Password autoComplete="current-password" /></Form.Item>
+        <Button type="primary" htmlType="submit" block loading={busy}>{t("Entrar")}</Button>
+        <Button type="link" block onClick={() => setTab('reset')} style={{ marginTop: 8 }}>{t("¿Olvidaste tu contraseña?")}</Button>
       </Form>
     ) },
-    ...(allowRegister ? [{ key: 'register', label: 'Crear cuenta', children: (
+    ...(allowRegister ? [{ key: 'register', label: t("Crear cuenta"), children: (
       <Form layout="vertical" onFinish={register} requiredMark={false}>
-        <Form.Item name="email" label="Correo" rules={[{ required: true, type: 'email' }]}><Input autoComplete="email" /></Form.Item>
+        <Form.Item name="email" label={t("Correo")} rules={[{ required: true, type: 'email' }]}><Input autoComplete="email" /></Form.Item>
         <GridRow gutter={12}>
-          <Col span={12}><Form.Item name="first_name" label="Nombre"><Input /></Form.Item></Col>
-          <Col span={12}><Form.Item name="last_name" label="Apellido"><Input /></Form.Item></Col>
+          <Col span={12}><Form.Item name="first_name" label={t("Nombre")}><Input /></Form.Item></Col>
+          <Col span={12}><Form.Item name="last_name" label={t("Apellido")}><Input /></Form.Item></Col>
         </GridRow>
-        <Form.Item name="password" label="Contraseña" rules={[{ required: true, min: 6 }]}><Input.Password autoComplete="new-password" /></Form.Item>
-        <Form.Item name="password_confirmation" label="Repite la contraseña" dependencies={['password']}
-          rules={[{ required: true }, ({ getFieldValue }) => ({ validator: (_r, v) => (v === getFieldValue('password') ? Promise.resolve() : Promise.reject(new Error('No coincide'))) })]}>
+        <Form.Item name="password" label={t("Contraseña")} rules={[{ required: true, min: 6 }]}><Input.Password autoComplete="new-password" /></Form.Item>
+        <Form.Item name="password_confirmation" label={t("Repite la contraseña")} dependencies={['password']}
+          rules={[{ required: true }, ({ getFieldValue }) => ({ validator: (_r, v) => (v === getFieldValue('password') ? Promise.resolve() : Promise.reject(new Error(t("No coincide")))) })]}>
           <Input.Password autoComplete="new-password" />
         </Form.Item>
-        <Button type="primary" htmlType="submit" block loading={busy}>Crear cuenta</Button>
+        <Button type="primary" htmlType="submit" block loading={busy}>{t("Crear cuenta")}</Button>
       </Form>
     ) }] : []),
-    { key: 'reset', label: 'Recuperar', children: (
+    { key: 'reset', label: t("Recuperar"), children: (
       <Form layout="vertical" onFinish={reset} requiredMark={false}>
-        <Form.Item name="email" label="Correo" rules={[{ required: true, type: 'email' }]}><Input autoComplete="email" /></Form.Item>
-        <Button type="primary" htmlType="submit" block loading={busy}>Enviar correo</Button>
+        <Form.Item name="email" label={t("Correo")} rules={[{ required: true, type: 'email' }]}><Input autoComplete="email" /></Form.Item>
+        <Button type="primary" htmlType="submit" block loading={busy}>{t("Enviar correo")}</Button>
       </Form>
     ) },
   ];
@@ -95,7 +96,7 @@ function Login({ env, onLogin }: { env: Row; onLogin: (s: LpSession) => void }) 
           <img src="/admin/logo.svg" width={36} height={36} alt="" />
           <Typography.Title level={3} style={{ margin: 0 }}>OpenFactory</Typography.Title>
         </Space>
-        <Typography.Paragraph type="secondary">Entra para ver tus aplicaciones.</Typography.Paragraph>
+        <Typography.Paragraph type="secondary">{t("Entra para ver tus aplicaciones.")}</Typography.Paragraph>
         {error && <Alert type="error" title={error} style={{ marginBottom: 16 }} showIcon />}
         <Tabs activeKey={tab} onChange={setTab} items={items} />
       </Card>
@@ -109,11 +110,11 @@ function AppFrame({ app, onBack }: { app: LpApp; onBack: () => void }) {
     <div className={full ? 'lp-frame lp-frame-full' : 'lp-frame'}>
       {!full && (
         <div className="lp-frame-bar">
-          <Button type="text" icon={<ArrowLeftOutlined />} onClick={onBack}>Apps</Button>
+          <Button type="text" icon={<ArrowLeftOutlined />} onClick={onBack}>{t("Apps")}</Button>
           <Typography.Text strong>{app.name}</Typography.Text>
           <span style={{ flex: 1 }} />
-          {app.allow_fullscreen_toggle !== false && <Tooltip title="Pantalla completa"><Button type="text" icon={<FullscreenOutlined />} onClick={() => setFull(true)} /></Tooltip>}
-          <Tooltip title="Abrir en otra pestaña"><Button type="text" icon={<ExportOutlined />} href={app.url ?? undefined} target="_blank" /></Tooltip>
+          {app.allow_fullscreen_toggle !== false && <Tooltip title={t("Pantalla completa")}><Button type="text" icon={<FullscreenOutlined />} onClick={() => setFull(true)} /></Tooltip>}
+          <Tooltip title={t("Abrir en otra pestaña")}><Button type="text" icon={<ExportOutlined />} href={app.url ?? undefined} target="_blank" /></Tooltip>
         </div>
       )}
       {full && <Button className="lp-exit-full" shape="circle" icon={<FullscreenExitOutlined />} onClick={() => setFull(false)} />}
@@ -138,7 +139,7 @@ export default function Launchpad() {
 
   useEffect(() => { document.title = 'OpenFactory · Apps'; }, []);
 
-  if (!env) return error ? <Result status="error" title="No se pudo contactar el servidor" subTitle={error} /> : <div className="login-wrap"><Spin size="large" /></div>;
+  if (!env) return error ? <Result status="error" title={t("No se pudo contactar el servidor")} subTitle={error} /> : <div className="login-wrap"><Spin size="large" /></div>;
   if (!session) return <Login env={env} onLogin={save} />;
 
   const apps = (env.apps ?? []) as LpApp[];
@@ -154,16 +155,16 @@ export default function Launchpad() {
       <Layout.Header className="lp-header">
         <Space><img src="/admin/logo.svg" width={28} height={28} alt="" /><Typography.Text strong style={{ fontSize: 17 }}>OpenFactory</Typography.Text></Space>
         <Space>
-          {session.is_sys_admin && <Button href="/admin/">Administración</Button>}
+          {session.is_sys_admin && <Button href="/admin/">{t("Administración")}</Button>}
           <Avatar style={{ background: '#0f766e' }}>{(session.name ?? session.email ?? '?').slice(0, 1).toUpperCase()}</Avatar>
           <Typography.Text>{session.name ?? session.email}</Typography.Text>
-          <Tooltip title="Salir"><Button type="text" icon={<LogoutOutlined />} onClick={logout} /></Tooltip>
+          <Tooltip title={t("Salir")}><Button type="text" icon={<LogoutOutlined />} onClick={logout} /></Tooltip>
         </Space>
       </Layout.Header>
       <Layout.Content style={{ padding: 32, maxWidth: 1200, width: '100%', margin: '0 auto' }}>
-        <Typography.Title level={3}>Tus aplicaciones</Typography.Title>
+        <Typography.Title level={3}>{t("Tus aplicaciones")}</Typography.Title>
         {error && <Alert type="error" title={error} style={{ marginBottom: 16 }} />}
-        {apps.length === 0 ? <Card><Empty description="Tu rol todavía no tiene aplicaciones asignadas." /></Card> : (
+        {apps.length === 0 ? <Card><Empty description={t("Tu rol todavía no tiene aplicaciones asignadas.")} /></Card> : (
           <GridRow gutter={[16, 16]}>
             {apps.map((a) => (
               <Col key={a.id} xs={24} sm={12} md={8} lg={6}>
@@ -171,8 +172,8 @@ export default function Launchpad() {
                   <Space align="start">
                     <Avatar shape="square" size={44} style={{ background: '#ccfbf1', color: '#0f766e' }} icon={<AppstoreOutlined />} />
                     <div>
-                      <Typography.Text strong>{a.name}</Typography.Text>{a.is_default && <Typography.Text type="secondary"> · predeterminada</Typography.Text>}
-                      <Typography.Paragraph type="secondary" ellipsis={{ rows: 2 }} style={{ margin: 0 }}>{a.description || (a.url ? a.url : 'Sin URL de inicio')}</Typography.Paragraph>
+                      <Typography.Text strong>{a.name}</Typography.Text>{a.is_default && <Typography.Text type="secondary">{' '}{t("· predeterminada")}</Typography.Text>}
+                      <Typography.Paragraph type="secondary" ellipsis={{ rows: 2 }} style={{ margin: 0 }}>{a.description || (a.url ? a.url : t("Sin URL de inicio"))}</Typography.Paragraph>
                     </div>
                   </Space>
                 </Card>

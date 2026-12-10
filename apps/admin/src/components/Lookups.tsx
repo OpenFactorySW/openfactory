@@ -1,5 +1,6 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Checkbox, Form, Input, Space } from 'antd';
+import { t } from '../i18n';
 
 /** Editor de claves de búsqueda (lookups) dentro de un formulario: name, value, private. */
 export default function Lookups({ name }: { name: string }) {
@@ -9,13 +10,13 @@ export default function Lookups({ name }: { name: string }) {
         <div>
           {fields.map((f) => (
             <Space key={f.key} align="baseline" style={{ display: 'flex', marginBottom: 4 }}>
-              <Form.Item name={[f.name, 'name']} rules={[{ required: true, message: 'Nombre' }]} style={{ marginBottom: 0 }}><Input placeholder="Nombre" /></Form.Item>
-              <Form.Item name={[f.name, 'value']} style={{ marginBottom: 0 }}><Input placeholder="Valor" /></Form.Item>
-              <Form.Item name={[f.name, 'private']} valuePropName="checked" style={{ marginBottom: 0 }}><Checkbox>Privada</Checkbox></Form.Item>
-              <Button type="text" danger icon={<DeleteOutlined />} onClick={() => remove(f.name)} aria-label="Quitar" />
+              <Form.Item name={[f.name, 'name']} rules={[{ required: true, message: t("Nombre") }]} style={{ marginBottom: 0 }}><Input placeholder={t("Nombre")} /></Form.Item>
+              <Form.Item name={[f.name, 'value']} style={{ marginBottom: 0 }}><Input placeholder={t("Valor")} /></Form.Item>
+              <Form.Item name={[f.name, 'private']} valuePropName="checked" style={{ marginBottom: 0 }}><Checkbox>{t("Privada")}</Checkbox></Form.Item>
+              <Button type="text" danger icon={<DeleteOutlined />} onClick={() => remove(f.name)} aria-label={t("Quitar")} />
             </Space>
           ))}
-          <Button size="small" icon={<PlusOutlined />} onClick={() => add({ private: false })}>Agregar clave</Button>
+          <Button size="small" icon={<PlusOutlined />} onClick={() => add({ private: false })}>{t("Agregar clave")}</Button>
         </div>
       )}
     </Form.List>

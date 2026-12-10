@@ -18,6 +18,8 @@ const env = {
   PORT: String(PORT), HOST: '127.0.0.1',
   APP_KEY: 'base64:' + randomBytes(32).toString('base64'),
   DB_CONNECTION: 'sqlite', DB_DATABASE: join(dir, 'system.sqlite'),
+  // Las pruebas buscan los textos en español.
+  OF_DEFAULT_LOCALE: 'es',
   DF_SQLITE_STORAGE: join(dir, 'databases'), DF_MANAGED_STORAGE_PATH: join(dir, 'storage'),
 };
 const tsx = join(root, 'node_modules', '.bin', 'tsx');

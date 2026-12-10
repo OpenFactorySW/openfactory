@@ -6,6 +6,7 @@ import { del, get, post, resources, type Row } from '../api';
 import CodeEditor, { scriptLanguage } from '../components/CodeEditor';
 import { servicesByGroup } from '../data';
 import { useAction, useLoad } from '../hooks';
+import { t as tr } from '../i18n';
 
 const STAGES = ['pre_process', 'post_process', 'queued'];
 const TEMPLATES: Record<string, string> = {
@@ -56,7 +57,7 @@ function describeScript(name: string): { service: string; event: string; stage: 
 }
 
 const STAGE_LABEL: Record<string, { text: string; color: string }> = {
-  pre_process: { text: 'antes', color: 'blue' }, post_process: { text: 'después', color: 'purple' }, queued: { text: 'en cola', color: 'orange' }, evento: { text: 'evento', color: 'default' },
+  pre_process: { text: tr('antes'), color: 'blue' }, post_process: { text: tr("después"), color: 'purple' }, queued: { text: tr("en cola"), color: 'orange' }, evento: { text: tr('evento'), color: 'default' },
 };
 
 /** Ruta del árbol a la que pertenece un script, para desplegarla al abrirlo. */
@@ -129,19 +130,19 @@ export default function Scripts() {
         if (COMPILED.has(v.type) && /compilation error/i.test((e as Error).message)) setCompileError((e as Error).message);
         throw e;
       }
-    }, COMPILED.has(v.type) ? 'Script compilado y guardado' : 'Script guardado');
+    }, COMPILED.has(v.type) ? tr("Script compilado y guardado") : tr("Script guardado"));
     if (ok) { setIsNew(false); scripts.reload(); }
   };
   const remove = async () => {
-    if (await run(() => del(`system/event_script/${encodeURIComponent(selected!)}`), 'Script borrado')) { setSelected(null); setCurrent(null); scripts.reload(); }
+    if (await run(() => del(`system/event_script/${encodeURIComponent(selected!)}`), tr("Script borrado"))) { setSelected(null); setCurrent(null); scripts.reload(); }
   };
 
   return (
     <div>
       <div className="page-head">
         <div>
-          <Typography.Title level={3} style={{ margin: 0 }}>Scripts</Typography.Title>
-          <Typography.Text type="secondary">Scripts que corren antes o después de cada llamada a la API, o en cola.</Typography.Text>
+          <Typography.Title level={3} style={{ margin: 0 }}>{tr("Scripts")}</Typography.Title>
+          <Typography.Text type="secondary">{tr("Scripts que corren antes o después de cada llamada a la API, o en cola.")}</Typography.Text>
         </div>
         <Space>
           <Select showSearch style={{ width: 200 }} value={service} onChange={(s) => { setService(s); setParams({}); setExpanded([]); }}
@@ -154,26 +155,26 @@ export default function Scripts() {
       </div>
       <Collapse size="small" style={{ marginBottom: 16, background: '#fff' }} defaultActiveKey={['created']} items={[{
         key: 'created',
-        label: <Space>Scripts creados <Tag>{scripts.data?.length ?? 0}</Tag></Space>,
-        extra: <Input.Search allowClear size="small" placeholder="Buscar script" style={{ width: 220 }} onClick={(e) => e.stopPropagation()} onChange={(e) => setScriptSearch(e.target.value)} />,
+        label: <Space>{tr("Scripts creados")}{' '}<Tag>{scripts.data?.length ?? 0}</Tag></Space>,
+        extra: <Input.Search allowClear size="small" placeholder={tr("Buscar script")} style={{ width: 220 }} onClick={(e) => e.stopPropagation()} onChange={(e) => setScriptSearch(e.target.value)} />,
         children: !(scripts.data ?? []).length
-          ? <Typography.Text type="secondary">Todavía no hay scripts. Elige un evento en el árbol para crear uno.</Typography.Text>
+          ? <Typography.Text type="secondary">{tr("Todavía no hay scripts. Elige un evento en el árbol para crear uno.")}</Typography.Text>
           : (
             <Table size="small" rowKey="name" dataSource={created} loading={scripts.loading} pagination={{ pageSize: 8, hideOnSinglePage: true, size: 'small' }}
               rowClassName={(r) => (r.name === selected ? 'ant-table-row-selected' : '')} className="created-scripts"
               onRow={(r) => ({ onClick: () => openExisting(String(r.name)), style: { cursor: 'pointer' } })}
               columns={[
-                { title: 'Servicio', dataIndex: 'service', width: 140, render: (v: string) => <Tag color="cyan">{v}</Tag> },
-                { title: 'Evento', dataIndex: 'event', render: (v: string) => <span className="mono">{v || '(servicio)'}</span> },
-                { title: 'Etapa', dataIndex: 'stage', width: 100, render: (v: string) => <Tag color={STAGE_LABEL[v]?.color}>{STAGE_LABEL[v]?.text ?? v}</Tag> },
-                { title: 'Lenguaje', dataIndex: 'type', width: 140, render: (v: string) => typeLabel(v) },
-                { title: 'Activo', dataIndex: 'is_active', width: 90, render: (v: boolean) => (v ? <Badge status="success" text="Sí" /> : <Badge status="default" text="No" />) },
+                { title: tr("Servicio"), dataIndex: 'service', width: 140, render: (v: string) => <Tag color="cyan">{v}</Tag> },
+                { title: tr("Evento"), dataIndex: 'event', render: (v: string) => <span className="mono">{v || '(servicio)'}</span> },
+                { title: tr("Etapa"), dataIndex: 'stage', width: 100, render: (v: string) => <Tag color={STAGE_LABEL[v]?.color}>{STAGE_LABEL[v]?.text ?? v}</Tag> },
+                { title: tr("Lenguaje"), dataIndex: 'type', width: 140, render: (v: string) => typeLabel(v) },
+                { title: tr("Activo"), dataIndex: 'is_active', width: 90, render: (v: boolean) => (v ? <Badge status="success" text={tr("Sí")} /> : <Badge status="default" text={tr("No")} />) },
               ]} />
           ),
       }]} />
       <GridRow gutter={16}>
         <Col xs={24} lg={8}>
-          <Card size="small" title="Eventos" styles={{ body: { maxHeight: 'calc(100vh - 230px)', overflow: 'auto' } }} loading={events.loading}>
+          <Card size="small" title={tr("Eventos")} styles={{ body: { maxHeight: 'calc(100vh - 230px)', overflow: 'auto' } }} loading={events.loading}>
             {events.error && <Alert type="error" title={events.error} />}
             <Tree showLine blockNode selectedKeys={selected ? [selected] : []} expandedKeys={expanded} onExpand={(k) => setExpanded(k.map(String))}
               onSelect={(_k, info) => {
@@ -185,39 +186,39 @@ export default function Scripts() {
           </Card>
         </Col>
         <Col xs={24} lg={16}>
-          {!current ? <Card><Empty image={<CodeOutlined style={{ fontSize: 48, color: '#bbb' }} />} description="Elige un evento para ver o escribir su script" /></Card> : (
+          {!current ? <Card><Empty image={<CodeOutlined style={{ fontSize: 48, color: '#bbb' }} />} description={tr("Elige un evento para ver o escribir su script")} /></Card> : (
             <Card size="small" title={<Space><span className="mono">{selected}</span>{isNew && <Typography.Text type="secondary">(nuevo)</Typography.Text>}</Space>}
               extra={<Space>
-                {!isNew && <Popconfirm title="¿Borrar este script?" onConfirm={remove}><Button danger icon={<DeleteOutlined />}>Borrar</Button></Popconfirm>}
-                <Button type="primary" icon={<SaveOutlined />} loading={busy} onClick={save}>{COMPILED.has(type) ? 'Compilar y guardar' : 'Guardar'}</Button>
+                {!isNew && <Popconfirm title={tr("¿Borrar este script?")} onConfirm={remove}><Button danger icon={<DeleteOutlined />}>{tr("Borrar")}</Button></Popconfirm>}
+                <Button type="primary" icon={<SaveOutlined />} loading={busy} onClick={save}>{COMPILED.has(type) ? tr("Compilar y guardar") : tr("Guardar")}</Button>
               </Space>}>
               <Form form={form} layout="vertical">
                 <Space wrap size="large">
-                  <Form.Item name="type" label="Lenguaje" extra={(() => {
+                  <Form.Item name="type" label={tr("Lenguaje")} extra={(() => {
                     const t = (types.data ?? []).find((x) => x.name === type);
                     if (!t || !('command' in t)) return null;
                     return t.version
                       ? <span className="script-version">{t.version} <span className="muted">({t.command})</span></span>
-                      : <Typography.Text type="danger">{t.command}: {t.error ?? 'no disponible'}</Typography.Text>;
+                      : <Typography.Text type="danger">{t.command}: {t.error ?? tr("no disponible")}</Typography.Text>;
                   })()}>
                     <Select style={{ width: 180 }} popupMatchSelectWidth={false} options={(types.data ?? []).map((t) => ({ value: t.name, label: t.label, title: t.version ?? t.error }))}
                       optionRender={(o) => {
                         const t = (types.data ?? []).find((x) => x.name === o.value);
-                        return <Space>{o.label}{t && 'command' in t && (t.version ? <Typography.Text type="secondary" style={{ fontSize: 12 }}>{shortVersion(t.version)}</Typography.Text> : <Tag color="red">no instalado</Tag>)}</Space>;
+                        return <Space>{o.label}{t && 'command' in t && (t.version ? <Typography.Text type="secondary" style={{ fontSize: 12 }}>{shortVersion(t.version)}</Typography.Text> : <Tag color="red">{tr("no instalado")}</Tag>)}</Space>;
                       }}
                       onChange={(t) => { const c = form.getFieldValue('content'); if (!c || Object.values(TEMPLATES).includes(c)) form.setFieldValue('content', TEMPLATES[t] ?? ''); }} />
                   </Form.Item>
-                  <Form.Item name="is_active" label="Activo" valuePropName="checked"><Switch /></Form.Item>
-                  <Form.Item name="allow_event_modification" label="Puede modificar el evento" valuePropName="checked"><Switch /></Form.Item>
+                  <Form.Item name="is_active" label={tr("Activo")} valuePropName="checked"><Switch /></Form.Item>
+                  <Form.Item name="allow_event_modification" label={tr("Puede modificar el evento")} valuePropName="checked"><Switch /></Form.Item>
                 </Space>
-                {COMPILED.has(type) && <Alert type="info" showIcon style={{ marginBottom: 12 }} title={`${type === 'go' ? 'Go' : 'Rust'} se compila en el servidor al guardar (${type === 'go' ? 'go' : 'cargo'} debe estar instalado). La primera compilación puede tardar unos segundos; después se usa el binario en caché.`} />}
+                {COMPILED.has(type) && <Alert type="info" showIcon style={{ marginBottom: 12 }} title={tr("{0} se compila en el servidor al guardar ({1} debe estar instalado). La primera compilación puede tardar unos segundos; después se usa el binario en caché.", type === 'go' ? 'Go' : 'Rust', type === 'go' ? 'go' : 'cargo')} />}
                 <Form.Item name="content"><CodeEditor language={scriptLanguage(type)} height={440} /></Form.Item>
-                {compileError && <Alert type="error" showIcon title="Error de compilación" description={<pre className="mono" style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{compileError}</pre>} />}
+                {compileError && <Alert type="error" showIcon title={tr("Error de compilación")} description={<pre className="mono" style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{compileError}</pre>} />}
                 <Space wrap>
-                  <Form.Item name="storage_service_id" label="Leer de un servicio de archivos (opcional)">
+                  <Form.Item name="storage_service_id" label={tr("Leer de un servicio de archivos (opcional)")}>
                     <Select allowClear style={{ width: 240 }} options={(fileServices.data ?? []).map((s) => ({ value: s.id, label: s.name }))} />
                   </Form.Item>
-                  <Form.Item name="storage_path" label="Ruta del archivo"><Input style={{ width: 280 }} /></Form.Item>
+                  <Form.Item name="storage_path" label={tr("Ruta del archivo")}><Input style={{ width: 280 }} /></Form.Item>
                 </Space>
               </Form>
             </Card>

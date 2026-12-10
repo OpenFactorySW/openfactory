@@ -7,6 +7,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { del } from './api';
 import { useSession } from './session';
+import { t } from './i18n';
 
 // Cada pantalla se carga al entrar en ella.
 const ApiDocs = lazy(() => import('./pages/ApiDocs'));
@@ -26,20 +27,20 @@ const Admins = lazy(() => import('./pages/Users').then((m) => ({ default: m.Admi
 const Users = lazy(() => import('./pages/Users').then((m) => ({ default: m.Users })));
 
 const MENU = [
-  { key: '/home', icon: <HomeOutlined />, label: 'Inicio' },
-  { key: '/apps', icon: <AppstoreOutlined />, label: 'Apps' },
-  { key: '/admins', icon: <CrownOutlined />, label: 'Administradores' },
-  { key: '/users', icon: <TeamOutlined />, label: 'Usuarios' },
-  { key: '/roles', icon: <SafetyOutlined />, label: 'Roles' },
-  { key: '/services', icon: <CloudServerOutlined />, label: 'Servicios' },
-  { key: '/schema', icon: <DatabaseOutlined />, label: 'Esquema' },
-  { key: '/data', icon: <TableOutlined />, label: 'Datos' },
-  { key: '/files', icon: <FolderOutlined />, label: 'Archivos' },
-  { key: '/scripts', icon: <CodeOutlined />, label: 'Scripts' },
-  { key: '/scheduler', icon: <FieldTimeOutlined />, label: 'Tareas programadas' },
-  { key: '/api-docs', icon: <ApiOutlined />, label: 'API Docs' },
-  { key: '/packages', icon: <InboxOutlined />, label: 'Paquetes' },
-  { key: '/config', icon: <SettingOutlined />, label: 'Configuración' },
+  { key: '/home', icon: <HomeOutlined />, label: t("Inicio") },
+  { key: '/apps', icon: <AppstoreOutlined />, label: t("Apps") },
+  { key: '/admins', icon: <CrownOutlined />, label: t("Administradores") },
+  { key: '/users', icon: <TeamOutlined />, label: t("Usuarios") },
+  { key: '/roles', icon: <SafetyOutlined />, label: t("Roles") },
+  { key: '/services', icon: <CloudServerOutlined />, label: t("Servicios") },
+  { key: '/schema', icon: <DatabaseOutlined />, label: t("Esquema") },
+  { key: '/data', icon: <TableOutlined />, label: t("Datos") },
+  { key: '/files', icon: <FolderOutlined />, label: t("Archivos") },
+  { key: '/scripts', icon: <CodeOutlined />, label: t("Scripts") },
+  { key: '/scheduler', icon: <FieldTimeOutlined />, label: t("Tareas programadas") },
+  { key: '/api-docs', icon: <ApiOutlined />, label: t("API Docs") },
+  { key: '/packages', icon: <InboxOutlined />, label: t("Paquetes") },
+  { key: '/config', icon: <SettingOutlined />, label: t("Configuración") },
 ];
 
 export default function Shell() {
@@ -61,9 +62,9 @@ export default function Shell() {
       <Layout>
         <Layout.Header style={{ background: '#fff', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', padding: '0 24px', borderBottom: '1px solid #f0f0f0' }}>
           <Dropdown menu={{ items: [
-            { key: 'profile', icon: <UserOutlined />, label: 'Mi perfil', onClick: () => nav('/profile') },
-            { key: 'launchpad', icon: <AppstoreOutlined />, label: 'Abrir launchpad', onClick: () => window.open('/launchpad', '_blank') },
-            { key: 'logout', icon: <LogoutOutlined />, label: 'Cerrar sesión', onClick: logout },
+            { key: 'profile', icon: <UserOutlined />, label: t("Mi perfil"), onClick: () => nav('/profile') },
+            { key: 'launchpad', icon: <AppstoreOutlined />, label: t("Abrir launchpad"), onClick: () => window.open('/launchpad', '_blank') },
+            { key: 'logout', icon: <LogoutOutlined />, label: t("Cerrar sesión"), onClick: logout },
           ] }}>
             <span style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
               <Avatar style={{ background: '#0f766e' }}>{(session?.name ?? session?.email ?? '?').slice(0, 1).toUpperCase()}</Avatar>
