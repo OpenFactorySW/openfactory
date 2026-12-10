@@ -4,7 +4,7 @@ Reimplementación de DreamFactory 2.14.2 en Node.js y TypeScript. Mantiene la AP
 
 No usa código de los paquetes propietarios de DreamFactory. Los conectores propietarios (SQL Server, Oracle, DB2, Informix, SQL Anywhere, MemSQL) y SOAP se escribieron desde cero; Firebird toma la lectura del catálogo de df-firebird (Apache-2.0). Caché, servicios web HTTP, OAuth y NoSQL siguen el comportamiento de df-cache, df-rws, df-oauth, df-mongodb, df-couchdb, df-aws, df-azure, df-cassandra y df-couchbase (Apache-2.0), reescritos en TypeScript. LDAP y Active Directory (df-adldap es propietario) se escribieron desde cero.
 
-## Estado: fase 8
+## Estado: fase 8 (app de administración nueva, launchpad y pulido para producción)
 
 | Pieza | Estado |
 |---|---|
@@ -296,6 +296,33 @@ pnpm contract --a-file packages/contract-tests/snapshots/fase2.json --b http://1
 ```
 
 Cada caso de `packages/contract-tests/cases/*.json` puede llevar `compare` (`full`, `status` o `error`) y `known` con el motivo de una diferencia aceptada.
+
+### Pruebas de punta a punta (navegador)
+
+`apps/e2e` tiene 31 pruebas de Playwright que levantan el servidor real con una base de sistema temporal y recorren la app de administración y el launchpad: login, las 14 pantallas sin errores de JavaScript ni de CSP, altas, ediciones y bajas, scripts TypeScript, paquetes y launchpad.
+
+```bash
+pnpm --filter @openfactory/e2e exec playwright install chromium   # una vez
+pnpm e2e                                                           # compila la app y corre las pruebas
+CHROME_PATH=/usr/bin/google-chrome pnpm --filter @openfactory/e2e test   # con el Chrome del sistema
+```
+
+`.github/workflows/ci.yml` corre tipos, pruebas unitarias, `pnpm audit` y las e2e en cada push.
+
+## Producción
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build                       # compila la app de administración (apps/admin/dist)
+pnpm cli key:generate            # solo la primera vez; respalda APP_KEY
+pnpm start
+```
+
+- Pon OpenFactory detrás de un proxy inverso con HTTPS y define `APP_URL` con la URL pública.
+- La base de sistema puede ser SQLite (por defecto), MySQL, PostgreSQL, SQL Server u Oracle (`DB_CONNECTION` y `DB_*`).
+- Los archivos de `/admin/assets` llevan caché de un año (nombres con hash) y se sirven ya comprimidos con Brotli o gzip. La carga inicial de la administración es de unos 330 KB comprimidos; Monaco y Swagger UI se descargan solo al abrir sus pantallas.
+- Referencia en una máquina de desarrollo con SQLite y 20 clientes concurrentes: `system/role` unas 1.400 peticiones por segundo, `db/_table` con 100 filas unas 1.100, `system/environment` unas 750.
+- Seguridad: ver [SECURITY.md](SECURITY.md).
 
 ## Diferencias intencionales con DreamFactory 2.14
 

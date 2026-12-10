@@ -1,0 +1,15 @@
+OpenFactory
+Copyright 2026 los autores de OpenFactory
+
+Este producto es una reimplementación en Node.js/TypeScript de la API de DreamFactory 2.14.2.
+No contiene código de los paquetes propietarios de DreamFactory.
+
+Incluye o adapta software de terceros con licencia Apache 2.0:
+- df-admin-app (DreamFactory Software, Inc.): app de administración anterior, en apps/server/public/dreamfactory
+- df-api-docs-ui (DreamFactory Software, Inc.): en apps/server/public/df-api-docs-ui
+- df-filemanager-app (DreamFactory Software, Inc.): en apps/server/public/filemanager
+- df-firebird, df-cache, df-rws, df-oauth, df-mongodb, df-couchdb, df-aws, df-azure,
+  df-cassandra y df-couchbase (DreamFactory Software, Inc.): comportamiento reescrito en TypeScript
+
+La app de administración nueva (apps/admin) usa, entre otras, React (MIT), Ant Design (MIT),
+Monaco Editor (MIT) y Swagger UI (Apache 2.0). Las licencias de cada dependencia están en su paquete.
