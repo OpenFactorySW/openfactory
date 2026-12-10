@@ -1,5 +1,6 @@
 import type { Platform, Row } from '@openfactory/core';
-import { onEventScriptValidate } from '@openfactory/system';
+import { onEventScriptValidate, onScriptTypeVersions } from '@openfactory/system';
+import { scriptVersions } from './versions.ts';
 import { ENGINES } from './runner.ts';
 import { registerEventScripts } from './handler.ts';
 import { SCRIPT_SERVICE_TYPES, purgeScriptCache, scriptServiceType } from './service.ts';
@@ -22,4 +23,5 @@ export function registerScripting(platform: Platform): void {
   platform.services.onPurge((name) => purgeScriptCache(name));
   registerEventScripts(platform);
   onEventScriptValidate(validateScript);
+  onScriptTypeVersions(scriptVersions);
 }
