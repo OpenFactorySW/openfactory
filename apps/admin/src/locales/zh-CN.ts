@@ -424,6 +424,8 @@ const dict: Record<string, string> = {
   "Izquierda: script actual. Derecha: propuesta de la IA (puedes editarla antes de aceptar).": "左侧：当前脚本。右侧：AI 的建议（接受前可编辑）。",
   "Aceptar cambios": "接受更改",
   "Descartar": "放弃",
+  "Además de esta tabla y sus relacionadas, manda la estructura de todas las tablas del servicio (más lento y usa más tokens).": "除了此表及其关联表，还会发送该服务所有表的结构（更慢，消耗更多 token）。",
+  "Incluir todo el esquema": "包含完整结构",
 };
 
 export default dict;
