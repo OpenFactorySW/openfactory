@@ -392,6 +392,10 @@ const dict: Record<string, string> = {
   "Sobrescribir e importar": "Overwrite and import",
   "Cancelar importación": "Cancel import",
   "Conservar los ids del paquete (roles, servicios, apps, usuarios…)": "Keep the package ids (roles, services, apps, users…)",
+  "Volver": "Back",
+  "Elige un servicio para ver y probar sus endpoints; las pruebas usan tu sesión de administrador.": "Choose a service to view and try its endpoints; requests use your administrator session.",
+  "Buscar servicio": "Search service",
+  "Sin servicios": "No services",
 };
 
 export default dict;

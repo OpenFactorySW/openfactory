@@ -392,6 +392,10 @@ const dict: Record<string, string> = {
   "Sobrescribir e importar": "上書きしてインポート",
   "Cancelar importación": "インポートをキャンセル",
   "Conservar los ids del paquete (roles, servicios, apps, usuarios…)": "パッケージの ID を保持（ロール、サービス、アプリ、ユーザー…）",
+  "Volver": "戻る",
+  "Elige un servicio para ver y probar sus endpoints; las pruebas usan tu sesión de administrador.": "サービスを選択すると、そのエンドポイントを表示・テストできます。テストには管理者セッションが使われます。",
+  "Buscar servicio": "サービスを検索",
+  "Sin servicios": "サービスがありません",
 };
 
 export default dict;
