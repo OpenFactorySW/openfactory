@@ -16,6 +16,7 @@ export * from './resources/session.ts';
 export * from './resources/users.ts';
 export * from './resources/misc.ts';
 export * from './resources/scripts.ts';
+export * from './scheduler.ts';
 
 /**
  * Registra el servicio system y, para el resto del catálogo de DreamFactory,

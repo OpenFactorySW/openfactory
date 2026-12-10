@@ -1,5 +1,6 @@
 import type { Knex } from 'knex';
 import { SYSTEM_SCHEMA, type TableMeta } from './schema-meta.ts';
+import './schema-meta-scheduler.ts';
 import { ApiOptions } from './enums.ts';
 import { BadRequestException, BatchException, NotFoundException, RestException, ValidationException, toRestException } from './errors.ts';
 import { applyFilter } from './filter.ts';

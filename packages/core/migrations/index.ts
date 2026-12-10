@@ -3,12 +3,14 @@ import { createHash } from 'node:crypto';
 import { hostname } from 'node:os';
 import { readFileSync } from 'node:fs';
 import * as m0001 from './20261208_0001_system_schema.ts';
+import * as m0002 from './20261210_0002_scheduler.ts';
 
 const seedData = JSON.parse(readFileSync(new URL('./seed-data.json', import.meta.url), 'utf8')) as Record<string, Record<string, unknown>[]>;
 
 /** Migraciones de la BD de sistema, en orden. */
 const MIGRATIONS: Record<string, { up(k: Knex): Promise<void>; down(k: Knex): Promise<void> }> = {
   '20261208_0001_system_schema': m0001,
+  '20261210_0002_scheduler': m0002,
 };
 
 class Source implements Knex.MigrationSource<string> {

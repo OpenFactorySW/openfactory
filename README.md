@@ -1,6 +1,6 @@
 # OpenFactory
 
-Reimplementación de DreamFactory 2.14.2 en Node.js y TypeScript. Mantiene la API REST `/api/v2`, el esquema de la base de sistema (54 tablas), el formato de errores y las sesiones JWT, de modo que los clientes y la app de administración existentes puedan seguir funcionando.
+Reimplementación de DreamFactory 2.14.2 en Node.js y TypeScript. Mantiene la API REST `/api/v2`, el esquema de la base de sistema (las 54 tablas de DF 2.14.2 más las 3 del scheduler de DF), el formato de errores y las sesiones JWT, de modo que los clientes y la app de administración existentes puedan seguir funcionando.
 
 No usa código de los paquetes propietarios de DreamFactory. Los conectores propietarios (SQL Server, Oracle, DB2, Informix, SQL Anywhere, MemSQL) y SOAP se escribieron desde cero; Firebird toma la lectura del catálogo de df-firebird (Apache-2.0). Caché, servicios web HTTP, OAuth y NoSQL siguen el comportamiento de df-cache, df-rws, df-oauth, df-mongodb, df-couchdb, df-aws, df-azure, df-cassandra y df-couchbase (Apache-2.0), reescritos en TypeScript. LDAP y Active Directory (df-adldap es propietario) se escribieron desde cero.
 
@@ -96,7 +96,7 @@ pnpm --filter @openfactory/admin dev     # modo desarrollo en :5173, con proxy d
 
 `ADMIN_DIR` permite servirla desde otra carpeta. Si `apps/admin/dist` no existe, `/` sigue llevando a la app anterior.
 
-Pantallas: Inicio, Apps (API key con copiar y regenerar, exportar .dfpkg), Administradores, Usuarios (rol por app, claves, invitación), Roles (acceso por servicio, componente, verbos, origen y filtros), Servicios (formulario generado desde `config_schema` de cada tipo y definición OpenAPI para servicios de script y remotos), Esquema, Datos, Archivos (con editor de texto), Scripts (árbol de eventos, editor Monaco con tipos de `event` y `platform` para TypeScript y JavaScript), API Docs (Swagger UI con la sesión del admin), Paquetes (exportar e importar), Configuración (sistema, caché, CORS, plantillas de correo, claves globales) y Perfil.
+Pantallas: Inicio, Apps (API key con copiar y regenerar, exportar .dfpkg), Administradores, Usuarios (rol por app, claves, invitación), Roles (acceso por servicio, componente, verbos, origen y filtros), Servicios (formulario generado desde `config_schema` de cada tipo y definición OpenAPI para servicios de script y remotos), Esquema, Datos, Archivos (con editor de texto), Scripts (árbol de eventos, editor Monaco con tipos de `event` y `platform` para TypeScript y JavaScript), Tareas programadas (lista, historial y log), API Docs (Swagger UI con la sesión del admin), Paquetes (exportar e importar), Configuración (sistema, caché, CORS, plantillas de correo, claves globales) y Perfil.
 
 Probado en Chrome (headless, contra el servidor): login; las 14 pantallas cargan sin errores de consola; crear rol con acceso a servicio y quitar el acceso; crear app, regenerar API key y borrarla; crear usuario con clave y borrar la clave; crear administrador; crear servicio de archivos y editarlo; crear carpeta, subir, editar y borrar archivo; crear tabla y agregar campo; crear, editar y borrar registro; crear un script TypeScript que modifica la respuesta de `system/environment` y borrarlo; crear CORS y clave global; vaciar caché; exportar paquete; editar perfil; ejecutar una llamada desde API Docs.
 
@@ -261,6 +261,26 @@ Otras variables: `DF_SCRIPT_TIMEOUT` (segundos, 60 por defecto), `DF_SCRIPTING_D
 | `pnpm cli migrate:fresh --force` | Borra todo y vuelve a crear |
 
 Opciones: `--email`, `--password`, `--first-name`, `--last-name`, `--name`, `--env <archivo>`.
+
+## Tareas programadas (scheduler)
+
+Copia del scheduler de las versiones nuevas de DreamFactory (paquete `df-scheduler`, Apache-2.0): llamadas a la API que el servidor hace solo cada N minutos.
+
+- **API:** `system/scheduler`, con los mismos campos que DF: `name`, `description`, `is_active`, `service_id`, `component`, `verb_mask`, `frequency`, `payload` (texto JSON), `app_id` y `user_id`.
+  - Cada tarea trae `verb` y `run_status`. `run_status` tiene `is_running`, `last_run`, `last_success` y `last_failure`.
+  - `?related=task_run_by_task_id,task_log_by_task_id` devuelve el historial y el último error. El historial es de solo lectura: se ignora al escribir.
+- **Tablas:** `scheduler_tasks`, `task_log` y `task_run`, iguales a las de DF. Las crea la migración `20261210_0002_scheduler`, así que la base de sistema queda con 57 tablas.
+- **Frecuencia:** es la N de `*/N * * * *`. Con 60 o más corre una vez por hora, en el minuto 0.
+- **Cómo corre:** en DF hace falta un cron del sistema que ejecute `schedule:run` cada minuto. Aquí el servidor tiene su propio reloj, que despierta al inicio de cada minuto. Con varias instancias sobre la misma base, deja `OF_SCHEDULER_ENABLED=true` solo en una.
+- **Permisos:** la llamada de primer nivel no revisa permisos porque la programó un administrador.
+  - Con `app_id`, la tarea corre con la sesión de esa app (su rol y sus lookups, `{app.api_key}` incluido). Con `user_id`, usa el rol de ese usuario en la app.
+  - Las llamadas internas de los scripts (`platform.api`) se revisan contra ese rol.
+  - Un `user_id` sin `app_id` se ignora.
+- **Ejecuciones simultáneas:** una tarea no arranca mientras su ejecución anterior siga abierta. El candado dura dos intervalos de la tarea, o 10 minutos si eso es más. Una ejecución que no terminó, por ejemplo porque se reinició el servidor, se cierra como `500 Run did not finish`.
+- **Historial:** se guardan las últimas 100 ejecuciones por tarea.
+  - Solo las fallidas guardan su salida (código y respuesta, hasta 16 KB). Un éxito puede traer datos leídos con todos los privilegios.
+  - `task_log` guarda el último error y se borra cuando la tarea vuelve a funcionar.
+- **Admin:** la pantalla **Tareas programadas** tiene la lista con la última ejecución, y un formulario con pestañas de historial y log.
 
 ## Base de datos de sistema
 

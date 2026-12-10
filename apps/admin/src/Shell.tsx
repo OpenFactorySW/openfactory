@@ -1,5 +1,5 @@
 import {
-  ApiOutlined, AppstoreOutlined, CloudServerOutlined, CodeOutlined, DatabaseOutlined, FolderOutlined, HomeOutlined,
+  ApiOutlined, AppstoreOutlined, CloudServerOutlined, CodeOutlined, FieldTimeOutlined, DatabaseOutlined, FolderOutlined, HomeOutlined,
   LogoutOutlined, SafetyOutlined, SettingOutlined, TableOutlined, TeamOutlined, UserOutlined, InboxOutlined, CrownOutlined,
 } from '@ant-design/icons';
 import { Avatar, Dropdown, Layout, Menu, Spin, Typography } from 'antd';
@@ -20,6 +20,7 @@ const Profile = lazy(() => import('./pages/Profile'));
 const Roles = lazy(() => import('./pages/Roles'));
 const Schema = lazy(() => import('./pages/Schema'));
 const Scripts = lazy(() => import('./pages/Scripts'));
+const Scheduler = lazy(() => import('./pages/Scheduler'));
 const Services = lazy(() => import('./pages/Services'));
 const Admins = lazy(() => import('./pages/Users').then((m) => ({ default: m.Admins })));
 const Users = lazy(() => import('./pages/Users').then((m) => ({ default: m.Users })));
@@ -35,6 +36,7 @@ const MENU = [
   { key: '/data', icon: <TableOutlined />, label: 'Datos' },
   { key: '/files', icon: <FolderOutlined />, label: 'Archivos' },
   { key: '/scripts', icon: <CodeOutlined />, label: 'Scripts' },
+  { key: '/scheduler', icon: <FieldTimeOutlined />, label: 'Tareas programadas' },
   { key: '/api-docs', icon: <ApiOutlined />, label: 'API Docs' },
   { key: '/packages', icon: <InboxOutlined />, label: 'Paquetes' },
   { key: '/config', icon: <SettingOutlined />, label: 'Configuración' },
@@ -83,6 +85,7 @@ export default function Shell() {
             <Route path="/data" element={<Data />} />
             <Route path="/files" element={<Files />} />
             <Route path="/scripts" element={<Scripts />} />
+            <Route path="/scheduler" element={<Scheduler />} />
             <Route path="/api-docs" element={<ApiDocs />} />
             <Route path="/packages" element={<Packages />} />
             <Route path="/config" element={<Config />} />
