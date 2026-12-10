@@ -1,5 +1,6 @@
-import { DeleteOutlined, DownloadOutlined, EditOutlined, FileOutlined, FolderAddOutlined, FolderOutlined, ReloadOutlined, UploadOutlined } from '@ant-design/icons';
-import { Breadcrumb, Button, Modal, Popconfirm, Space, Table, Typography, Upload, Input } from 'antd';
+import { DeleteOutlined, DownloadOutlined, EditOutlined, ExportOutlined, FileOutlined, FolderAddOutlined, FolderOutlined, ReloadOutlined, UploadOutlined } from '@ant-design/icons';
+import { Breadcrumb, Button, Modal, Popconfirm, Space, Table, Tooltip, Typography, Upload, Input } from 'antd';
+import { openViewer } from './Viewer';
 import { useState } from 'react';
 import { api, apiUrl, del, get, loadSession, post, resources, type Row } from '../api';
 import CodeEditor from '../components/CodeEditor';
@@ -84,9 +85,14 @@ export default function Files() {
           { title: 'Tipo', dataIndex: 'content_type', width: 200 },
           { title: 'Tamaño', dataIndex: 'content_length', width: 110, render: (v: number) => size(v) },
           { title: 'Modificado', dataIndex: 'last_modified', width: 240 },
-          { title: '', key: 'a', width: 130, render: (_: unknown, r: Row) => (
+          { title: '', key: 'a', width: 160, render: (_: unknown, r: Row) => (
             <Space size={4}>
-              {r.type === 'file' && TEXT.test(r.name) && <Button size="small" icon={<EditOutlined />} onClick={() => openText(r)} />}
+              {r.type === 'file' && TEXT.test(r.name) && <Button size="small" icon={<EditOutlined />} onClick={() => openText(r)} aria-label="Editar" />}
+              {r.type === 'file' && TEXT.test(r.name) && (
+                <Tooltip title="Abrir en ventana nueva">
+                  <Button size="small" icon={<ExportOutlined />} aria-label="Abrir en ventana nueva" onClick={() => openViewer('file', { service: service!, path: r.path })} />
+                </Tooltip>
+              )}
               {r.type === 'file' && <Button size="small" icon={<DownloadOutlined />} onClick={() => download(r)} />}
               <Popconfirm title={`¿Borrar ${r.name}${r.type === 'folder' ? ' y todo su contenido' : ''}?`} okText="Borrar" cancelText="Cancelar"
                 onConfirm={async () => { if (await run(() => del(`${service}/${enc(r.path)}`, r.type === 'folder' ? { force: true } : undefined), 'Borrado')) list.reload(); }}>
@@ -95,7 +101,8 @@ export default function Files() {
             </Space>
           ) },
         ]} />
-      <Modal open={!!editor} title={editor?.path} width={900} onCancel={() => setEditor(null)} okText="Guardar" cancelText="Cerrar" confirmLoading={busy}
+      <Modal open={!!editor} width={900}
+        title={editor && <Space>{editor.path}<Button size="small" type="link" icon={<ExportOutlined />} onClick={() => openViewer('file', { service: service!, path: editor.path })}>Abrir en ventana nueva</Button></Space>} onCancel={() => setEditor(null)} okText="Guardar" cancelText="Cerrar" confirmLoading={busy}
         onOk={async () => {
           if (!editor) return;
           const ok = await run(() => api(`${service}/${enc(editor.path)}`, { method: 'PUT', body: new Blob([editor.content], { type: 'text/plain' }), headers: { 'Content-Type': 'text/plain' } }), 'Archivo guardado');
