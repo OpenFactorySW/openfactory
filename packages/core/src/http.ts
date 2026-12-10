@@ -1,3 +1,4 @@
+import { logger } from './logger.ts';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import type { Platform } from './platform.ts';
 import { authenticate } from './auth.ts';
@@ -144,6 +145,11 @@ export async function createHttpServer(platform: Platform, opts: HttpOptions = {
   const handler = async (req: FastifyRequest, reply: FastifyReply) => {
     await applyCors(platform, req, reply, false);
     const res = await handleApi(platform, req, prefix, opts);
+    const log = logger();
+    if (res.status >= 500) {
+      const c = res.content as { error?: { message?: unknown } } | null;
+      log.error(`${req.method} ${req.url} -> ${res.status}: ${String(c?.error?.message ?? '')}`);
+    } else log.debug(`API Request: ${req.method} ${req.url} -> ${res.status}`);
     for (const [k, v] of Object.entries(res.headers)) reply.header(k, v);
     if (res.contentType === 'application/json' && !Buffer.isBuffer(res.content) && !isStream(res.content)) {
       const q = flatQuery(req.query);
