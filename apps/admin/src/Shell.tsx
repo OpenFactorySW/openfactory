@@ -2,23 +2,27 @@ import {
   ApiOutlined, AppstoreOutlined, CloudServerOutlined, CodeOutlined, DatabaseOutlined, FolderOutlined, HomeOutlined,
   LogoutOutlined, SafetyOutlined, SettingOutlined, TableOutlined, TeamOutlined, UserOutlined, InboxOutlined, CrownOutlined,
 } from '@ant-design/icons';
-import { Avatar, Dropdown, Layout, Menu, Typography } from 'antd';
+import { Avatar, Dropdown, Layout, Menu, Spin, Typography } from 'antd';
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { del } from './api';
-import ApiDocs from './pages/ApiDocs';
-import Apps from './pages/Apps';
-import Config from './pages/Config';
-import Data from './pages/Data';
-import Files from './pages/Files';
-import Home from './pages/Home';
-import Packages from './pages/Packages';
-import Profile from './pages/Profile';
-import Roles from './pages/Roles';
-import Schema from './pages/Schema';
-import Scripts from './pages/Scripts';
-import Services from './pages/Services';
-import { Admins, Users } from './pages/Users';
 import { useSession } from './session';
+
+// Cada pantalla se carga al entrar en ella.
+const ApiDocs = lazy(() => import('./pages/ApiDocs'));
+const Apps = lazy(() => import('./pages/Apps'));
+const Config = lazy(() => import('./pages/Config'));
+const Data = lazy(() => import('./pages/Data'));
+const Files = lazy(() => import('./pages/Files'));
+const Home = lazy(() => import('./pages/Home'));
+const Packages = lazy(() => import('./pages/Packages'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Roles = lazy(() => import('./pages/Roles'));
+const Schema = lazy(() => import('./pages/Schema'));
+const Scripts = lazy(() => import('./pages/Scripts'));
+const Services = lazy(() => import('./pages/Services'));
+const Admins = lazy(() => import('./pages/Users').then((m) => ({ default: m.Admins })));
+const Users = lazy(() => import('./pages/Users').then((m) => ({ default: m.Users })));
 
 const MENU = [
   { key: '/home', icon: <HomeOutlined />, label: 'Inicio' },
@@ -66,6 +70,7 @@ export default function Shell() {
           </Dropdown>
         </Layout.Header>
         <Layout.Content style={{ padding: 24 }}>
+          <Suspense fallback={<div style={{ padding: 48, textAlign: 'center' }}><Spin /></div>}>
           <Routes>
             <Route path="/" element={<Navigate to="/home" replace />} />
             <Route path="/home" element={<Home />} />
@@ -84,6 +89,7 @@ export default function Shell() {
             <Route path="/profile" element={<Profile />} />
             <Route path="*" element={<Navigate to="/home" replace />} />
           </Routes>
+          </Suspense>
         </Layout.Content>
       </Layout>
     </Layout>
