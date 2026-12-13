@@ -265,7 +265,7 @@ cmd_restart() {
 
 last_event() {
   [ -f "$STARTUP_LOG" ] || return 0
-  grep -E 'Starting OpenFactory|is running at|Startup failed|Stopped|Crashed|Process exited with code|\[script\] ERROR' "$STARTUP_LOG" | tail -n 1
+  grep -E 'Starting OpenFactory|is running at|Startup failed|Stopped|Crashed|Process exited with code|\[script\] ERROR' "$STARTUP_LOG" | tail -n 1 || true
 }
 
 cmd_status() {
