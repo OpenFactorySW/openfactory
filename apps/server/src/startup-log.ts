@@ -13,7 +13,7 @@ import { join, resolve } from 'node:path';
 
 const MAX_BYTES = 1024 * 1024;
 let file = '';
-let stage = 'inicio';
+let stage = 'init';
 let startedAt = Date.now();
 let errorLogged = false;
 
@@ -46,7 +46,7 @@ export function startupLog(level: 'INFO' | 'ERROR' | 'WARN', message: string): v
 /** Marca la etapa actual; si el arranque falla, el error dice en cuál fue. */
 export function startupStage(name: string): void {
   stage = name;
-  if (process.env.OF_STARTUP_LOG_VERBOSE === 'true') startupLog('INFO', `etapa: ${name}`);
+  if (process.env.OF_STARTUP_LOG_VERBOSE === 'true') startupLog('INFO', `stage: ${name}`);
 }
 
 /** Traduce los errores más comunes a una causa y qué hacer. */
@@ -54,47 +54,47 @@ export function explain(e: unknown): string {
   const err = e as NodeJS.ErrnoException & { address?: string; port?: number };
   const code = err?.code ?? '';
   const msg = err?.message ?? String(e);
-  if (code === 'EADDRINUSE') return `el puerto ${err.port ?? process.env.PORT ?? 8080} ya está en uso por otro programa. Detén ese programa o cambia PORT en .env.`;
-  if (code === 'EACCES' && /listen/.test(msg)) return `no hay permiso para usar el puerto ${err.port ?? process.env.PORT}. Los puertos menores a 1024 necesitan privilegios; usa uno mayor (por ejemplo 8080).`;
-  if (code === 'EADDRNOTAVAIL') return `la dirección HOST=${process.env.HOST} no existe en este equipo. Usa 0.0.0.0 o una IP local.`;
+  if (code === 'EADDRINUSE') return `port ${err.port ?? process.env.PORT ?? 8080} is already in use by another program. Stop that program or change PORT in .env.`;
+  if (code === 'EACCES' && /listen/.test(msg)) return `no permission to use port ${err.port ?? process.env.PORT}. Ports below 1024 need elevated privileges; use a higher one (for example 8080).`;
+  if (code === 'EADDRNOTAVAIL') return `address HOST=${process.env.HOST} does not exist on this machine. Use 0.0.0.0 or a local IP.`;
   if (code === 'ECONNREFUSED' || code === 'ETIMEDOUT' || code === 'ENOTFOUND' || code === 'EHOSTUNREACH') {
-    return `no se pudo conectar a la base de datos de sistema (${process.env.DB_CONNECTION ?? 'sqlite'} en ${process.env.DB_HOST ?? '?'}:${process.env.DB_PORT || 'puerto por defecto'}): ${code}. Revisa que el servidor esté encendido y los DB_* de .env.`;
+    return `could not connect to the system database (${process.env.DB_CONNECTION ?? 'sqlite'} at ${process.env.DB_HOST ?? '?'}:${process.env.DB_PORT || 'default port'}): ${code}. Check that the database server is running and the DB_* settings in .env.`;
   }
   if (code === 'ER_ACCESS_DENIED_ERROR' || code === '28P01' || /password authentication failed|Access denied|Login failed/i.test(msg)) {
-    return `la base de datos de sistema rechazó el usuario o la contraseña (DB_USERNAME / DB_PASSWORD en .env): ${msg}`;
+    return `the system database rejected the username or password (DB_USERNAME / DB_PASSWORD in .env): ${msg}`;
   }
   if (code === 'ER_BAD_DB_ERROR' || code === '3D000' || /Unknown database|does not exist/i.test(msg)) {
-    return `la base de datos de sistema no existe (DB_DATABASE en .env). Créala primero: ${msg}`;
+    return `the system database does not exist (DB_DATABASE in .env). Create it first: ${msg}`;
   }
   if (code === 'SQLITE_CANTOPEN' || (/SQLITE/.test(code) && /open/i.test(msg))) {
-    return `no se pudo abrir la base SQLite ${process.env.DB_DATABASE ?? ''}. Revisa que la carpeta exista y tenga permisos de escritura: ${msg}`;
+    return `could not open the SQLite database ${process.env.DB_DATABASE ?? ''}. Check that the folder exists and is writable: ${msg}`;
   }
-  if (code === 'ERR_MODULE_NOT_FOUND' || code === 'MODULE_NOT_FOUND') return `falta una dependencia (${msg}). Corre pnpm install.`;
-  if (code === 'EACCES' || code === 'EPERM') return `permiso denegado: ${msg}. Revisa los permisos de la carpeta storage/.`;
+  if (code === 'ERR_MODULE_NOT_FOUND' || code === 'MODULE_NOT_FOUND') return `a dependency is missing (${msg}). Run pnpm install.`;
+  if (code === 'EACCES' || code === 'EPERM') return `permission denied: ${msg}. Check the permissions of the storage/ folder.`;
   return msg;
 }
 
 /** Registra el inicio del proceso y los eventos que lo terminan. */
 export function beginStartup(info: Record<string, string | number | undefined>): void {
   startedAt = Date.now();
-  stage = 'inicio';
+  stage = 'init';
   const details = Object.entries(info).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => `${k}=${v}`).join(' ');
-  startupLog('INFO', `Arrancando OpenFactory (${details})`);
+  startupLog('INFO', `Starting OpenFactory (${details})`);
   process.on('uncaughtException', (e) => {
-    startupLog('ERROR', `Caída por error no controlado en la etapa "${stage}": ${explain(e)}\n${(e as Error)?.stack ?? ''}`);
+    startupLog('ERROR', `Crashed with an uncaught error during stage "${stage}": ${explain(e)}\n${(e as Error)?.stack ?? ''}`);
     process.exit(1);
   });
   process.on('unhandledRejection', (e) => {
-    startupLog('ERROR', `Promesa rechazada sin controlar en la etapa "${stage}": ${explain(e)}\n${(e as Error)?.stack ?? ''}`);
+    startupLog('ERROR', `Unhandled promise rejection during stage "${stage}": ${explain(e)}\n${(e as Error)?.stack ?? ''}`);
   });
   process.on('exit', (code) => {
-    if (code !== 0 && !errorLogged) startupLog('ERROR', `Proceso terminado con código ${code}.`);
+    if (code !== 0 && !errorLogged) startupLog('ERROR', `Process exited with code ${code}.`);
   });
 }
 
 export function startupReady(message: string): void {
-  stage = 'en marcha';
-  startupLog('INFO', `${message} (arranque en ${((Date.now() - startedAt) / 1000).toFixed(1)} s)`);
+  stage = 'running';
+  startupLog('INFO', `${message} (started in ${((Date.now() - startedAt) / 1000).toFixed(1)} s)`);
 }
 
 /** Error de configuración: el mensaje ya dice qué hacer, sin traza. */
@@ -104,7 +104,7 @@ export function startupFailed(e: unknown): void {
   // La traza solo se agrega cuando el error no es uno de los conocidos.
   const known = e instanceof StartupConfigError || explain(e) !== (e as Error)?.message;
   const stack = !known && e instanceof Error && e.stack ? `\n${e.stack}` : '';
-  startupLog('ERROR', `No arrancó. Etapa: ${stage}. Causa: ${explain(e)}${stack}`);
+  startupLog('ERROR', `Startup failed. Stage: ${stage}. Cause: ${explain(e)}${stack}`);
 }
 
 export function currentStage(): string { return stage; }
