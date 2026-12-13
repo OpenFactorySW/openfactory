@@ -57,6 +57,25 @@ HOST="${HOST:-$(env_value HOST 0.0.0.0)}"
 case "$HOST" in 0.0.0.0|::|'') PROBE_HOST=127.0.0.1 ;; *) PROBE_HOST="$HOST" ;; esac
 STATUS_URL="http://${PROBE_HOST}:${PORT}/status"
 
+# Carpeta de logs de la aplicación y log de arranque (lo escribe el servidor; el
+# script agrega lo que el servidor no alcanza a registrar).
+LOGDIR="$(env_value APP_LOG_PATH "")"
+[ -n "$LOGDIR" ] || LOGDIR="$(env_value DF_MANAGED_STORAGE_PATH "$ROOT/storage")/logs"
+case "$LOGDIR" in /*) ;; *) LOGDIR="$ROOT/${LOGDIR#./}" ;; esac
+STARTUP_LOG="$LOGDIR/startup.log"
+
+script_log() {
+  local level="$1"; shift
+  mkdir -p "$LOGDIR" 2>/dev/null || return 0
+  printf '[%s] [script] %s %s\n' "$(date '+%Y-%m-%d %H:%M:%S%z' | sed -E 's/([0-9]{2})([0-9]{2})$/\1:\2/')" "$level" "$*" >>"$STARTUP_LOG" 2>/dev/null || true
+}
+
+size_of() { if [ -f "$1" ]; then wc -c <"$1" | tr -d ' '; else echo 0; fi; }
+# Posición actual de startup.log y server.out, para mostrar solo lo nuevo de este intento.
+log_size() { printf '%s:%s' "$(size_of "$STARTUP_LOG")" "$(size_of "$OUTFILE")"; }
+log_since() { [ -f "$STARTUP_LOG" ] && tail -c +"$(( ${1%%:*} + 1 ))" "$STARTUP_LOG" || true; }
+out_since() { [ -f "$OUTFILE" ] && tail -c +"$(( ${1##*:} + 1 ))" "$OUTFILE" || true; }
+
 node_bin() {
   local n="${OPENFACTORY_NODE:-$(command -v node || true)}"
   [ -n "$n" ] || fail "no se encontró node en el PATH. Instala Node.js 22.12 o superior, o define OPENFACTORY_NODE."
@@ -128,11 +147,14 @@ current_pid() {
   if service_installed; then service_pid; elif pid_alive; then cat "$PIDFILE"; fi
 }
 
+# Espera a que /status responda. Falla antes si el proceso muere o si el servidor
+# registra un fallo de arranque en startup.log después de la posición $1.
 wait_until_up() {
-  local i
+  local off="${1:-0:0}" i
   for i in $(seq 1 60); do
     if probe >/dev/null; then return 0; fi
-    if ! service_installed && ! pid_alive; then return 1; fi
+    if ! service_installed && ! pid_alive; then sleep 1; return 1; fi
+    if log_since "$off" | grep -q 'ERROR No arrancó'; then return 1; fi
     sleep 1
   done
   return 1
@@ -145,8 +167,11 @@ cmd_start() {
     return 0
   fi
   if probe >/dev/null; then
+    script_log ERROR "start: el puerto $PORT ya responde, pero no es un OpenFactory iniciado con este script."
     fail "el puerto $PORT ya responde, pero no es un OpenFactory iniciado con este script. Revisa qué proceso lo usa."
   fi
+  local off; off="$(log_size)"
+  script_log INFO "start pedido por $(id -un) ($(service_installed && echo servicio || echo 'segundo plano'))"
   if service_installed; then
     service_cmd start
   else
@@ -162,22 +187,41 @@ cmd_start() {
     echo $! >"$PIDFILE"
   fi
   say "Iniciando OpenFactory..."
-  if wait_until_up; then
+  if wait_until_up "$off"; then
     say "OpenFactory iniciado (PID $(current_pid)) en http://${PROBE_HOST}:${PORT}"
   else
-    say "OpenFactory no respondió en $STATUS_URL. Últimas líneas del log:" >&2
-    if service_installed && [ "$OS" = Linux ]; then
-      journalctl -u "$SERVICE" -n 20 --no-pager 2>/dev/null >&2 || true
-    else
-      tail -n 20 "$OUTFILE" >&2 2>/dev/null || true
-    fi
+    report_start_failure "$off"
     exit 1
   fi
+}
+
+# Muestra por qué no arrancó: lo que el servidor escribió en startup.log desde
+# el intento, o, si no alcanzó a escribir nada, la salida del proceso.
+report_start_failure() {
+  local off="$1" new
+  new="$(log_since "$off" | grep -v '\[script\]' || true)"
+  if [ -n "$new" ]; then
+    say "OpenFactory no arrancó. Del log de arranque ($STARTUP_LOG):" >&2
+    printf '%s\n' "$new" | tail -n 25 >&2
+  else
+    local out=""
+    out="$(out_since "$off" | tail -n 15)"
+    if pid_alive || [ -n "$(current_pid)" ]; then
+      script_log ERROR "start: el proceso sigue vivo pero $STATUS_URL no respondió en 60 s."
+      say "OpenFactory no respondió en $STATUS_URL en 60 s. Salida del proceso ($OUTFILE):" >&2
+    else
+      script_log ERROR "start: el proceso terminó antes de registrar su arranque (¿node, dependencias o permisos?). Primera línea de la salida: $(printf '%s' "$out" | grep -m1 -E '.' | cut -c1-200)"
+      say "OpenFactory terminó antes de poder registrar su arranque. Salida del proceso ($OUTFILE):" >&2
+    fi
+    if [ -n "$out" ]; then printf '%s\n' "$out" >&2; else say "(sin salida)" >&2; fi
+  fi
+  say "Historial completo: bin/openfactory logs startup" >&2
 }
 
 cmd_stop() {
   if service_installed; then
     if [ -z "$(service_pid)" ]; then say "OpenFactory no está corriendo."; return 0; fi
+    script_log INFO "stop pedido por $(id -un) (servicio)"
     service_cmd stop
     local i; for i in $(seq 1 "$STOP_TIMEOUT"); do [ -z "$(service_pid)" ] && break; sleep 1; done
     [ -z "$(service_pid)" ] && say "OpenFactory detenido." || fail "el servicio no se detuvo en ${STOP_TIMEOUT}s."
@@ -189,6 +233,7 @@ cmd_stop() {
     return 0
   fi
   local pid i; pid="$(cat "$PIDFILE")"
+  script_log INFO "stop pedido por $(id -un) (PID $pid)"
   # SIGTERM: el servidor cierra el scheduler, los listeners, el log y la BD.
   kill -TERM "$pid" 2>/dev/null || true
   for i in $(seq 1 "$STOP_TIMEOUT"); do
@@ -197,6 +242,7 @@ cmd_stop() {
   done
   if kill -0 "$pid" 2>/dev/null; then
     say "No se detuvo en ${STOP_TIMEOUT}s; forzando (SIGKILL)."
+    script_log WARN "stop: no se detuvo en ${STOP_TIMEOUT}s; se forzó con SIGKILL (PID $pid)."
     kill -KILL "$pid" 2>/dev/null || true
   fi
   rm -f "$PIDFILE"
@@ -206,21 +252,31 @@ cmd_stop() {
 cmd_restart() {
   if service_installed; then
     check_ready
+    local off; off="$(log_size)"
+    script_log INFO "restart pedido por $(id -un) (servicio)"
     service_cmd restart
     say "Reiniciando OpenFactory..."
-    wait_until_up && say "OpenFactory iniciado (PID $(current_pid)) en http://${PROBE_HOST}:${PORT}" || fail "no respondió en $STATUS_URL"
+    if wait_until_up "$off"; then say "OpenFactory iniciado (PID $(current_pid)) en http://${PROBE_HOST}:${PORT}"; else report_start_failure "$off"; exit 1; fi
   else
     cmd_stop
     cmd_start
   fi
 }
 
+last_event() {
+  [ -f "$STARTUP_LOG" ] || return 0
+  grep -E 'Arrancando|en marcha|No arrancó|Detenido|Caída|terminado con código|\[script\] ERROR' "$STARTUP_LOG" | tail -n 1
+}
+
 cmd_status() {
-  local pid mode
+  local pid mode ev
+  ev="$(last_event)"
+  trap '[ -n "$ev" ] && say "  Último evento: $ev"' EXIT
   if service_installed; then mode="servicio ($([ "$OS" = Darwin ] && echo launchd || echo systemd): $SERVICE)"; else mode="proceso en segundo plano"; fi
   pid="$(current_pid || true)"
   if [ -z "$pid" ]; then
     say "OpenFactory está detenido. Modo: $mode."
+    case "$ev" in *"en marcha"*|*Arrancando*) say "  Aviso: el último arranque no registró su detención; el proceso se cerró a la fuerza o se apagó el equipo." ;; esac
     exit 3
   fi
   local info; info="$(probe || true)"
@@ -234,14 +290,17 @@ cmd_status() {
 }
 
 cmd_logs() {
-  local f; f="$(env_value APP_LOG_PATH "$ROOT/storage/logs")"
-  case "$f" in /*) ;; *) f="$ROOT/${f#./}" ;; esac
-  if service_installed && [ "$OS" = Linux ]; then
-    exec journalctl -u "$SERVICE" -f -n 50
-  fi
+  case "${1:-}" in
+    startup|arranque)
+      [ -f "$STARTUP_LOG" ] || fail "todavía no hay log de arranque ($STARTUP_LOG)."
+      exec tail -n "${2:-100}" "$STARTUP_LOG" ;;
+    '') ;;
+    *) fail "uso: bin/openfactory logs [startup [líneas]]" ;;
+  esac
   local files=()
+  [ -f "$STARTUP_LOG" ] && files+=("$STARTUP_LOG")
   [ -f "$OUTFILE" ] && files+=("$OUTFILE")
-  [ -f "$f/dreamfactory.log" ] && files+=("$f/dreamfactory.log")
+  [ -f "$LOGDIR/dreamfactory.log" ] && files+=("$LOGDIR/dreamfactory.log")
   [ ${#files[@]} -gt 0 ] || fail "todavía no hay logs."
   exec tail -n 50 -F "${files[@]}"
 }
@@ -267,6 +326,9 @@ install_systemd() {
 Description=OpenFactory ($SERVICE)
 After=network-online.target
 Wants=network-online.target
+# Si falla 5 veces en 5 minutos deja de reintentar (la causa queda en startup.log).
+StartLimitIntervalSec=300
+StartLimitBurst=5
 
 [Service]
 Type=simple
@@ -374,7 +436,8 @@ Uso: bin/openfactory <comando>
   stop               Lo detiene de forma ordenada
   restart            stop + start
   status             Dice si está corriendo (código de salida 0 si corre, 3 si no)
-  logs               Muestra el log en vivo
+  logs               Muestra en vivo los logs (arranque, salida del proceso y aplicación)
+  logs startup [n]   Historial de arranques y detenciones, con la causa de cada fallo
   setup [opciones]   Primera instalación: .env, APP_KEY, tablas y primer administrador
                      (--email, --password, --first-name, --last-name)
   install-service    Registra el servicio del sistema (systemd o launchd; pide sudo)
@@ -387,7 +450,7 @@ case "${1:-}" in
   stop)              cmd_stop ;;
   restart)           cmd_restart ;;
   status)            cmd_status ;;
-  logs)              cmd_logs ;;
+  logs)              shift; cmd_logs "$@" ;;
   setup)             shift; cmd_setup "$@" ;;
   install-service)   cmd_install_service ;;
   uninstall-service) cmd_uninstall_service ;;
