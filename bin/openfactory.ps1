@@ -90,7 +90,7 @@ function Read-Since([string]$f, [long]$Offset) {
 
 function Get-LastEvent {
   if (-not (Test-Path $StartupLog)) { return $null }
-  return Select-String -Path $StartupLog -Pattern 'Arrancando|en marcha|No arrancó|Detenido|Caída|terminado con código|\[script\] ERROR' -Encoding UTF8 |
+  return Select-String -Path $StartupLog -Pattern 'Starting OpenFactory|is running at|Startup failed|Stopped|Crashed|Process exited with code|\[script\] ERROR' -Encoding UTF8 |
     Select-Object -Last 1 | ForEach-Object { $_.Line }
 }
 
@@ -99,35 +99,35 @@ function Get-LastEvent {
 function Show-StartFailure($Mark) {
   $new = (Read-Since $StartupLog $Mark.startup) -split "`r?`n" | Where-Object { $_ -and $_ -notmatch '\[script\]' }
   if ($new) {
-    [Console]::Error.WriteLine("OpenFactory no arrancó. Del log de arranque ($StartupLog):")
+    [Console]::Error.WriteLine("OpenFactory failed to start. From the startup log ($StartupLog):")
     $new | Select-Object -Last 25 | ForEach-Object { [Console]::Error.WriteLine($_) }
   } else {
     $out = ((Read-Since $ErrFile $Mark.err) + (Read-Since $OutFile $Mark.out)).Trim()
     if (Get-CurrentPid) {
-      Write-ScriptLog 'ERROR' "start: el proceso sigue vivo pero $StatusUrl no respondió en 60 s."
-      [Console]::Error.WriteLine("OpenFactory no respondió en $StatusUrl en 60 s. Salida del proceso:")
+      Write-ScriptLog 'ERROR' "start: the process is alive but $StatusUrl did not answer within 60 s."
+      [Console]::Error.WriteLine("OpenFactory did not answer at $StatusUrl within 60 s. Process output:")
     } else {
       $first = ($out -split "`r?`n" | Where-Object { $_ } | Select-Object -First 1)
       if ($first -and $first.Length -gt 200) { $first = $first.Substring(0, 200) }
-      Write-ScriptLog 'ERROR' "start: el proceso terminó antes de registrar su arranque (¿node, dependencias o permisos?). Primera línea de la salida: $first"
-      [Console]::Error.WriteLine('OpenFactory terminó antes de poder registrar su arranque. Salida del proceso:')
+      Write-ScriptLog 'ERROR' "start: the process exited before logging its startup (node, dependencies or permissions?). First line of output: $first"
+      [Console]::Error.WriteLine('OpenFactory exited before it could log its startup. Process output:')
     }
-    if ($out) { ($out -split "`r?`n" | Select-Object -Last 15) | ForEach-Object { [Console]::Error.WriteLine($_) } } else { [Console]::Error.WriteLine('(sin salida)') }
+    if ($out) { ($out -split "`r?`n" | Select-Object -Last 15) | ForEach-Object { [Console]::Error.WriteLine($_) } } else { [Console]::Error.WriteLine('(no output)') }
   }
-  [Console]::Error.WriteLine('Historial completo: bin\openfactory.cmd logs startup')
+  [Console]::Error.WriteLine('Full history: bin\openfactory.cmd logs startup')
 }
 
 function Get-Node {
   $n = $env:OPENFACTORY_NODE
   if (-not $n) { $c = Get-Command node -ErrorAction SilentlyContinue; if ($c) { $n = $c.Source } }
-  if (-not $n) { Fail 'no se encontró node en el PATH. Instala Node.js 22.12 o superior, o define OPENFACTORY_NODE.' }
+  if (-not $n) { Fail 'node not found in PATH. Install Node.js 22.12 or later, or set OPENFACTORY_NODE.' }
   return $n
 }
 
 function Test-Ready {
-  if (-not (Test-Path (Join-Path $Root 'node_modules'))) { Fail 'faltan las dependencias. Corre primero: pnpm install' }
-  if (-not (Test-Path (Join-Path $Root '.env'))) { Fail 'no existe .env. Corre primero: bin\openfactory.cmd setup' }
-  if (-not (Get-EnvValue 'APP_KEY')) { Fail 'falta APP_KEY en .env. Corre primero: bin\openfactory.cmd setup' }
+  if (-not (Test-Path (Join-Path $Root 'node_modules'))) { Fail 'dependencies are missing. Run first: pnpm install' }
+  if (-not (Test-Path (Join-Path $Root '.env'))) { Fail '.env not found. Run first: bin\openfactory.cmd setup' }
+  if (-not (Get-EnvValue 'APP_KEY')) { Fail 'APP_KEY is missing in .env. Run first: bin\openfactory.cmd setup' }
 }
 
 function Invoke-Probe {
@@ -176,7 +176,7 @@ function Wait-Up($Mark = $null) {
   for ($i = 0; $i -lt 60; $i++) {
     if (Invoke-Probe) { return $true }
     if (-not (Test-ServiceInstalled) -and -not (Get-BgPid)) { Start-Sleep -Milliseconds 500; return $false }
-    if ($Mark -and (Read-Since $StartupLog $Mark.startup) -match 'ERROR No arrancó') { return $false }
+    if ($Mark -and (Read-Since $StartupLog $Mark.startup) -match 'ERROR Startup failed') { return $false }
     Start-Sleep -Seconds 1
   }
   return $false
@@ -208,12 +208,12 @@ if ([OF.K]::AttachConsole($TargetPid)) {
 function Start-Of {
   Test-Ready
   $cur = Get-CurrentPid
-  if ($cur) { Say "OpenFactory ya está corriendo (PID $cur)."; return }
-  if (Invoke-Probe) { Write-ScriptLog 'ERROR' "start: el puerto $Port ya responde, pero no es un OpenFactory iniciado con este script."; Fail "el puerto $Port ya responde, pero no es un OpenFactory iniciado con este script. Revisa qué proceso lo usa." }
+  if ($cur) { Say "OpenFactory is already running (PID $cur)."; return }
+  if (Invoke-Probe) { Write-ScriptLog 'ERROR' "start: port $Port is already answering, but it is not an OpenFactory started by this script."; Fail "port $Port is already answering, but it is not an OpenFactory started by this script. Check which process is using it." }
   $mark = Get-LogMark
-  Write-ScriptLog 'INFO' "start pedido por $env:USERNAME ($(if (Test-ServiceInstalled) { 'servicio' } else { 'segundo plano' }))"
+  Write-ScriptLog 'INFO' "start requested by $env:USERNAME ($(if (Test-ServiceInstalled) { 'service' } else { 'background' }))"
   if (Test-ServiceInstalled) {
-    try { Start-Service -Name $Service } catch { Write-ScriptLog 'ERROR' "start: Windows no pudo iniciar el servicio: $($_.Exception.Message)" }
+    try { Start-Service -Name $Service } catch { Write-ScriptLog 'ERROR' "start: Windows could not start the service: $($_.Exception.Message)" }
   } else {
     $node = Get-Node
     New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
@@ -222,9 +222,9 @@ function Start-Of {
       -WindowStyle Hidden -RedirectStandardOutput $OutFile -RedirectStandardError $ErrFile -PassThru
     Set-Content -Path $PidFile -Value $p.Id -Encoding ascii
   }
-  Say 'Iniciando OpenFactory...'
+  Say 'Starting OpenFactory...'
   if (Wait-Up $mark) {
-    Say "OpenFactory iniciado (PID $(Get-CurrentPid)) en http://${ProbeHost}:$Port"
+    Say "OpenFactory started (PID $(Get-CurrentPid)) at http://${ProbeHost}:$Port"
   } else {
     Show-StartFailure $mark
     exit 1
@@ -233,34 +233,34 @@ function Start-Of {
 
 function Stop-Of {
   if (Test-ServiceInstalled) {
-    if ((Get-OfService).Status -ne 'Running') { Say 'OpenFactory no está corriendo.'; return }
-    Write-ScriptLog 'INFO' "stop pedido por $env:USERNAME (servicio)"
+    if ((Get-OfService).Status -ne 'Running') { Say 'OpenFactory is not running.'; return }
+    Write-ScriptLog 'INFO' "stop requested by $env:USERNAME (service)"
     Stop-Service -Name $Service
-    Say 'OpenFactory detenido.'
+    Say 'OpenFactory stopped.'
     return
   }
   $id = Get-BgPid
-  if (-not $id) { Remove-Item $PidFile -ErrorAction SilentlyContinue; Say 'OpenFactory no está corriendo.'; return }
-  Write-ScriptLog 'INFO' "stop pedido por $env:USERNAME (PID $id)"
+  if (-not $id) { Remove-Item $PidFile -ErrorAction SilentlyContinue; Say 'OpenFactory is not running.'; return }
+  Write-ScriptLog 'INFO' "stop requested by $env:USERNAME (PID $id)"
   Send-CtrlC $id
   $p = Get-Process -Id $id -ErrorAction SilentlyContinue
   if ($p -and -not $p.WaitForExit($StopTimeout * 1000)) {
-    Say "No se detuvo en ${StopTimeout}s; forzando."
-    Write-ScriptLog 'WARN' "stop: no se detuvo en ${StopTimeout}s; se forzó el cierre (PID $id)."
+    Say "Did not stop within ${StopTimeout}s; forcing."
+    Write-ScriptLog 'WARN' "stop: did not stop within ${StopTimeout}s; process was killed (PID $id)."
     Stop-Process -Id $id -Force -ErrorAction SilentlyContinue
   }
   Remove-Item $PidFile -ErrorAction SilentlyContinue
-  Say 'OpenFactory detenido.'
+  Say 'OpenFactory stopped.'
 }
 
 function Restart-Of {
   if (Test-ServiceInstalled) {
     Test-Ready
     $mark = Get-LogMark
-    Write-ScriptLog 'INFO' "restart pedido por $env:USERNAME (servicio)"
+    Write-ScriptLog 'INFO' "restart requested by $env:USERNAME (service)"
     Restart-Service -Name $Service
-    Say 'Reiniciando OpenFactory...'
-    if (Wait-Up $mark) { Say "OpenFactory iniciado (PID $(Get-CurrentPid)) en http://${ProbeHost}:$Port" } else { Show-StartFailure $mark; exit 1 }
+    Say 'Restarting OpenFactory...'
+    if (Wait-Up $mark) { Say "OpenFactory started (PID $(Get-CurrentPid)) at http://${ProbeHost}:$Port" } else { Show-StartFailure $mark; exit 1 }
   } else {
     Stop-Of
     Start-Of
@@ -268,31 +268,31 @@ function Restart-Of {
 }
 
 function Show-Status {
-  $mode = if (Test-ServiceInstalled) { "servicio de Windows ($Service)" } else { 'proceso en segundo plano' }
+  $mode = if (Test-ServiceInstalled) { "Windows service ($Service)" } else { 'background process' }
   $id = Get-CurrentPid
   $ev = Get-LastEvent
   if (-not $id) {
-    Say "OpenFactory está detenido. Modo: $mode."
-    if ($ev -match 'en marcha|Arrancando') { Say '  Aviso: el último arranque no registró su detención; el proceso se cerró a la fuerza o se apagó el equipo.' }
-    if ($ev) { Say "  Último evento: $ev" }
+    Say "OpenFactory is stopped. Mode: $mode."
+    if ($ev -match 'is running at|Starting OpenFactory') { Say '  Warning: the last run did not log a shutdown; the process was killed or the machine was turned off.' }
+    if ($ev) { Say "  Last event: $ev" }
     exit 3
   }
   $info = Invoke-Probe
   if ($info) {
-    Say "OpenFactory está corriendo. PID $id, puerto $Port. Modo: $mode."
+    Say "OpenFactory is running. PID $id, port $Port. Mode: $mode."
     Say "  /status: $info"
-    if ($ev) { Say "  Último evento: $ev" }
+    if ($ev) { Say "  Last event: $ev" }
     exit 0
   }
-  Say "El proceso existe (PID $id) pero $StatusUrl no responde. Puede estar arrancando. Modo: $mode."
-  if ($ev) { Say "  Último evento: $ev" }
+  Say "The process exists (PID $id) but $StatusUrl does not answer. It may still be starting. Mode: $mode."
+  if ($ev) { Say "  Last event: $ev" }
   exit 4
 }
 
 function Show-Logs {
   if ($Rest.Count -gt 0) {
-    if ($Rest[0] -notin @('startup', 'arranque')) { Fail 'uso: bin\openfactory.cmd logs [startup [líneas]]' }
-    if (-not (Test-Path $StartupLog)) { Fail "todavía no hay log de arranque ($StartupLog)." }
+    if ($Rest[0] -notin @('startup')) { Fail 'usage: bin\openfactory.cmd logs [startup [lines]]' }
+    if (-not (Test-Path $StartupLog)) { Fail "there is no startup log yet ($StartupLog)." }
     $n = if ($Rest.Count -gt 1) { [int]$Rest[1] } else { 100 }
     Get-Content $StartupLog -Tail $n -Encoding UTF8
     return
@@ -300,18 +300,18 @@ function Show-Logs {
   $dir = $AppLogDir
   $files = @($StartupLog, $OutFile, $ErrFile, (Join-Path $dir 'dreamfactory.log'), (Join-Path $WinDir "$Service-service.out.log"), (Join-Path $WinDir "$Service-service.err.log")) |
     Where-Object { Test-Path $_ }
-  if (-not $files) { Fail 'todavía no hay logs.' }
+  if (-not $files) { Fail 'there are no logs yet.' }
   $main = if (Test-Path (Join-Path $dir 'dreamfactory.log')) { Join-Path $dir 'dreamfactory.log' } else { $files[0] }
-  if (Test-Path $StartupLog) { Say '--- Últimos eventos de arranque ---'; Get-Content $StartupLog -Tail 10 -Encoding UTF8; Say '---' }
-  Say "Mostrando $main (Ctrl+C para salir). Otros logs: $($files -join ', ')"
+  if (Test-Path $StartupLog) { Say '--- Latest startup events ---'; Get-Content $StartupLog -Tail 10 -Encoding UTF8; Say '---' }
+  Say "Showing $main (Ctrl+C to exit). Other logs: $($files -join ', ')"
   Get-Content $main -Tail 50 -Wait
 }
 
 # Igual que df:setup de DreamFactory: .env, APP_KEY, migraciones, semilla y primer administrador.
 function Invoke-Setup {
-  if (-not (Test-Path (Join-Path $Root 'node_modules'))) { Fail 'faltan las dependencias. Corre primero: pnpm install' }
+  if (-not (Test-Path (Join-Path $Root 'node_modules'))) { Fail 'dependencies are missing. Run first: pnpm install' }
   $node = Get-Node
-  if (-not (Test-Path (Join-Path $Root '.env'))) { Copy-Item (Join-Path $Root '.env.example') (Join-Path $Root '.env'); Say 'Creado .env a partir de .env.example.' }
+  if (-not (Test-Path (Join-Path $Root '.env'))) { Copy-Item (Join-Path $Root '.env.example') (Join-Path $Root '.env'); Say 'Created .env from .env.example.' }
   if (-not (Get-EnvValue 'APP_KEY')) { & $node --import tsx apps/cli/src/main.ts key:generate; if ($LASTEXITCODE) { exit $LASTEXITCODE } }
   & $node --import tsx apps/cli/src/main.ts setup @Rest
   exit $LASTEXITCODE
@@ -323,22 +323,22 @@ function Get-WinSW {
   if ($env:OPENFACTORY_WINSW) {
     Copy-Item $env:OPENFACTORY_WINSW $WinSWExe
   } else {
-    Say "Descargando WinSW 2.12.0 desde GitHub..."
+    Say "Downloading WinSW 2.12.0 from GitHub..."
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     Invoke-WebRequest -Uri $WinSWUrl -OutFile $WinSWExe -UseBasicParsing
   }
   $hash = (Get-FileHash $WinSWExe -Algorithm SHA256).Hash
   if ($hash -ne $WinSWSha256) {
     Remove-Item $WinSWExe -Force
-    Fail "el SHA-256 de WinSW no coincide ($hash). No se instaló el servicio."
+    Fail "WinSW SHA-256 does not match ($hash). The service was not installed."
   }
 }
 
 function Install-OfService {
   Test-Ready
-  if (-not (Test-Admin)) { Fail 'install-service necesita una consola de PowerShell abierta como administrador.' }
-  if (Test-ServiceInstalled) { Say 'El servicio ya está instalado. Para regenerarlo: uninstall-service y luego install-service.'; return }
-  if (Get-BgPid) { Say 'Deteniendo el proceso en segundo plano para pasarlo al servicio...'; Stop-Of }
+  if (-not (Test-Admin)) { Fail 'install-service needs a PowerShell console opened as Administrator.' }
+  if (Test-ServiceInstalled) { Say 'The service is already installed. To regenerate it: uninstall-service, then install-service.'; return }
+  if (Get-BgPid) { Say 'Stopping the background process so the service can take over...'; Stop-Of }
   $node = Get-Node
   Get-WinSW
   New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
@@ -347,7 +347,7 @@ function Install-OfService {
 <service>
   <id>$(& $esc $Service)</id>
   <name>OpenFactory ($(& $esc $Service))</name>
-  <description>OpenFactory: API REST compatible con DreamFactory 2.14 ($(& $esc $Root))</description>
+  <description>OpenFactory: REST API compatible with DreamFactory 2.14 ($(& $esc $Root))</description>
   <executable>$(& $esc $node)</executable>
   <arguments>--import tsx $Entry</arguments>
   <workingdirectory>$(& $esc $Root)</workingdirectory>
@@ -367,34 +367,34 @@ function Install-OfService {
 "@
   Set-Content -Path $WinSWXml -Value $xml -Encoding UTF8
   & $WinSWExe install
-  if ($LASTEXITCODE) { Fail "WinSW no pudo instalar el servicio (código $LASTEXITCODE)." }
+  if ($LASTEXITCODE) { Fail "WinSW could not install the service (code $LASTEXITCODE)." }
   Start-Service -Name $Service
-  Say "Servicio de Windows '$Service' instalado. Arranca con el equipo y se reinicia si se cae."
-  if (Wait-Up) { Say "OpenFactory iniciado (PID $(Get-CurrentPid)) en http://${ProbeHost}:$Port" } else { Say "Aviso: todavía no responde en $StatusUrl. Revisa: bin\openfactory.cmd logs" }
+  Say "Windows service '$Service' installed. It starts with the machine and restarts if it crashes."
+  if (Wait-Up) { Say "OpenFactory started (PID $(Get-CurrentPid)) at http://${ProbeHost}:$Port" } else { Say "Warning: not answering yet at $StatusUrl. Check: bin\openfactory.cmd logs" }
 }
 
 function Uninstall-OfService {
-  if (-not (Test-ServiceInstalled)) { Say 'El servicio no está instalado.'; return }
-  if (-not (Test-Admin)) { Fail 'uninstall-service necesita una consola de PowerShell abierta como administrador.' }
+  if (-not (Test-ServiceInstalled)) { Say 'The service is not installed.'; return }
+  if (-not (Test-Admin)) { Fail 'uninstall-service needs a PowerShell console opened as Administrator.' }
   if ((Get-OfService).Status -ne 'Stopped') { Stop-Service -Name $Service }
   if (Test-Path $WinSWExe) { & $WinSWExe uninstall } else { & sc.exe delete $Service | Out-Null }
-  Say "Servicio $Service desinstalado y detenido."
+  Say "Service $Service stopped and uninstalled."
 }
 
 function Show-Usage {
   @'
-Uso: bin\openfactory.cmd <comando>
+Usage: bin\openfactory.cmd <command>
 
-  start              Inicia OpenFactory en segundo plano (o el servicio, si está instalado)
-  stop               Lo detiene de forma ordenada
+  start              Start OpenFactory in the background (or the service, if installed)
+  stop               Stop it gracefully
   restart            stop + start
-  status             Dice si está corriendo (código de salida 0 si corre, 3 si no)
-  logs               Últimos eventos de arranque y el log de la aplicación en vivo
-  logs startup [n]   Historial de arranques y detenciones, con la causa de cada fallo
-  setup [opciones]   Primera instalación: .env, APP_KEY, tablas y primer administrador
+  status             Show whether it is running (exit code 0 if running, 3 if not)
+  logs               Latest startup events, then follow the application log live
+  logs startup [n]   History of starts and stops, with the cause of each failure
+  setup [options]    First install: .env, APP_KEY, tables and first administrator
                      (--email, --password, --first-name, --last-name)
-  install-service    Registra el servicio de Windows con WinSW (como administrador)
-  uninstall-service  Lo quita
+  install-service    Register the Windows service with WinSW (as Administrator)
+  uninstall-service  Remove it
 '@ | Write-Host
 }
 
