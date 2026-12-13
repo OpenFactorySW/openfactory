@@ -124,7 +124,7 @@ service_pid() {
 
 service_cmd() {
   case "$OS:$1" in
-    Linux:start)    as_root systemctl start "$SERVICE" ;;
+    Linux:start)    as_root systemctl reset-failed "$SERVICE" 2>/dev/null || true; as_root systemctl start "$SERVICE" ;;
     Linux:stop)     as_root systemctl stop "$SERVICE" ;;
     Linux:restart)  as_root systemctl restart "$SERVICE" ;;
     Darwin:start)   as_root launchctl kickstart "system/$LAUNCHD_LABEL" ;;
