@@ -8,3 +8,6 @@ coverage/
 .DS_Store
 test-results/
 playwright-report/
+
+# Servicio de Windows (WinSW): binario descargado, configuración y logs
+bin/windows/

@@ -1,0 +1,396 @@
+#!/usr/bin/env bash
+# Control de OpenFactory en Linux y macOS.
+#
+#   bin/openfactory start | stop | restart | status | logs | setup
+#   bin/openfactory install-service | uninstall-service
+#
+# Sin servicio instalado, start deja el servidor corriendo en segundo plano
+# (se puede cerrar la terminal) y guarda el PID en storage/openfactory.pid.
+# Con el servicio instalado (systemd en Linux, launchd en macOS), start, stop,
+# restart y status actúan sobre el servicio, que arranca con el equipo y se
+# reinicia si el proceso se cae.
+#
+# Variables opcionales:
+#   OPENFACTORY_SERVICE  nombre del servicio (por defecto "openfactory")
+#   OPENFACTORY_NODE     ruta de node (por defecto, el node del PATH)
+#   OPENFACTORY_STOP_TIMEOUT  segundos de espera al detener (por defecto 30)
+
+set -euo pipefail
+
+# Raíz del proyecto: la carpeta padre de bin/, siguiendo enlaces simbólicos.
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+ROOT="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
+cd "$ROOT"
+
+SERVICE="${OPENFACTORY_SERVICE:-openfactory}"
+LAUNCHD_LABEL="com.openfactory.${SERVICE}"
+STOP_TIMEOUT="${OPENFACTORY_STOP_TIMEOUT:-30}"
+PIDFILE="$ROOT/storage/openfactory.pid"
+OUTFILE="$ROOT/storage/logs/server.out"
+ENTRY="apps/server/src/main.ts"
+OS="$(uname -s)"
+
+say()  { printf '%s\n' "$*"; }
+fail() { printf 'Error: %s\n' "$*" >&2; exit 1; }
+
+# Lee una variable del .env sin ejecutarlo.
+env_value() {
+  local key="$1" default="${2:-}" line
+  if [ -f "$ROOT/.env" ]; then
+    line="$(grep -E "^[[:space:]]*${key}=" "$ROOT/.env" | tail -n 1 || true)"
+    if [ -n "$line" ]; then
+      line="${line#*=}"
+      line="${line%\"}"; line="${line#\"}"; line="${line%\'}"; line="${line#\'}"
+      [ -n "$line" ] && { printf '%s' "$line"; return; }
+    fi
+  fi
+  printf '%s' "$default"
+}
+
+PORT="${PORT:-$(env_value PORT 8080)}"
+HOST="${HOST:-$(env_value HOST 0.0.0.0)}"
+case "$HOST" in 0.0.0.0|::|'') PROBE_HOST=127.0.0.1 ;; *) PROBE_HOST="$HOST" ;; esac
+STATUS_URL="http://${PROBE_HOST}:${PORT}/status"
+
+node_bin() {
+  local n="${OPENFACTORY_NODE:-$(command -v node || true)}"
+  [ -n "$n" ] || fail "no se encontró node en el PATH. Instala Node.js 22.12 o superior, o define OPENFACTORY_NODE."
+  printf '%s' "$n"
+}
+
+check_ready() {
+  [ -d "$ROOT/node_modules" ] || fail "faltan las dependencias. Corre primero: pnpm install"
+  [ -f "$ROOT/.env" ] || fail "no existe .env. Corre primero: bin/openfactory setup"
+  [ -n "$(env_value APP_KEY)" ] || fail "falta APP_KEY en .env. Corre primero: bin/openfactory setup"
+}
+
+# Responde /status? Imprime la respuesta si curl existe.
+probe() {
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsS --max-time 2 "$STATUS_URL" 2>/dev/null
+  else
+    (exec 3<>"/dev/tcp/${PROBE_HOST}/${PORT}") 2>/dev/null
+  fi
+}
+
+# ---------- Modo servicio ----------
+
+systemd_unit() { printf '/etc/systemd/system/%s.service' "$SERVICE"; }
+launchd_plist() { printf '/Library/LaunchDaemons/%s.plist' "$LAUNCHD_LABEL"; }
+
+service_installed() {
+  case "$OS" in
+    Linux)  [ -f "$(systemd_unit)" ] ;;
+    Darwin) [ -f "$(launchd_plist)" ] ;;
+    *)      return 1 ;;
+  esac
+}
+
+as_root() { if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi; }
+
+service_pid() {
+  case "$OS" in
+    Linux)
+      local p; p="$(systemctl show -p MainPID --value "$SERVICE" 2>/dev/null || echo 0)"
+      [ "${p:-0}" != "0" ] && printf '%s' "$p" ;;
+    Darwin)
+      launchctl print "system/$LAUNCHD_LABEL" 2>/dev/null | awk '$1=="pid" {print $3; exit}' ;;
+  esac
+}
+
+service_cmd() {
+  case "$OS:$1" in
+    Linux:start)    as_root systemctl start "$SERVICE" ;;
+    Linux:stop)     as_root systemctl stop "$SERVICE" ;;
+    Linux:restart)  as_root systemctl restart "$SERVICE" ;;
+    Darwin:start)   as_root launchctl kickstart "system/$LAUNCHD_LABEL" ;;
+    Darwin:stop)    as_root launchctl kill SIGTERM "system/$LAUNCHD_LABEL" 2>/dev/null || true ;;
+    Darwin:restart) as_root launchctl kickstart -k "system/$LAUNCHD_LABEL" ;;
+  esac
+}
+
+# ---------- Modo proceso en segundo plano ----------
+
+pid_alive() {
+  [ -f "$PIDFILE" ] || return 1
+  local pid; pid="$(cat "$PIDFILE" 2>/dev/null || true)"
+  [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || return 1
+  # Un proceso zombi (terminado y sin recoger) cuenta como detenido.
+  case "$(ps -o stat= -p "$pid" 2>/dev/null)" in Z*) return 1 ;; esac
+}
+
+current_pid() {
+  if service_installed; then service_pid; elif pid_alive; then cat "$PIDFILE"; fi
+}
+
+wait_until_up() {
+  local i
+  for i in $(seq 1 60); do
+    if probe >/dev/null; then return 0; fi
+    if ! service_installed && ! pid_alive; then return 1; fi
+    sleep 1
+  done
+  return 1
+}
+
+cmd_start() {
+  check_ready
+  if [ -n "$(current_pid)" ]; then
+    say "OpenFactory ya está corriendo (PID $(current_pid))."
+    return 0
+  fi
+  if probe >/dev/null; then
+    fail "el puerto $PORT ya responde, pero no es un OpenFactory iniciado con este script. Revisa qué proceso lo usa."
+  fi
+  if service_installed; then
+    service_cmd start
+  else
+    local node; node="$(node_bin)"
+    mkdir -p "$(dirname "$PIDFILE")" "$(dirname "$OUTFILE")"
+    rm -f "$PIDFILE"
+    # nohup + setsid (si existe) para que el proceso no dependa de la terminal.
+    if command -v setsid >/dev/null 2>&1; then
+      nohup setsid "$node" --import tsx "$ENTRY" >>"$OUTFILE" 2>&1 < /dev/null &
+    else
+      nohup "$node" --import tsx "$ENTRY" >>"$OUTFILE" 2>&1 < /dev/null &
+    fi
+    echo $! >"$PIDFILE"
+  fi
+  say "Iniciando OpenFactory..."
+  if wait_until_up; then
+    say "OpenFactory iniciado (PID $(current_pid)) en http://${PROBE_HOST}:${PORT}"
+  else
+    say "OpenFactory no respondió en $STATUS_URL. Últimas líneas del log:" >&2
+    if service_installed && [ "$OS" = Linux ]; then
+      journalctl -u "$SERVICE" -n 20 --no-pager 2>/dev/null >&2 || true
+    else
+      tail -n 20 "$OUTFILE" >&2 2>/dev/null || true
+    fi
+    exit 1
+  fi
+}
+
+cmd_stop() {
+  if service_installed; then
+    if [ -z "$(service_pid)" ]; then say "OpenFactory no está corriendo."; return 0; fi
+    service_cmd stop
+    local i; for i in $(seq 1 "$STOP_TIMEOUT"); do [ -z "$(service_pid)" ] && break; sleep 1; done
+    [ -z "$(service_pid)" ] && say "OpenFactory detenido." || fail "el servicio no se detuvo en ${STOP_TIMEOUT}s."
+    return 0
+  fi
+  if ! pid_alive; then
+    rm -f "$PIDFILE"
+    say "OpenFactory no está corriendo."
+    return 0
+  fi
+  local pid i; pid="$(cat "$PIDFILE")"
+  # SIGTERM: el servidor cierra el scheduler, los listeners, el log y la BD.
+  kill -TERM "$pid" 2>/dev/null || true
+  for i in $(seq 1 "$STOP_TIMEOUT"); do
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 1
+  done
+  if kill -0 "$pid" 2>/dev/null; then
+    say "No se detuvo en ${STOP_TIMEOUT}s; forzando (SIGKILL)."
+    kill -KILL "$pid" 2>/dev/null || true
+  fi
+  rm -f "$PIDFILE"
+  say "OpenFactory detenido."
+}
+
+cmd_restart() {
+  if service_installed; then
+    check_ready
+    service_cmd restart
+    say "Reiniciando OpenFactory..."
+    wait_until_up && say "OpenFactory iniciado (PID $(current_pid)) en http://${PROBE_HOST}:${PORT}" || fail "no respondió en $STATUS_URL"
+  else
+    cmd_stop
+    cmd_start
+  fi
+}
+
+cmd_status() {
+  local pid mode
+  if service_installed; then mode="servicio ($([ "$OS" = Darwin ] && echo launchd || echo systemd): $SERVICE)"; else mode="proceso en segundo plano"; fi
+  pid="$(current_pid || true)"
+  if [ -z "$pid" ]; then
+    say "OpenFactory está detenido. Modo: $mode."
+    exit 3
+  fi
+  local info; info="$(probe || true)"
+  if [ -n "$info" ] || probe >/dev/null; then
+    say "OpenFactory está corriendo. PID $pid, puerto $PORT. Modo: $mode."
+    [ -n "$info" ] && say "  /status: $info"
+    exit 0
+  fi
+  say "El proceso existe (PID $pid) pero $STATUS_URL no responde. Puede estar arrancando. Modo: $mode."
+  exit 4
+}
+
+cmd_logs() {
+  local f; f="$(env_value APP_LOG_PATH "$ROOT/storage/logs")"
+  case "$f" in /*) ;; *) f="$ROOT/${f#./}" ;; esac
+  if service_installed && [ "$OS" = Linux ]; then
+    exec journalctl -u "$SERVICE" -f -n 50
+  fi
+  local files=()
+  [ -f "$OUTFILE" ] && files+=("$OUTFILE")
+  [ -f "$f/dreamfactory.log" ] && files+=("$f/dreamfactory.log")
+  [ ${#files[@]} -gt 0 ] || fail "todavía no hay logs."
+  exec tail -n 50 -F "${files[@]}"
+}
+
+# Igual que df:setup de DreamFactory: .env, APP_KEY, migraciones, semilla y primer administrador.
+cmd_setup() {
+  [ -d "$ROOT/node_modules" ] || fail "faltan las dependencias. Corre primero: pnpm install"
+  local node; node="$(node_bin)"
+  if [ ! -f "$ROOT/.env" ]; then cp "$ROOT/.env.example" "$ROOT/.env"; say "Creado .env a partir de .env.example."; fi
+  [ -n "$(env_value APP_KEY)" ] || "$node" --import tsx apps/cli/src/main.ts key:generate
+  "$node" --import tsx apps/cli/src/main.ts setup "$@"
+}
+
+install_systemd() {
+  local node user group unit tmp
+  node="$(node_bin)"
+  user="${SUDO_USER:-$(id -un)}"
+  group="$(id -gn "$user")"
+  unit="$(systemd_unit)"
+  tmp="$(mktemp)"
+  cat >"$tmp" <<EOF
+[Unit]
+Description=OpenFactory ($SERVICE)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=$user
+Group=$group
+WorkingDirectory=$ROOT
+Environment=PATH=$(dirname "$node"):/usr/local/bin:/usr/bin:/bin
+ExecStart=$node --import tsx $ENTRY
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=$STOP_TIMEOUT
+StandardOutput=append:$OUTFILE
+StandardError=append:$OUTFILE
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  as_root install -m 0644 "$tmp" "$unit"
+  rm -f "$tmp"
+  as_root systemctl daemon-reload
+  as_root systemctl enable "$SERVICE" >/dev/null
+  say "Servicio systemd instalado: $unit (usuario $user)."
+}
+
+install_launchd() {
+  local node user plist tmp
+  node="$(node_bin)"
+  user="${SUDO_USER:-$(id -un)}"
+  plist="$(launchd_plist)"
+  tmp="$(mktemp)"
+  cat >"$tmp" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$LAUNCHD_LABEL</string>
+  <key>UserName</key><string>$user</string>
+  <key>WorkingDirectory</key><string>$ROOT</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>$node</string>
+    <string>--import</string>
+    <string>tsx</string>
+    <string>$ENTRY</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>$(dirname "$node"):/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key>
+  <dict><key>SuccessfulExit</key><false/></dict>
+  <key>ThrottleInterval</key><integer>5</integer>
+  <key>ExitTimeOut</key><integer>$STOP_TIMEOUT</integer>
+  <key>StandardOutPath</key><string>$OUTFILE</string>
+  <key>StandardErrorPath</key><string>$OUTFILE</string>
+</dict>
+</plist>
+EOF
+  as_root install -m 0644 -o root -g wheel "$tmp" "$plist"
+  rm -f "$tmp"
+  say "Servicio launchd instalado: $plist (usuario $user)."
+}
+
+cmd_install_service() {
+  check_ready
+  if service_installed; then say "El servicio ya está instalado. Para regenerarlo: uninstall-service y luego install-service."; return 0; fi
+  # Si corre en segundo plano con este script, se detiene para que el servicio tome el puerto.
+  if pid_alive; then say "Deteniendo el proceso en segundo plano para pasarlo al servicio..."; cmd_stop; fi
+  mkdir -p "$(dirname "$OUTFILE")"; touch "$OUTFILE"
+  case "$OS" in
+    Linux)
+      command -v systemctl >/dev/null 2>&1 || fail "este Linux no usa systemd. Usa bin/openfactory start o configura el arranque a mano."
+      install_systemd
+      as_root systemctl start "$SERVICE" ;;
+    Darwin)
+      install_launchd
+      as_root launchctl bootstrap system "$(launchd_plist)" ;;
+    *) fail "sistema no soportado: $OS. En Windows usa bin\\openfactory.cmd." ;;
+  esac
+  say "Arranca con el equipo y se reinicia si se cae."
+  wait_until_up && say "OpenFactory iniciado (PID $(current_pid)) en http://${PROBE_HOST}:${PORT}" || say "Aviso: todavía no responde en $STATUS_URL. Revisa: bin/openfactory logs"
+}
+
+cmd_uninstall_service() {
+  if ! service_installed; then say "El servicio no está instalado."; return 0; fi
+  case "$OS" in
+    Linux)
+      as_root systemctl disable --now "$SERVICE" >/dev/null 2>&1 || true
+      as_root rm -f "$(systemd_unit)"
+      as_root systemctl daemon-reload ;;
+    Darwin)
+      as_root launchctl bootout "system/$LAUNCHD_LABEL" 2>/dev/null || true
+      as_root rm -f "$(launchd_plist)" ;;
+  esac
+  say "Servicio $SERVICE desinstalado y detenido."
+}
+
+usage() {
+  cat <<EOF
+Uso: bin/openfactory <comando>
+
+  start              Inicia OpenFactory en segundo plano (o el servicio, si está instalado)
+  stop               Lo detiene de forma ordenada
+  restart            stop + start
+  status             Dice si está corriendo (código de salida 0 si corre, 3 si no)
+  logs               Muestra el log en vivo
+  setup [opciones]   Primera instalación: .env, APP_KEY, tablas y primer administrador
+                     (--email, --password, --first-name, --last-name)
+  install-service    Registra el servicio del sistema (systemd o launchd; pide sudo)
+  uninstall-service  Lo quita
+EOF
+}
+
+case "${1:-}" in
+  start)             cmd_start ;;
+  stop)              cmd_stop ;;
+  restart)           cmd_restart ;;
+  status)            cmd_status ;;
+  logs)              cmd_logs ;;
+  setup)             shift; cmd_setup "$@" ;;
+  install-service)   cmd_install_service ;;
+  uninstall-service) cmd_uninstall_service ;;
+  -h|--help|help|'') usage ;;
+  *) usage >&2; exit 2 ;;
+esac
