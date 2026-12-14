@@ -247,6 +247,8 @@ Los scripts de eventos se crean en la pantalla Scripts o con `POST /api/v2/syste
 - Rust: `fn run(event: &mut Value, platform: &mut Platform) -> Value` con `serde_json::Value` y `json!`. `event["response"]["content"]["x"] = json!(1)`, `event.set_response(...)`, `platform.api.get(...)` (llamadas a la API de la instancia y a URLs `http://`; `https://` externas no), `platform.store.get/set`. Usa `return valor;` para devolver algo.
 - Como en DreamFactory, si el script devuelve un valor, ese valor reemplaza la respuesta. Un `panic` queda como error del script.
 
+Los scripts V8js corren en hilos reutilizables: cada ejecución tiene un contexto nuevo (no ve variables, `platform.store` ni módulos de la anterior) y conserva los límites de tiempo y memoria. `DF_SCRIPT_V8_POOL` fija cuántos hilos libres se guardan (por defecto los núcleos, hasta 4; `0` crea un hilo por script como antes), `DF_SCRIPT_V8_MAX_RUNS` cuántas ejecuciones hace un hilo antes de reciclarse (1000) y `DF_SCRIPT_MEMORY_MB` el heap de cada hilo (256).
+
 Otras variables: `DF_SCRIPT_TIMEOUT` (segundos, 60 por defecto), `DF_SCRIPTING_DISABLE` (`all` o una lista de tipos), `DF_SCRIPTING_STORAGE` y `DF_SCRIPTING_PATHS` (carpetas de librerías para `require`).
 
 La pantalla Scripts muestra la versión del intérprete o compilador de cada lenguaje (node, php, python3, go, cargo, o los de `DF_*_PATH`) y avisa si alguno no está instalado. Los datos salen de `GET system/script_type?versions=true`, una extensión de OpenFactory: sin ese parámetro la respuesta es la misma de DF.
