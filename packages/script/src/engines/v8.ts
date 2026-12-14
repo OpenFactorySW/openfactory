@@ -1,6 +1,6 @@
 import { availableParallelism } from 'node:os';
 import { MessageChannel, Worker, type MessagePort } from 'node:worker_threads';
-import { internalRequest, PlainException, type Row } from '@openfactory/core';
+import { inClusterWorker, internalRequest, PlainException, type Row } from '@openfactory/core';
 import { libraryPaths, scriptResponse, scriptTimeout, type Engine, type EngineResult, type EngineRun } from './common.ts';
 
 /**
@@ -14,7 +14,7 @@ import { libraryPaths, scriptResponse, scriptTimeout, type Engine, type EngineRe
  *   muere, la petición falla y el pool crea otro.
  * - tiempo: node:vm corta el script a los DF_SCRIPT_TIMEOUT segundos; si el hilo no responde
  *   (por ejemplo, esperando una llamada a platform.api), se termina 5 s después y se reemplaza.
- * Variables: DF_SCRIPT_V8_POOL (workers libres que se conservan, por defecto los núcleos hasta 4;
+ * Variables: DF_SCRIPT_V8_POOL (workers libres que se conservan, por defecto los núcleos hasta 4, o 2 por proceso en modo cluster;
  * 0 = un worker nuevo por script, como antes) y DF_SCRIPT_V8_MAX_RUNS (ejecuciones antes de
  * reciclar un worker, 1000). Con más scripts simultáneos que workers, esperan en cola; si uno
  * espera más de 50 ms se crea un hilo extra (evita bloqueos entre scripts que se llaman entre sí).
@@ -58,7 +58,8 @@ class V8Pool {
   private nextId = 1;
   private overflowTimer: NodeJS.Timeout | null = null;
 
-  private get size(): number { return intEnv('DF_SCRIPT_V8_POOL', Math.min(4, Math.max(1, availableParallelism()))); }
+  // En modo cluster cada proceso tiene su pool: por defecto 2 hilos por proceso.
+  private get size(): number { return intEnv('DF_SCRIPT_V8_POOL', inClusterWorker() ? 2 : Math.min(4, Math.max(1, availableParallelism()))); }
   private get maxRuns(): number { return Math.max(1, intEnv('DF_SCRIPT_V8_MAX_RUNS', 1000)); }
 
   run(r: EngineRun): Promise<EngineResult> {

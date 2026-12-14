@@ -1,6 +1,6 @@
 import {
   BadRequestException, BaseRestResource, RestException, checkPassword, InternalServerErrorException, NotFoundException, NotImplementedException, ServiceTypeGroups, ServiceUnavailableException, UnauthorizedException,
-  getAppIdByApiKey, hashPassword, nowString, setSessionData, toBool, verifyCredentials,
+  clusterPublish, clusterSubscribe, getAppIdByApiKey, hashPassword, nowString, setSessionData, toBool, verifyCredentials,
   type HandlerContext, type Row, type SessionContext,
 } from '@openfactory/core';
 import {
@@ -26,7 +26,8 @@ export async function login(
 /**
  * Límite de intentos fallidos de login por cuenta (no existe en DreamFactory 2.14).
  * OF_LOGIN_MAX_ATTEMPTS fallos dentro de OF_LOGIN_LOCK_MINUTES bloquean esa cuenta hasta que pase la ventana.
- * OF_LOGIN_MAX_ATTEMPTS=0 lo desactiva. Se guarda en memoria del proceso.
+ * OF_LOGIN_MAX_ATTEMPTS=0 lo desactiva. Se guarda en memoria del proceso (en modo cluster, cada
+ * proceso avisa a los demás de cada intento).
  */
 const failures = new Map<string, { count: number; first: number }>();
 function throttleConfig() {
@@ -43,6 +44,15 @@ export function assertLoginAllowed(key: string): void {
   if (f.count >= max) throw new RestException('Too many failed login attempts. Try again later.', 429);
 }
 export function recordLoginResult(key: string, ok: boolean): void {
+  applyLoginResult(key, ok);
+  // En modo cluster los demás procesos también cuentan el intento.
+  clusterPublish('login-result', { key, ok });
+}
+clusterSubscribe('login-result', (m) => {
+  const r = m as { key?: unknown; ok?: unknown };
+  if (typeof r?.key === 'string') applyLoginResult(r.key, r.ok === true);
+});
+function applyLoginResult(key: string, ok: boolean): void {
   if (ok) { failures.delete(key); return; }
   const { max, windowMs } = throttleConfig();
   if (max <= 0) return;

@@ -14,12 +14,17 @@ import { registerLdap } from '@openfactory/ldap';
 import { registerPackages } from '@openfactory/package';
 import { registerSetupRoutes } from './setup.ts';
 import { registerStatic } from './static.ts';
-import { StartupConfigError, beginStartup, explain, startupFailed, startupLog, startupReady, startupStage } from './startup-log.ts';
+import { StartupConfigError, beginStartup, beginWorker, explain, startupFailed, startupLog, startupReady, startupStage, currentStage } from './startup-log.ts';
+import { isClusterWorker, notifyWorkerReady, onWorkerStop, runPrimary, shouldRunPrimary } from './cluster.ts';
 
 /** Arranque del servidor: config, BD (migración + semilla), servicios y HTTP. */
 async function main(): Promise<void> {
   loadEnv();
-  beginStartup({
+  // Modo cluster (OF_CLUSTER_WORKERS): este proceso solo coordina a los workers.
+  if (shouldRunPrimary()) return runPrimary();
+  const worker = isClusterWorker();
+  if (worker) beginWorker();
+  else beginStartup({
     node: process.version,
     port: process.env.PORT ?? 8080,
     host: process.env.HOST ?? '0.0.0.0',
@@ -65,18 +70,21 @@ async function main(): Promise<void> {
   await app.listen({ port, host });
   platform.localUrl = `http://${host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host}:${port}`;
   startupStage('scheduler');
+  // En modo cluster el planificador corre solo en el worker líder (OF_SCHEDULER_ENABLED).
   const scheduler = startScheduler(platform);
   console.log(`OpenFactory escuchando en http://${host === '0.0.0.0' ? 'localhost' : host}:${port}  (admin: /admin/, anterior: /dreamfactory)`);
   logger().always('notice', `OpenFactory ${config.version} iniciado en el puerto ${port} (log: nivel ${process.env.APP_LOG_LEVEL || 'warning'})`);
-  startupReady(`OpenFactory ${config.version} is running at http://${host}:${port}`);
+  if (worker) notifyWorkerReady();
+  else startupReady(`OpenFactory ${config.version} is running at http://${host}:${port}`);
   let stopping = false;
   const stop = async (signal: string) => {
     if (stopping) return;
     stopping = true;
-    startupLog('INFO', `Stopping (signal ${signal})...`);
+    // Los workers se detienen en silencio: el proceso principal escribe el evento.
+    if (!worker) startupLog('INFO', `Stopping (signal ${signal})...`);
     try {
       scheduler.stop(); await logger().close(); await app.close(); await closeSqlDb(); await platform.close();
-      startupLog('INFO', 'Stopped gracefully.');
+      if (!worker) startupLog('INFO', 'Stopped gracefully.');
       process.exit(0);
     } catch (e) {
       startupLog('ERROR', `Error while stopping: ${explain(e)}`);
@@ -85,10 +93,12 @@ async function main(): Promise<void> {
   };
   process.on('SIGINT', () => void stop('SIGINT'));
   process.on('SIGTERM', () => void stop('SIGTERM'));
+  onWorkerStop((reason) => void stop(reason));
 }
 
 main().catch((e) => {
-  startupFailed(e);
+  if (isClusterWorker()) startupLog('ERROR', `Cluster worker failed to start. Stage: ${currentStage()}. Cause: ${explain(e)}`);
+  else startupFailed(e);
   process.exitCode = 1;
   // Da tiempo a que el log de la aplicación se escriba y sale aunque queden conexiones abiertas.
   setTimeout(() => process.exit(1), 200);
