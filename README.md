@@ -452,6 +452,23 @@ pnpm start
 - Referencia en una máquina de desarrollo con SQLite y 20 clientes concurrentes: `system/role` unas 1.400 peticiones por segundo, `db/_table` con 100 filas unas 1.100, `system/environment` unas 750.
 - Seguridad: ver [SECURITY.md](SECURITY.md).
 
+### Modo cluster (varios procesos)
+
+Por defecto OpenFactory corre en un solo proceso, que usa un núcleo para la lógica de la API. Con `OF_CLUSTER_WORKERS` en `.env` arranca varios procesos que comparten el mismo puerto:
+
+```bash
+OF_CLUSTER_WORKERS=auto   # uno por núcleo; o un número, por ejemplo 4. Sin la variable, 0 o 1: un solo proceso
+CACHE_DRIVER=redis        # recomendado en cluster (también sirven memcached o file)
+```
+
+- `bin/openfactory start|stop|restart|status`, `install-service` (systemd, launchd y WinSW) y `pnpm start` funcionan igual: el PID que ven es el del proceso principal, que arranca, vigila y detiene a los demás. Si un proceso se cae, lo reemplaza y lo anota en `startup.log`; si se caen más de 5 en un minuto, se detiene todo con error para que el servicio del sistema lo reinicie.
+- La caché y la lista negra de JWT (sesiones cerradas) se comparten. Con `CACHE_DRIVER=array` (el valor por defecto) se guardan en la tabla `of_cache` de la base de sistema; con Redis es más rápido.
+- Las tareas programadas y las suscripciones de mensajería corren en un solo proceso (el líder). Si se cae, el que lo reemplaza toma ese rol.
+- Los cambios hechos en un proceso (servicios, scripts de eventos, esquemas de tablas, intentos fallidos de login) se avisan a los demás al instante.
+- Con SQLite como base de sistema se activa el modo WAL para que varios procesos puedan leer mientras otro escribe. Para cargas altas conviene MySQL o PostgreSQL.
+- Cada proceso tiene su propia memoria: un servicio `cache_local` con store `array` no se comparte (usa `file` o `redis`), y cada proceso guarda 2 hilos para scripts V8js (`DF_SCRIPT_V8_POOL`).
+- Referencia en un contenedor de 4 núcleos con SQLite y 32 clientes concurrentes: `system/role` pasa de unas 1.200 a 3.000 peticiones por segundo con 4 procesos, y `db/_table` con 100 filas de 900 a 2.800.
+
 ## Diferencias intencionales con DreamFactory 2.14
 
 - No se puede borrar un servicio marcado como no borrable (DF lo permite y deja la instancia inservible).

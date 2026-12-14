@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
+import type { Knex } from 'knex';
 
 /**
  * Almacenes de caché (equivalen a los "stores" de Laravel que usa DreamFactory).
@@ -65,6 +66,41 @@ export class FileCache implements CacheStore {
   async flush(): Promise<void> {
     for (const d of await readdir(this.dir).catch(() => [] as string[])) await rm(join(this.dir, d), { recursive: true, force: true });
   }
+}
+
+/**
+ * Caché en la BD de sistema (store "database" de Laravel), tabla of_cache. La comparten todos
+ * los procesos que usan la misma BD; es la que usa el modo cluster si CACHE_DRIVER es array.
+ */
+export class DatabaseCache implements CacheStore {
+  private puts = 0;
+  constructor(private readonly db: Knex, private readonly table = 'of_cache') {}
+
+  private now(): number { return Math.floor(Date.now() / 1000); }
+
+  async get<T>(key: string): Promise<T | undefined> {
+    const row = (await this.db(this.table).where('key', key).first()) as { value: string; expiration: number | string } | undefined;
+    if (!row) return undefined;
+    const exp = Number(row.expiration);
+    if (exp && exp < this.now()) { await this.forget(key); return undefined; }
+    try { return JSON.parse(row.value) as T; } catch { return undefined; }
+  }
+  async has(key: string): Promise<boolean> { return (await this.get(key)) !== undefined; }
+  async put(key: string, value: unknown, ttlSeconds = 0): Promise<void> {
+    const rec = { value: JSON.stringify(value ?? null), expiration: ttlSeconds ? this.now() + Math.ceil(ttlSeconds) : 0 };
+    // Sin upsert portable entre los cinco motores: actualizar y, si no había fila, insertar.
+    const n = await this.db(this.table).where('key', key).update(rec);
+    if (!n) {
+      try { await this.db(this.table).insert({ key, ...rec }); } catch {
+        await this.db(this.table).where('key', key).update(rec);
+      }
+    }
+    if (++this.puts % 500 === 0) await this.prune().catch(() => undefined);
+  }
+  async forget(key: string): Promise<boolean> { return (await this.db(this.table).where('key', key).delete()) > 0; }
+  async flush(): Promise<void> { await this.db(this.table).delete(); }
+  /** Borra las entradas vencidas. */
+  async prune(): Promise<void> { await this.db(this.table).where('expiration', '>', 0).andWhere('expiration', '<', this.now()).delete(); }
 }
 
 const localRequire = createRequire(import.meta.url);
@@ -153,19 +189,22 @@ export class MemcachedCache implements CacheStore {
   async close(): Promise<void> { this.client.close(); }
 }
 
-export type CacheDriver = 'array' | 'file' | 'redis' | 'memcached';
+export type CacheDriver = 'array' | 'file' | 'redis' | 'memcached' | 'database';
 
 /** Nombre normalizado del driver (CACHE_DRIVER): memory equivale a array. */
 export function normalizeCacheDriver(v: string | undefined): CacheDriver {
   const d = (v || 'array').toLowerCase();
   if (d === 'memory') return 'array';
-  if (d === 'file' || d === 'redis' || d === 'memcached') return d;
+  if (d === 'file' || d === 'redis' || d === 'memcached' || d === 'database') return d;
   return 'array';
 }
 
 /** Crea el store de un driver con la configuración del entorno (.env). */
-export function createCacheStore(driver: CacheDriver, env: NodeJS.ProcessEnv = process.env): CacheStore {
+export function createCacheStore(driver: CacheDriver, env: NodeJS.ProcessEnv = process.env, db?: Knex): CacheStore {
   switch (driver) {
+    case 'database':
+      if (!db) throw new Error('The database cache store needs the system database.');
+      return new DatabaseCache(db);
     case 'file': return new FileCache(env.CACHE_PATH || join(env.DF_MANAGED_STORAGE_PATH || 'storage', 'framework', 'cache'));
     case 'redis': return new RedisCache({
       host: env.REDIS_HOST, port: Number(env.REDIS_PORT) || 6379, password: env.REDIS_PASSWORD || null,
