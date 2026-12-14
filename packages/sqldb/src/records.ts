@@ -213,9 +213,11 @@ export class TableAccess {
       } else if (rel.type === 'has_many' || rel.type === 'has_one') {
         const vals = [...new Set(raw.map((r) => r[rel.field]).filter((v) => v != null))];
         const kids = vals.length ? ((await db(rel.ref_table).whereIn(rel.ref_field, vals as never[])) as Row[]) : [];
+        // Agrupar una vez por llave: O(padres + hijos) en lugar de recorrer todos los hijos por cada padre.
+        const byParent = groupBy(kids, rel.ref_field);
         raw.forEach((r, i) => {
-          const mine = kids.filter((k) => String(k[rel.ref_field]) === String(r[rel.field])).map((k) => ref.formatRow(k));
-          out[i][key] = rel.type === 'has_one' ? mine[0] ?? null : mine;
+          const mine = byParent.get(String(r[rel.field])) ?? [];
+          out[i][key] = rel.type === 'has_one' ? (mine.length ? ref.formatRow(mine[0]) : null) : mine.map((k) => ref.formatRow(k));
         });
       } else if (rel.type === 'many_many' && rel.junction_table) {
         const vals = [...new Set(raw.map((r) => r[rel.field]).filter((v) => v != null))];
@@ -223,10 +225,11 @@ export class TableAccess {
         const refIds = [...new Set(links.map((l) => l[rel.junction_ref_field!]).filter((v) => v != null))];
         const refs = refIds.length ? ((await db(rel.ref_table).whereIn(rel.ref_field, refIds as never[])) as Row[]) : [];
         const map = new Map(refs.map((r) => [String(r[rel.ref_field]), r]));
+        const linksByParent = groupBy(links, rel.junction_field!);
         raw.forEach((r, i) => {
           const seen = new Set<string>();
           const list: Row[] = [];
-          for (const l of links.filter((x) => String(x[rel.junction_field!]) === String(r[rel.field]))) {
+          for (const l of linksByParent.get(String(r[rel.field])) ?? []) {
             const kId = String(l[rel.junction_ref_field!]);
             const m = map.get(kId);
             if (m && !seen.has(kId)) { seen.add(kId); list.push(ref.formatRow(m)); }
@@ -469,3 +472,14 @@ export class TableAccess {
 }
 
 const ROLLBACK = new Error('rollback');
+
+/** Agrupa filas por el valor (como texto) de una columna, conservando el orden en que llegaron. */
+function groupBy(rows: Row[], field: string): Map<string, Row[]> {
+  const out = new Map<string, Row[]>();
+  for (const row of rows) {
+    const k = String(row[field]);
+    const list = out.get(k);
+    if (list) list.push(row); else out.set(k, [row]);
+  }
+  return out;
+}
