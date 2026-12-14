@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs';
+import * as bcrypt from '@node-rs/bcrypt';
 import type { Knex } from 'knex';
 import { SessionContext, type RoleInfo, type UserInfo } from './session.ts';
 import { TokenBlacklistedError, TokenExpiredError, TokenInvalidError, md5 } from './jwt.ts';
@@ -139,17 +139,18 @@ export async function verifyCredentials(
   if (cred.is_sys_admin !== undefined) qb.where('is_sys_admin', cred.is_sys_admin ? 1 : 0);
   const u = await qb.first();
   if (!u || !u.password) return null;
-  // Laravel guarda $2y$; bcryptjs acepta $2y$ y $2b$.
-  const ok = await bcrypt.compare(cred.password, String(u.password));
+  // Laravel guarda $2y$; @node-rs/bcrypt verifica $2y$, $2a$ y $2b$ fuera del hilo principal.
+  const ok = await bcrypt.verify(cred.password, String(u.password));
   return ok ? { id: Number(u.id), email: u.email } : null;
 }
 
 export async function hashPassword(password: string): Promise<string> {
-  return (await bcrypt.hash(password, 10)).replace(/^\$2[ab]\$/, '$2y$');
+  // Mismo costo y prefijo que Laravel ($2y$, costo 10).
+  return bcrypt.hash(password, { cost: 10, version: '2y' });
 }
 
 /** Compara una contraseña (o respuesta de seguridad) con su hash bcrypt. */
 export async function checkPassword(plain: string, hash: string | null | undefined): Promise<boolean> {
   if (!hash) return false;
-  try { return await bcrypt.compare(plain, hash); } catch { return false; }
+  try { return await bcrypt.verify(plain, hash); } catch { return false; }
 }
