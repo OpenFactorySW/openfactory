@@ -426,6 +426,8 @@ const dict: Record<string, string> = {
   "Descartar": "放弃",
   "Además de esta tabla y sus relacionadas, manda la estructura de todas las tablas del servicio (más lento y usa más tokens).": "除了此表及其关联表，还会发送该服务所有表的结构（更慢，消耗更多 token）。",
   "Incluir todo el esquema": "包含完整结构",
+  "Licencia: {0}": "许可证：{0}",
+  "Creado por: {0}": "作者：{0}",
 };
 
 export default dict;

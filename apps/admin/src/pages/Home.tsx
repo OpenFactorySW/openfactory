@@ -45,6 +45,10 @@ export default function Home() {
           <li>{tr("Prueba los endpoints en")}{' '}<a onClick={() => nav('/api-docs')}>{tr("API Docs")}</a>.</li>
         </ol>
       </Card>
+      <div style={{ marginTop: 32, textAlign: 'center' }}>
+        <Typography.Text type="secondary" style={{ display: 'block' }}>{tr("Licencia: {0}", 'Apache License 2.0')}</Typography.Text>
+        <Typography.Text type="secondary" style={{ display: 'block' }}>{tr("Creado por: {0}", 'Luis Ibarra Consiglieri @ Toobits')}</Typography.Text>
+      </div>
     </div>
   );
 }
