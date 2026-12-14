@@ -1,10 +1,11 @@
-import { unzipSync, zipSync, type Zippable } from 'fflate';
 import {
   ApiOptions, BadRequestException, BaseRestService, InternalServerErrorException, NotFoundException, ServiceResponse,
   exceptionToResponse, toBool,
   type HandlerContext, type Row, type ServiceInfo, type ServiceRequest, type UploadedFile,
 } from '@openfactory/core';
+import { createReadStream } from 'node:fs';
 import type { FileDriver, FileStream } from './drivers/types.ts';
+import { readZipEntries, zipToBuffer, zipToTempFile, type ZipSource } from './zip.ts';
 import { contentType, fileExtension, fixFolderPath, getNameFromPath, getParentFolder, httpDate, isZipContent, phpBasename } from './util.ts';
 
 /** Crea el driver de un servicio a partir de su configuración (ya con lookups aplicados). */
@@ -162,8 +163,11 @@ export class FileService extends BaseRestService {
       if (req.paramBool('zip')) {
         const zipName = !this.container && !this.folderPath ? `${this.info.name}_${Math.floor(Date.now() / 1000)}.zip`
           : `${phpBasename(this.folderPath) || this.container || this.info.name}.zip`;
-        const data = await this.folderAsZip(this.folderPath);
-        return fileResponse(zipName, { body: Buffer.from(data), size: data.length, contentType: 'application/zip', lastModified: new Date() }, true);
+        // El zip se arma en un archivo temporal (como DF), entrada por entrada, y se envía en streaming.
+        const tmp = await zipToTempFile(this.folderZipEntries(this.folderPath));
+        const body = createReadStream(tmp.path);
+        body.once('close', () => { void tmp.cleanup(); });
+        return fileResponse(zipName, { body, size: tmp.size, contentType: 'application/zip', lastModified: new Date() }, true);
       }
       if (req.paramBool('include_properties')) return this.driver.getFolderProperties(this.container, this.folderPath);
       const search = req.param('search');
@@ -282,8 +286,8 @@ export class FileService extends BaseRestService {
 
   /** extractZipFile: crea carpetas y escribe cada archivo del zip debajo de path. */
   async extractZip(path: string, zip: Buffer, clean = false, dropPath = ''): Promise<Row> {
-    let entries: Record<string, Uint8Array>;
-    try { entries = unzipSync(new Uint8Array(zip)); } catch (e) {
+    let entries: ReturnType<typeof readZipEntries>;
+    try { entries = readZipEntries(zip); } catch (e) {
       throw new InternalServerErrorException(`Error opening temporary zip file. ${(e as Error).message}`);
     }
     if (clean && path) {
@@ -291,8 +295,8 @@ export class FileService extends BaseRestService {
         throw new InternalServerErrorException(`Could not clean out existing directory ${path}.\n${(e as Error).message}`);
       }
     }
-    for (const [rawName, data] of Object.entries(entries)) {
-      let name = rawName;
+    for (const entry of entries) {
+      let name = entry.name;
       if (!name) continue;
       if (dropPath) name = name.split(dropPath).join('');
       const full = path + name;
@@ -301,32 +305,45 @@ export class FileService extends BaseRestService {
       } else {
         const parent = getParentFolder(full);
         if (parent) await this.driver.createFolder(this.container, parent, undefined, false);
-        await this.driver.writeFile(this.container, full, Buffer.from(data), false);
+        let data: Buffer;
+        try { data = await entry.read(); } catch (e) {
+          throw new InternalServerErrorException(`Error opening temporary zip file. ${(e as Error).message}`);
+        }
+        await this.driver.writeFile(this.container, full, data, false);
       }
     }
     return { name: path.replace(/\/+$/, ''), path, type: 'file' };
   }
 
-  /** getFolderAsZip: el contenido de una carpeta en un zip. */
+  /** getFolderAsZip: el contenido de una carpeta en un zip (en memoria; para descargas, ver folderZipEntries). */
   async folderAsZip(path: string): Promise<Uint8Array> {
+    return zipToBuffer(this.folderZipEntries(path));
+  }
+
+  /** Entradas del zip de una carpeta, leídas de a una con streamFile (sin cargar la carpeta entera). */
+  async *folderZipEntries(path: string): AsyncGenerator<[string, ZipSource]> {
     const p = fixFolderPath(path);
     const items = await this.driver.getFolder(this.container, p, true, true, true);
-    const files: Zippable = {};
     const prefix = this.driver.zipWithFullPath ? p : '';
+    const files: string[] = [];
     const folders = new Set<string>();
     for (const it of items) {
       const full = String(it.path);
       const rel = full.slice(p.length);
       if (!rel) continue;
       if (full.endsWith('/')) folders.add(prefix + rel);
-      else files[prefix + rel] = await this.driver.getFileContent(this.container, full);
+      else files.push(full);
+    }
+    const names = files.map((f) => prefix + f.slice(p.length));
+    for (let i = 0; i < files.length; i++) {
+      const f = await this.driver.streamFile(this.container, files[i]);
+      yield [names[i], f.body];
     }
     // Carpetas vacías como entradas propias.
     for (const f of folders) {
-      if (!Object.keys(files).some((k) => k.startsWith(f) && k !== f)) files[f] = new Uint8Array(0);
+      if (!names.some((k) => k.startsWith(f) && k !== f)) yield [f, null];
     }
-    if (!Object.keys(files).length && p) files[this.driver.zipWithFullPath ? p : p] = new Uint8Array(0);
-    return zipSync(files);
+    if (!files.length && !folders.size && p) yield [p, null];
   }
 
   private async folderContentFromData(data: Row[]): Promise<Row[]> {
