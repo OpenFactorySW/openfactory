@@ -248,8 +248,9 @@ export class SystemModel {
       } else if (rel.type === 'has_many') {
         const ids = rawRows.map((r) => r[rel.refField]).filter((v) => v != null);
         const kids = (await ctx.db(rel.refTable).whereIn(rel.field, ids as never[])) as Row[];
+        const byParent = groupBy(kids, rel.field);
         for (let i = 0; i < rawRows.length; i++) {
-          const mine = kids.filter((k) => String(k[rel.field]) === String(rawRows[i][rel.refField]));
+          const mine = byParent.get(String(rawRows[i][rel.refField])) ?? [];
           outRows[i][rel.name] = await Promise.all(mine.map((k) => formatRow(relDef, relMeta, k, ctx)));
         }
       } else if (rel.junction) {
@@ -259,8 +260,9 @@ export class SystemModel {
         const refIds = [...new Set(links.map((l) => l[j.refField]).filter((v) => v != null))];
         const refs = refIds.length ? ((await ctx.db(rel.refTable).whereIn(rel.refField, refIds as never[])) as Row[]) : [];
         const map = new Map(refs.map((r) => [String(r[rel.refField]), r]));
+        const linksByParent = groupBy(links, j.field);
         for (let i = 0; i < rawRows.length; i++) {
-          const mine = links.filter((l) => String(l[j.field]) === String(rawRows[i][rel.field]));
+          const mine = linksByParent.get(String(rawRows[i][rel.field])) ?? [];
           const seen = new Set<string>();
           const list: Row[] = [];
           for (const l of mine) {
@@ -526,3 +528,14 @@ export async function formatRow(def: ModelDef, meta: TableMeta, row: Row, ctx: M
 }
 
 export function isRestException(e: unknown): e is RestException { return e instanceof RestException; }
+
+/** Agrupa filas por el valor (como texto) de una columna, conservando el orden en que llegaron. */
+function groupBy(rows: Row[], field: string): Map<string, Row[]> {
+  const out = new Map<string, Row[]>();
+  for (const row of rows) {
+    const k = String(row[field]);
+    const list = out.get(k);
+    if (list) list.push(row); else out.set(k, [row]);
+  }
+  return out;
+}
