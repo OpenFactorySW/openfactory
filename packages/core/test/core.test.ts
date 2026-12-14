@@ -70,3 +70,18 @@ describe('utilidades', () => {
     await expect(jwt.verify(token.slice(0, -2) + 'xx')).rejects.toBeInstanceOf(TokenInvalidError);
   });
 });
+
+describe('contraseñas bcrypt', () => {
+  it('genera $2y$ costo 10 y verifica hashes de Laravel', async () => {
+    const { hashPassword, checkPassword } = await import('../src/auth.ts');
+    const h = await hashPassword('Passw0rd!');
+    expect(h.startsWith('$2y$10$')).toBe(true);
+    expect(await checkPassword('Passw0rd!', h)).toBe(true);
+    expect(await checkPassword('otra', h)).toBe(false);
+    // Hash de Laravel para "password" (documentación de Laravel)
+    expect(await checkPassword('password', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi')).toBe(true);
+    expect(await checkPassword('password', h.replace(/^\$2y\$/, '$2b$'))).toBe(false);
+    expect(await checkPassword('x', 'no-es-un-hash')).toBe(false);
+    expect(await checkPassword('x', null)).toBe(false);
+  });
+});
