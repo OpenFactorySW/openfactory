@@ -9,7 +9,6 @@
     "@openfactory/core": "workspace:*",
     "@openfactory/file": "workspace:*",
     "@openfactory/system": "workspace:*",
-    "@zip.js/zip.js": "^2.25.1",
-    "fflate": "^0.8.4"
+    "@zip.js/zip.js": "^2.25.1"
   }
 }

@@ -14,6 +14,7 @@ import type { FileDriver } from './drivers/types.ts';
 export * from './util.ts';
 export * from './service.ts';
 export * from './drivers/types.ts';
+export { ZipWriter, readZipEntries, zipToBuffer, zipToTempFile, type ZipEntry, type ZipSource } from './zip.ts';
 export { LocalFileSystem } from './drivers/local.ts';
 export { RemoteFileSystem, type BlobStore } from './drivers/remote.ts';
 
