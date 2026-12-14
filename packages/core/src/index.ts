@@ -4,6 +4,7 @@ export * from './config.ts';
 export * from './db.ts';
 export * from './crypto.ts';
 export * from './cache.ts';
+export * from './cluster.ts';
 export * from './jwt.ts';
 export * from './request.ts';
 export * from './events.ts';

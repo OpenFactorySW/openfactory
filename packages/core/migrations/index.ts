@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import * as m0001 from './20261208_0001_system_schema.ts';
 import * as m0002 from './20261210_0002_scheduler.ts';
 import * as m0003 from './20261210_0003_scheduler_cron.ts';
+import * as m0004 from './20261214_0004_cache.ts';
 
 const seedData = JSON.parse(readFileSync(new URL('./seed-data.json', import.meta.url), 'utf8')) as Record<string, Record<string, unknown>[]>;
 
@@ -13,6 +14,7 @@ const MIGRATIONS: Record<string, { up(k: Knex): Promise<void>; down(k: Knex): Pr
   '20261208_0001_system_schema': m0001,
   '20261210_0002_scheduler': m0002,
   '20261210_0003_scheduler_cron': m0003,
+  '20261214_0004_cache': m0004,
 };
 
 class Source implements Knex.MigrationSource<string> {

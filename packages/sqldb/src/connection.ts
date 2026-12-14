@@ -1,4 +1,4 @@
-import { knex as knexFactory, type HandlerContext, type Knex, type Platform } from '@openfactory/core';
+import { clusterSubscribe, knex as knexFactory, type HandlerContext, type Knex, type Platform } from '@openfactory/core';
 import type { ConnectionInfo, Driver } from './drivers/common.ts';
 import { sqliteDriver } from './drivers/sqlite.ts';
 import { mysqlDriver } from './drivers/mysql.ts';
@@ -42,6 +42,10 @@ export class ConnectionManager {
 
   constructor(private platform: Platform) {
     platform.services.onPurge((name) => { void this.close(name); });
+    // Otro proceso del modo cluster cambió el esquema de un servicio (_schema).
+    clusterSubscribe('sqldb-schema-refresh', (serviceId) => {
+      for (const { conn } of this.pools.values()) if (conn.serviceId === Number(serviceId)) conn.schema.refreshLocal();
+    });
   }
 
   async get(info: { id: number; name: string; type: string }, ctx: HandlerContext): Promise<SqlConnection> {

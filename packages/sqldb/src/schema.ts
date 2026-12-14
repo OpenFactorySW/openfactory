@@ -1,4 +1,4 @@
-import { NotFoundException, type Knex, type Row } from '@openfactory/core';
+import { NotFoundException, clusterPublish, type Knex, type Row } from '@openfactory/core';
 import type { Driver } from './drivers/common.ts';
 import { castDefault, extractFixedLength, extractLimit, extractMultiByte, extractType } from './drivers/common.ts';
 import { labelize, pluralize } from './naming.ts';
@@ -24,7 +24,13 @@ export class SchemaManager {
     private sysDb: Knex,
   ) {}
 
+  /** Olvida el esquema leído; en modo cluster avisa a los demás procesos. */
   refresh(): void {
+    this.refreshLocal();
+    clusterPublish('sqldb-schema-refresh', this.serviceId);
+  }
+
+  refreshLocal(): void {
     this.tables = null;
     this.fks = null;
     this.described.clear();

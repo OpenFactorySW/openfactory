@@ -1,5 +1,5 @@
 import {
-  ApiOptions, BadRequestException, BaseRestResource, ServiceResponse, SystemModel,
+  ApiOptions, BadRequestException, BaseRestResource, ServiceResponse, SystemModel, clusterPublish, clusterSubscribe,
   type HandlerContext, type Row,
 } from '@openfactory/core';
 import { SystemResource, WRAPPER, WRAPPER_MSG } from '../resource.ts';
@@ -14,7 +14,10 @@ type ScriptListener = (name: string) => void;
 const listeners: ScriptListener[] = [];
 /** Avisa cuando un script de evento se crea, cambia o se borra (para limpiar cachés). */
 export function onEventScriptChange(fn: ScriptListener): void { listeners.push(fn); }
-function changed(name: unknown): void { for (const l of listeners) l(String(name)); }
+function changedLocal(name: string): void { for (const l of listeners) l(name); }
+function changed(name: unknown): void { changedLocal(String(name)); clusterPublish('event-script-change', String(name)); }
+// Cambios hechos por otro proceso del modo cluster.
+clusterSubscribe('event-script-change', (name) => changedLocal(String(name)));
 
 type ScriptValidator = (type: string, content: string, config: Row) => Promise<void>;
 const validators: ScriptValidator[] = [];

@@ -2,6 +2,7 @@ import { NotFoundException, ForbiddenException } from './errors.ts';
 import type { HandlerContext, RestService, ServiceInfo, ServiceTypeDef } from './service.ts';
 import type { Platform } from './platform.ts';
 import { toBool } from './model.ts';
+import { clusterPublish, clusterSubscribe } from './cluster.ts';
 
 /** Catálogo de tipos de servicio e instancias, como ServiceManager de df-core. */
 export class ServiceManager {
@@ -12,7 +13,10 @@ export class ServiceManager {
   /** Avisa cuando un servicio cambia o se borra (para cerrar conexiones, limpiar cachés...). */
   onPurge(cb: (name?: string) => void): void { this.purgeListeners.push(cb); }
 
-  constructor(private platform: Platform) {}
+  constructor(private platform: Platform) {
+    // Otro proceso del cluster editó o borró un servicio.
+    clusterSubscribe('service-purge', (name) => this.purgeLocal(typeof name === 'string' ? name : undefined));
+  }
 
   addType(type: ServiceTypeDef): void { this.types.set(type.name, type); }
   getServiceType(name: string): ServiceTypeDef | undefined { return this.types.get(name); }
@@ -64,6 +68,11 @@ export class ServiceManager {
 
   /** Olvida cualquier instancia o dato en caché del servicio (al editarlo o borrarlo). */
   purge(name?: string): void {
+    this.purgeLocal(name);
+    clusterPublish('service-purge', name ?? null);
+  }
+
+  private purgeLocal(name?: string): void {
     if (name) this.instances.delete(name.toLowerCase());
     else this.instances.clear();
     for (const cb of this.purgeListeners) { try { cb(name?.toLowerCase()); } catch { /* sin efecto */ } }

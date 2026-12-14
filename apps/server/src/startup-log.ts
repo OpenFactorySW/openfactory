@@ -92,6 +92,23 @@ export function beginStartup(info: Record<string, string | number | undefined>):
   });
 }
 
+/**
+ * Worker del modo cluster: no escribe "Starting OpenFactory" (lo hace el proceso principal),
+ * pero sí deja la causa si se cae. "worker ... crashed" va en minúsculas para que los scripts
+ * de control no lo tomen como el último evento del servidor completo: el principal lo reemplaza.
+ */
+export function beginWorker(): void {
+  startedAt = Date.now();
+  stage = 'init';
+  process.on('uncaughtException', (e) => {
+    startupLog('ERROR', `Cluster worker crashed with an uncaught error during stage "${stage}": ${explain(e)}\n${(e as Error)?.stack ?? ''}`);
+    process.exit(1);
+  });
+  process.on('unhandledRejection', (e) => {
+    startupLog('ERROR', `Unhandled promise rejection in cluster worker during stage "${stage}": ${explain(e)}\n${(e as Error)?.stack ?? ''}`);
+  });
+}
+
 export function startupReady(message: string): void {
   stage = 'running';
   startupLog('INFO', `${message} (started in ${((Date.now() - startedAt) / 1000).toFixed(1)} s)`);
