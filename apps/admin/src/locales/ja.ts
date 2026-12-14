@@ -426,6 +426,8 @@ const dict: Record<string, string> = {
   "Descartar": "破棄",
   "Además de esta tabla y sus relacionadas, manda la estructura de todas las tablas del servicio (más lento y usa más tokens).": "このテーブルと関連テーブルに加えて、サービスの全テーブルの構造を送ります（遅くなり、トークンも多く使います）。",
   "Incluir todo el esquema": "スキーマ全体を含める",
+  "Licencia: {0}": "ライセンス：{0}",
+  "Creado por: {0}": "作成者：{0}",
 };
 
 export default dict;

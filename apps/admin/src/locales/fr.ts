@@ -426,6 +426,8 @@ const dict: Record<string, string> = {
   "Descartar": "Ignorer",
   "Además de esta tabla y sus relacionadas, manda la estructura de todas las tablas del servicio (más lento y usa más tokens).": "En plus de cette table et des tables liées, envoie la structure de toutes les tables du service (plus lent, utilise plus de tokens).",
   "Incluir todo el esquema": "Inclure tout le schéma",
+  "Licencia: {0}": "Licence : {0}",
+  "Creado por: {0}": "Créé par : {0}",
 };
 
 export default dict;
