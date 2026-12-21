@@ -437,6 +437,26 @@ CHROME_PATH=/usr/bin/google-chrome pnpm --filter @openfactory/e2e test   # con e
 
 `.github/workflows/ci.yml` corre tipos, pruebas unitarias, `pnpm audit` y las e2e en cada push.
 
+## Docker
+
+La imagen `openfactory:full` trae todo: Node.js 22, la app de administración compilada y los motores de script PHP, Python, Go y Rust (los scripts Rust compilan sin internet: `serde_json` ya viene en la imagen). En Linux x86_64 también trae el driver de IBM DB2 e Informix (`ibm_db`); IBM no lo publica para ARM, así que en Mac con Apple Silicon se omite. No trae SAP SQL Anywhere (sus librerías cliente no se pueden redistribuir) ni sendmail: el correo local va por SMTP (`OF_MAIL_HOST`...).
+
+```bash
+docker compose up -d                                   # SQLite como base de sistema
+docker compose --env-file docker/postgres.env up -d    # PostgreSQL
+docker compose --env-file docker/mysql.env up -d       # MySQL 8.4
+docker compose --env-file docker/mariadb.env up -d     # MariaDB 11
+```
+
+Abre http://localhost:8080. Para crear el primer administrador sin pasar por `/setup`, define `OF_ADMIN_EMAIL` y `OF_ADMIN_PASSWORD` al levantarlo (en la terminal o en el archivo de `--env-file`).
+
+- Todo lo que cambia (bases SQLite, archivos, logs, caché y scripts compilados) queda en el volumen `/data`. Si no defines `OF_APP_KEY`, la clave se genera una vez en `/data/app_key`: respáldala junto con la base de datos.
+- Con una base externa, el contenedor espera a que acepte conexiones antes de migrar (`OF_DB_WAIT_SECONDS`, 120 por defecto).
+- Redis y modo cluster: agrega `redis` a `COMPOSE_PROFILES` y define `OF_CACHE_DRIVER=redis` y `OF_CLUSTER_WORKERS=auto`.
+- Las variables del compose llevan el prefijo `OF_` (`OF_DB_*`, `OF_MAIL_*`, `OF_PORT`...) para no chocar con el `.env` de una instalación sin Docker.
+- Cambia las contraseñas de ejemplo de `docker/*.env` antes de usarlo en producción.
+- `--build-arg WITH_IBM_DB=false` construye sin el driver de IBM; `NODE_IMAGE`, `GO_IMAGE` y `RUST_IMAGE` cambian las imágenes base.
+
 ## Producción
 
 ```bash
