@@ -6,6 +6,7 @@ import * as m0001 from './20261208_0001_system_schema.ts';
 import * as m0002 from './20261210_0002_scheduler.ts';
 import * as m0003 from './20261210_0003_scheduler_cron.ts';
 import * as m0004 from './20261214_0004_cache.ts';
+import { syncSequences } from '../src/keep-ids.ts';
 
 const seedData = JSON.parse(readFileSync(new URL('./seed-data.json', import.meta.url), 'utf8')) as Record<string, Record<string, unknown>[]>;
 
@@ -91,5 +92,8 @@ export async function seed(db: Knex): Promise<string[]> {
     const exists = await db('user_config').where('service_id', row.service_id as number).first();
     if (svc && !exists) { await db('user_config').insert(row); created.push('user_config'); }
   }
+  // Los datos iniciales llevan id fijo: en PostgreSQL, SQL Server y Oracle la secuencia no avanza sola y el
+  // primer servicio, app o plantilla que se cree después chocaría con esos ids.
+  await syncSequences(db, ['service', 'app', 'email_template']);
   return created;
 }
