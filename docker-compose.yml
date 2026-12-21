@@ -1,42 +1,124 @@
-# OpenFactory con SQLite como base de sistema (todo queda en el volumen openfactory-data).
-#   docker compose up -d            → http://localhost:8080
-# Con PostgreSQL como base de sistema:
-#   docker compose --profile postgres up -d   (y descomenta las variables DB_* de abajo)
+# OpenFactory en Docker. La base de sistema puede ser SQLite (por defecto), PostgreSQL o MySQL/MariaDB.
+#
+#   docker compose up -d                                   SQLite: todo queda en el volumen openfactory-data
+#   docker compose --env-file docker/postgres.env up -d    PostgreSQL como base de sistema
+#   docker compose --env-file docker/mysql.env up -d       MySQL como base de sistema
+#   docker compose --env-file docker/mariadb.env up -d     MariaDB como base de sistema
+#
+# Abre http://localhost:8080. Agrega "redis" a COMPOSE_PROFILES (y OF_CACHE_DRIVER=redis) para usar Redis como
+# caché, recomendado con OF_CLUSTER_WORKERS. Las variables OF_* se pueden poner en el archivo de --env-file
+# o en la terminal. Cambia las contraseñas de ejemplo antes de usarlo en producción.
+name: openfactory
+
 services:
   openfactory:
     build: .
-    image: openfactory:latest
+    image: openfactory:full
     restart: unless-stopped
-    init: true
+    init: false # la imagen ya usa tini
     ports:
       - "${OF_PORT:-8080}:8080"
     environment:
-      # Pon APP_KEY fija en producción (pnpm cli key:generate la genera); si falta, se genera en /data/app_key.
-      APP_KEY: ${APP_KEY:-}
-      APP_URL: ${APP_URL:-}
+      # Pon APP_KEY fija en producción; si falta, se genera una vez en /data/app_key.
+      APP_KEY: ${OF_APP_KEY:-}
+      APP_URL: ${OF_APP_URL:-}
       # Primer administrador (opcional; si no, abre /setup en el navegador).
       OF_ADMIN_EMAIL: ${OF_ADMIN_EMAIL:-}
       OF_ADMIN_PASSWORD: ${OF_ADMIN_PASSWORD:-}
-      # DB_CONNECTION: pgsql
-      # DB_HOST: postgres
-      # DB_PORT: 5432
-      # DB_DATABASE: openfactory
-      # DB_USERNAME: openfactory
-      # DB_PASSWORD: ${POSTGRES_PASSWORD:-cambia-esta-clave}
+      # Base de sistema
+      DB_CONNECTION: ${OF_DB_CONNECTION:-sqlite}
+      DB_HOST: ${OF_DB_HOST:-}
+      DB_PORT: ${OF_DB_PORT:-}
+      DB_DATABASE: ${OF_DB_DATABASE:-/data/databases/openfactory.sqlite}
+      DB_USERNAME: ${OF_DB_USERNAME:-}
+      DB_PASSWORD: ${OF_DB_PASSWORD:-}
+      # Caché y varios procesos
+      CACHE_DRIVER: ${OF_CACHE_DRIVER:-file}
+      REDIS_HOST: ${OF_REDIS_HOST:-redis}
+      OF_CLUSTER_WORKERS: ${OF_CLUSTER_WORKERS:-}
+      # Correo local por SMTP (la imagen no trae sendmail)
+      MAIL_HOST: ${OF_MAIL_HOST:-}
+      MAIL_PORT: ${OF_MAIL_PORT:-587}
+      MAIL_USERNAME: ${OF_MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${OF_MAIL_PASSWORD:-}
+      MAIL_ENCRYPTION: ${OF_MAIL_ENCRYPTION:-tls}
+      MAIL_FROM_ADDRESS: ${OF_MAIL_FROM_ADDRESS:-}
+      TZ: ${TZ:-UTC}
     volumes:
       - openfactory-data:/data
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      mysql: { condition: service_healthy, required: false }
+      mariadb: { condition: service_healthy, required: false }
+      redis: { condition: service_healthy, required: false }
 
   postgres:
     profiles: ["postgres"]
-    image: mirror.gcr.io/library/postgres:16
+    image: postgres:17
     restart: unless-stopped
     environment:
-      POSTGRES_DB: openfactory
-      POSTGRES_USER: openfactory
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cambia-esta-clave}
+      POSTGRES_DB: ${OF_DB_DATABASE:-openfactory}
+      POSTGRES_USER: ${OF_DB_USERNAME:-openfactory}
+      POSTGRES_PASSWORD: ${OF_DB_PASSWORD:-cambia-esta-clave}
     volumes:
       - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mysql:
+    profiles: ["mysql"]
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: ${OF_DB_DATABASE:-openfactory}
+      MYSQL_USER: ${OF_DB_USERNAME:-openfactory}
+      MYSQL_PASSWORD: ${OF_DB_PASSWORD:-cambia-esta-clave}
+      MYSQL_ROOT_PASSWORD: ${OF_DB_ROOT_PASSWORD:-cambia-esta-clave-root}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mariadb:
+    profiles: ["mariadb"]
+    image: mariadb:11
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MARIADB_DATABASE: ${OF_DB_DATABASE:-openfactory}
+      MARIADB_USER: ${OF_DB_USERNAME:-openfactory}
+      MARIADB_PASSWORD: ${OF_DB_PASSWORD:-cambia-esta-clave}
+      MARIADB_ROOT_PASSWORD: ${OF_DB_ROOT_PASSWORD:-cambia-esta-clave-root}
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    profiles: ["redis"]
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
 volumes:
   openfactory-data:
   postgres-data:
+  mysql-data:
+  mariadb-data:
+  redis-data:
