@@ -93,12 +93,16 @@ function AiServiceModal({ service, open, onClose, onSaved }: { service: Row | nu
   );
 }
 
+/** Servicio tipo script cuyo script se edita (pantalla Servicios), en lugar de un evento. */
+export interface AssistService { name: string; description?: string | null; doc?: string | null }
+
 /**
  * Asistente de IA del editor de scripts: genera un script a partir de un prompt, corrige un error o lo explica,
  * con el servicio de IA que se elija. El código propuesto se muestra como diferencias para aceptarlo o descartarlo.
+ * Sirve para scripts de eventos (`event`) y para el script de un servicio tipo script (`service`).
  */
-export default function ScriptAssistant({ event, type, code, error, onAccept }: {
-  event: string; type: string; code: string; error: string | null; onAccept: (code: string) => void;
+export default function ScriptAssistant({ event, service, type, code, error, onAccept }: {
+  event?: string | null; service?: AssistService | null; type: string; code: string; error: string | null; onAccept: (code: string) => void;
 }) {
   const { message } = App.useApp();
   const services = useLoad(() => servicesByGroup('AI'));
@@ -106,7 +110,9 @@ export default function ScriptAssistant({ event, type, code, error, onAccept }: 
   const [prompt, setPrompt] = useState('');
   const [allSchema, setAllSchema] = useState(false);
   /** Eventos de tablas de una base de datos: db._table.x..., db._schema.x... */
-  const isTableEvent = /^[^.]+\._(table|schema)(\.|$)/.test(event);
+  const isTableEvent = !service && !!event && /^[^.]+\._(table|schema)(\.|$)/.test(event);
+  /** Lo que se está editando: al cambiar se descarta lo propuesto para el anterior. */
+  const target = service ? `service:${service.name}` : event ?? '';
   const [running, setRunning] = useState<Action | null>(null);
   const [live, setLive] = useState('');
   const [result, setResult] = useState<Result | null>(null);
@@ -122,7 +128,7 @@ export default function ScriptAssistant({ event, type, code, error, onAccept }: 
   }, [services.data]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (svc) localStorage.setItem(STORE_KEY, svc); }, [svc]);
   // Al cambiar de script se descarta lo propuesto para el anterior.
-  useEffect(() => { abort.current?.abort(); setResult(null); setLive(''); setFailure(null); }, [event]);
+  useEffect(() => { abort.current?.abort(); setResult(null); setLive(''); setFailure(null); }, [target]);
   const current = list.find((s) => s.name === svc) ?? null;
 
   const ask = async (action: Action) => {
@@ -135,7 +141,7 @@ export default function ScriptAssistant({ event, type, code, error, onAccept }: 
     try {
       const res = await api<Response>(`${svc}/script`, {
         method: 'POST', raw: true, signal: ctrl.signal, headers: { Accept: 'text/event-stream' },
-        body: { action, event, type, code, prompt, error: action === 'fix' ? error : null, locale: currentLanguage(), include_schema: isTableEvent && allSchema, stream: true },
+        body: { action, event: service ? null : event ?? null, service: service ?? null, type, code, prompt, error: action === 'fix' ? error : null, locale: currentLanguage(), include_schema: isTableEvent && allSchema, stream: true },
       });
       const done = await readStream(res, (txt) => setLive((l) => l + txt));
       if (done.stop_reason === 'max_tokens' || done.stop_reason === 'length' || done.stop_reason === 'MAX_TOKENS') message.warning(t("La respuesta se cortó por el máximo de tokens del servicio de IA."), 6);
@@ -179,7 +185,9 @@ export default function ScriptAssistant({ event, type, code, error, onAccept }: 
       ) : (
         <>
           <Input.TextArea value={prompt} onChange={(e) => setPrompt(e.target.value)} autoSize={{ minRows: 2, maxRows: 8 }} aria-label={t("Instrucciones para la IA")}
-            placeholder={t("Describe qué debe hacer el script, por ejemplo: rechaza los registros sin correo y pon el nombre en mayúsculas.")}
+            placeholder={service
+              ? t("Describe qué debe hacer el servicio, por ejemplo: GET devuelve los pedidos del cliente indicado en ?cliente y POST crea uno nuevo.")
+              : t("Describe qué debe hacer el script, por ejemplo: rechaza los registros sin correo y pon el nombre en mayúsculas.")}
             onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void ask('generate'); } }} />
           <Space wrap style={{ marginTop: 8 }}>
             <Button type="primary" icon={<ThunderboltOutlined />} disabled={!svc || !!running} loading={running === 'generate'} onClick={() => ask('generate')}>{code.trim() ? t("Generar o modificar") : t("Generar")}</Button>

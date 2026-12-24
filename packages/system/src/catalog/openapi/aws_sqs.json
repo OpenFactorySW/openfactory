@@ -1,0 +1,539 @@
+{
+  "openapi": "3.0.0",
+  "x-template-service": "aws_sqs",
+  "info": {
+    "title": "Amazon SQS",
+    "description": "Publish and receive Amazon SQS messages.",
+    "version": "2.0"
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "List the resources of this service.",
+        "operationId": "getAwsSqsResources",
+        "tags": [
+          "aws_sqs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Resources",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/publish": {
+      "post": {
+        "summary": "Publish one or more messages to a queue.",
+        "operationId": "publishAwsSqs",
+        "tags": [
+          "aws_sqs"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "description": "One message (any JSON value)."
+                  },
+                  "messages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "description": "Message content: text is sent as is, anything else as JSON."
+                        },
+                        "key": {
+                          "type": "string",
+                          "description": "Optional key (Kafka partition key, SQS/SNS FIFO group id, RabbitMQ message id, Redis key field)."
+                        },
+                        "headers": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "description": "Several messages, each with value, key and headers."
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "queue": {
+                    "type": "string",
+                    "description": "Queue (if not in the path; defaults to the service's default queue)."
+                  },
+                  "delay_seconds": {
+                    "description": "Delay before the message can be received (0 to 900)."
+                  },
+                  "group_id": {
+                    "description": "FIFO queues: message group (default: the key)."
+                  }
+                }
+              },
+              "example": {
+                "queue": "orders",
+                "message": {
+                  "id": 1001,
+                  "status": "created"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Published",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/publish/{queue}": {
+      "parameters": [
+        {
+          "name": "queue",
+          "in": "path",
+          "required": true,
+          "description": "Queue",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Publish one or more messages to the queue in the path.",
+        "operationId": "publishAwsSqsToQueue",
+        "tags": [
+          "aws_sqs"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "description": "One message (any JSON value)."
+                  },
+                  "messages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "description": "Message content: text is sent as is, anything else as JSON."
+                        },
+                        "key": {
+                          "type": "string",
+                          "description": "Optional key (Kafka partition key, SQS/SNS FIFO group id, RabbitMQ message id, Redis key field)."
+                        },
+                        "headers": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "description": "Several messages, each with value, key and headers."
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "message": {
+                  "id": 1001,
+                  "status": "created"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Published",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/consume/{queue}": {
+      "parameters": [
+        {
+          "name": "queue",
+          "in": "path",
+          "required": true,
+          "description": "Queue",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read messages from the queue on demand.",
+        "operationId": "consumeAwsSqs",
+        "tags": [
+          "aws_sqs"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Messages to read, 1 to 100 (default 10).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "wait",
+            "in": "query",
+            "required": false,
+            "description": "Seconds to wait when there are none, 0 to 20 (default 0).",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "ack",
+            "in": "query",
+            "required": false,
+            "description": "true (default): acknowledge (remove) what is read. false: only look; messages go back to the queue.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Messages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "resource": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "topic": {},
+                          "id": {},
+                          "key": {},
+                          "value": {},
+                          "raw": {},
+                          "headers": {},
+                          "timestamp": {},
+                          "meta": {}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Read messages from the queue, with the options in the body.",
+        "operationId": "consumeAwsSqsWithBody",
+        "tags": [
+          "aws_sqs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Messages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/topic": {
+      "get": {
+        "summary": "List the queues.",
+        "operationId": "getAwsSqsTopics",
+        "tags": [
+          "aws_sqs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Queues",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/status": {
+      "get": {
+        "summary": "State of the background subscriptions: connected, messages received and failed, last error.",
+        "operationId": "getAwsSqsStatus",
+        "tags": [
+          "aws_sqs"
+        ],
+        "responses": {
+          "200": {
+            "description": "Status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/message": {
+      "post": {
+        "summary": "Entry point of received messages: the event scripts of this path run for every message of the subscriptions. Administrators can post a test message.",
+        "operationId": "receiveAwsSqsMessage",
+        "tags": [
+          "aws_sqs"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "topic": {},
+                  "id": {},
+                  "key": {},
+                  "value": {},
+                  "raw": {},
+                  "headers": {},
+                  "timestamp": {},
+                  "meta": {}
+                }
+              },
+              "example": {
+                "topic": "orders",
+                "value": {
+                  "id": 1001,
+                  "status": "created"
+                },
+                "headers": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Handled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/message/{queue}": {
+      "parameters": [
+        {
+          "name": "queue",
+          "in": "path",
+          "required": true,
+          "description": "Queue",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Messages received from one queue: scripts of this path run only for that queue.",
+        "operationId": "receiveAwsSqsMessageFromQueue",
+        "tags": [
+          "aws_sqs"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "topic": {},
+                  "id": {},
+                  "key": {},
+                  "value": {},
+                  "raw": {},
+                  "headers": {},
+                  "timestamp": {},
+                  "meta": {}
+                }
+              },
+              "example": {
+                "topic": "orders",
+                "value": {
+                  "id": 1001,
+                  "status": "created"
+                },
+                "headers": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Handled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

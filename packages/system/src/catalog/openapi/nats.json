@@ -1,0 +1,491 @@
+{
+  "openapi": "3.0.0",
+  "x-template-service": "nats",
+  "info": {
+    "title": "NATS",
+    "description": "Publish and receive NATS messages.",
+    "version": "2.0"
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "List the resources of this service.",
+        "operationId": "getNatsResources",
+        "tags": [
+          "nats"
+        ],
+        "responses": {
+          "200": {
+            "description": "Resources",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/publish": {
+      "post": {
+        "summary": "Publish one or more messages to a subject.",
+        "operationId": "publishNats",
+        "tags": [
+          "nats"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "description": "One message (any JSON value)."
+                  },
+                  "messages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "description": "Message content: text is sent as is, anything else as JSON."
+                        },
+                        "key": {
+                          "type": "string",
+                          "description": "Optional key (Kafka partition key, SQS/SNS FIFO group id, RabbitMQ message id, Redis key field)."
+                        },
+                        "headers": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "description": "Several messages, each with value, key and headers."
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "subject": {
+                    "type": "string",
+                    "description": "Subject (if not in the path; defaults to the service's default subject)."
+                  },
+                  "jetstream": {
+                    "description": "true to publish through JetStream and wait for the stream's ack."
+                  }
+                }
+              },
+              "example": {
+                "subject": "orders",
+                "message": {
+                  "id": 1001,
+                  "status": "created"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Published",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/publish/{subject}": {
+      "parameters": [
+        {
+          "name": "subject",
+          "in": "path",
+          "required": true,
+          "description": "Subject",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Publish one or more messages to the subject in the path.",
+        "operationId": "publishNatsToSubject",
+        "tags": [
+          "nats"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "description": "One message (any JSON value)."
+                  },
+                  "messages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "description": "Message content: text is sent as is, anything else as JSON."
+                        },
+                        "key": {
+                          "type": "string",
+                          "description": "Optional key (Kafka partition key, SQS/SNS FIFO group id, RabbitMQ message id, Redis key field)."
+                        },
+                        "headers": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "description": "Several messages, each with value, key and headers."
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "message": {
+                  "id": 1001,
+                  "status": "created"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Published",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/request/{subject}": {
+      "parameters": [
+        {
+          "name": "subject",
+          "in": "path",
+          "required": true,
+          "description": "Subject",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Send a request and wait for the reply (request/reply).",
+        "operationId": "requestNats",
+        "tags": [
+          "nats"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "description": "One message (any JSON value)."
+                  },
+                  "messages": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "description": "Message content: text is sent as is, anything else as JSON."
+                        },
+                        "key": {
+                          "type": "string",
+                          "description": "Optional key (Kafka partition key, SQS/SNS FIFO group id, RabbitMQ message id, Redis key field)."
+                        },
+                        "headers": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "description": "Several messages, each with value, key and headers."
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "message": {
+                  "question": "ping"
+                },
+                "timeout": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reply",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "topic": {},
+                    "id": {},
+                    "key": {},
+                    "value": {},
+                    "raw": {},
+                    "headers": {},
+                    "timestamp": {},
+                    "meta": {}
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/status": {
+      "get": {
+        "summary": "State of the background subscriptions: connected, messages received and failed, last error.",
+        "operationId": "getNatsStatus",
+        "tags": [
+          "nats"
+        ],
+        "responses": {
+          "200": {
+            "description": "Status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/message": {
+      "post": {
+        "summary": "Entry point of received messages: the event scripts of this path run for every message of the subscriptions. Administrators can post a test message.",
+        "operationId": "receiveNatsMessage",
+        "tags": [
+          "nats"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "topic": {},
+                  "id": {},
+                  "key": {},
+                  "value": {},
+                  "raw": {},
+                  "headers": {},
+                  "timestamp": {},
+                  "meta": {}
+                }
+              },
+              "example": {
+                "topic": "orders",
+                "value": {
+                  "id": 1001,
+                  "status": "created"
+                },
+                "headers": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Handled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/message/{subject}": {
+      "parameters": [
+        {
+          "name": "subject",
+          "in": "path",
+          "required": true,
+          "description": "Subject",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Messages received from one subject: scripts of this path run only for that subject.",
+        "operationId": "receiveNatsMessageFromSubject",
+        "tags": [
+          "nats"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "topic": {},
+                  "id": {},
+                  "key": {},
+                  "value": {},
+                  "raw": {},
+                  "headers": {},
+                  "timestamp": {},
+                  "meta": {}
+                }
+              },
+              "example": {
+                "topic": "orders",
+                "value": {
+                  "id": 1001,
+                  "status": "created"
+                },
+                "headers": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Handled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

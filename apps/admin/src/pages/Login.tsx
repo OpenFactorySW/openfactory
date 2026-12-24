@@ -6,7 +6,7 @@ import { useSession } from '../session';
 import { t } from '../i18n';
 
 export default function Login() {
-  const { setSession } = useSession();
+  const { setSession, notice } = useSession();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const submit = async (v: { email: string; password: string; remember_me?: boolean }) => {
@@ -25,6 +25,10 @@ export default function Login() {
           <Typography.Title level={3} style={{ margin: '8px 0 0' }}>OpenFactory</Typography.Title>
           <Typography.Text type="secondary">{t("Administración")}</Typography.Text>
         </div>
+        {!error && notice && (
+          <Alert type="warning" showIcon style={{ marginBottom: 16 }}
+            title={notice === 'expired' ? t("Tu sesión expiró. Vuelve a entrar para continuar.") : t("La sesión se cerró en otra pestaña.")} />
+        )}
         {error && <Alert type="error" title={error} style={{ marginBottom: 16 }} showIcon />}
         <Form layout="vertical" onFinish={submit} requiredMark={false}>
           <Form.Item name="email" label={t("Correo")} rules={[{ required: true, message: t("Escribe tu correo") }]}>

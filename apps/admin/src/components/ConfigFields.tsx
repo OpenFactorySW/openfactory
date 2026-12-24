@@ -1,4 +1,5 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import type { ReactNode } from 'react';
 import { Button, Checkbox, Form, Input, InputNumber, Select, Space, Switch, Table, Tooltip } from 'antd';
 import type { Row } from '../api';
 import { VERBS } from '../data';
@@ -83,7 +84,11 @@ function ObjectList({ items, value, onChange, lists }: { items: Row[]; value?: R
 }
 
 /** Campos de configuración de un tipo de servicio, a partir de su config_schema. */
-export default function ConfigFields({ schema, lists, scriptType }: { schema: Row[]; lists: Lists; scriptType?: string }) {
+export default function ConfigFields({ schema, lists, scriptType, scriptEditor }: {
+  schema: Row[]; lists: Lists; scriptType?: string;
+  /** Editor del campo "content" de los servicios tipo script; por omisión, solo el editor de código. */
+  scriptEditor?: ReactNode;
+}) {
   return (
     <>
       {schema.map((f) => {
@@ -92,7 +97,7 @@ export default function ConfigFields({ schema, lists, scriptType }: { schema: Ro
         const common = { key: f.name, name, label, tooltip: f.description || undefined, rules: f.required ? [{ required: true, message: t("{0} es obligatorio", label) }] : undefined };
         const opts = options(f, lists);
         if (f.name === 'content' && scriptType) {
-          return <Form.Item {...common} label="Script"><CodeEditor language={scriptLanguage(scriptType)} height={360} /></Form.Item>;
+          return <Form.Item {...common} label="Script">{scriptEditor ?? <CodeEditor language={scriptLanguage(scriptType)} height={360} />}</Form.Item>;
         }
         switch (f.type) {
           case 'boolean': return <Form.Item {...common} valuePropName="checked"><Switch /></Form.Item>;

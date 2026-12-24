@@ -3,8 +3,12 @@ import { Alert, Button, Card, Col, Form, Input, Popconfirm, Radio, Row as GridRo
 import { useMemo, useState } from 'react';
 import { Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { del, get, patch, post, resources, type Row } from '../api';
-import CodeEditor from '../components/CodeEditor';
+import CodeEditor, { scriptLanguage } from '../components/CodeEditor';
+import ScriptAssistant from '../components/ScriptAssistant';
 import ConfigFields, { type Lists } from '../components/ConfigFields';
+import MessagingInfo from '../components/MessagingInfo';
+import ApiInfo from '../components/ApiInfo';
+import ServiceGuide from '../components/ServiceGuide';
 import { serviceTypes, servicesByGroup, type ServiceType } from '../data';
 import { useAction, useLoad } from '../hooks';
 import { t as tr } from '../i18n';
@@ -54,6 +58,24 @@ function ServiceList() {
   );
 }
 
+/**
+ * Script de un servicio tipo script: el asistente de IA (el mismo de la pantalla Scripts) sobre el editor de código.
+ * Recibe value/onChange del Form.Item de config.content; nombre, descripción y definición se leen del formulario.
+ */
+function ServiceScriptEditor({ value, onChange, type }: { value?: string; onChange?: (v: string) => void; type: string }) {
+  const form = Form.useFormInstance();
+  const name = Form.useWatch('name', form) as string | undefined;
+  const description = Form.useWatch('description', form) as string | undefined;
+  const doc = Form.useWatch('doc_content', form) as string | undefined;
+  return (
+    <>
+      <ScriptAssistant service={{ name: name?.trim() || 'my_service', description: description ?? null, doc: doc ?? null }}
+        type={type} code={value ?? ''} error={null} onAccept={(c) => onChange?.(c)} />
+      <CodeEditor value={value} onChange={onChange} language={scriptLanguage(type)} height={360} />
+    </>
+  );
+}
+
 function ServiceEditor() {
   const { id } = useParams();
   const isNew = id === 'new';
@@ -67,6 +89,7 @@ function ServiceEditor() {
     fileServices: await servicesByGroup('File'),
   }));
   const [typeName, setTypeName] = useState<string | undefined>();
+  const watchedName = Form.useWatch('name', form) as string | undefined;
   const svc = useLoad(async () => {
     if (isNew) return null;
     const s = await get(`system/service/${id}`, { related: 'service_doc_by_service_id' });
@@ -113,6 +136,8 @@ function ServiceEditor() {
       </div>
       {svc.error && <Alert type="error" title={svc.error} showIcon />}
       {!editable && <Alert type="info" showIcon title={tr("Este servicio es del sistema y no se puede modificar.")} style={{ marginBottom: 12 }} />}
+      {!isNew && svc.data && typeName && <MessagingInfo name={String(svc.data.name)} type={typeName} />}
+      {!isNew && svc.data && typeName && <ApiInfo name={String(svc.data.name)} type={typeName} />}
       <Card loading={svc.loading && !isNew}>
         <Form form={form} layout="vertical" initialValues={{ is_active: true, config: {}, doc_format: 0 }} disabled={!editable}>
           {isNew && (
@@ -133,8 +158,10 @@ function ServiceEditor() {
                 </GridRow>
               ) },
               { key: 'config', label: tr("Configuración"), forceRender: true, children: (type?.config_schema?.length
-                ? <div style={{ maxWidth: 900 }}><ConfigFields schema={type.config_schema} lists={lists.data ?? { roles: [], apps: [], fileServices: [] }} scriptType={isScript ? typeName : undefined} /></div>
+                ? <div style={{ maxWidth: 900 }}><ConfigFields schema={type.config_schema} lists={lists.data ?? { roles: [], apps: [], fileServices: [] }} scriptType={isScript ? typeName : undefined}
+                  scriptEditor={isScript && typeName ? <ServiceScriptEditor type={typeName} /> : undefined} /></div>
                 : <Typography.Text type="secondary">{tr("Este tipo no tiene configuración.")}</Typography.Text>) },
+              { key: 'guide', label: tr("Guía"), children: <ServiceGuide type={typeName} name={watchedName || (svc.data?.name as string | undefined)} label={type?.label} /> },
               ...(hasDoc ? [{ key: 'doc', label: tr("Definición del servicio"), forceRender: true, children: (
                 <>
                   <Typography.Paragraph type="secondary">{tr("Documento OpenAPI que se publica en API Docs para este servicio.")}</Typography.Paragraph>

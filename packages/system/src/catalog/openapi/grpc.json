@@ -1,0 +1,106 @@
+{
+  "openapi": "3.0.0",
+  "x-template-service": "grpc",
+  "info": {
+    "title": "gRPC",
+    "description": "Methods of the gRPC service.",
+    "version": "2.0"
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "List the methods of the .proto.",
+        "operationId": "getGrpcMethods",
+        "tags": [
+          "grpc"
+        ],
+        "responses": {
+          "200": {
+            "description": "Methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/{service}/{method}": {
+      "parameters": [
+        {
+          "name": "service",
+          "in": "path",
+          "required": true,
+          "description": "Fully qualified service, e.g. helloworld.Greeter",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "method",
+          "in": "path",
+          "required": true,
+          "description": "Method, e.g. SayHello",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Call a method with the request message as JSON. Server streaming returns {resource: [messages]}; client streaming takes {messages: [...]}.",
+        "operationId": "callGrpcMethod",
+        "tags": [
+          "grpc"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "name": "Luis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Response message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

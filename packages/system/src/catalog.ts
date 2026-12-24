@@ -23,7 +23,10 @@ export function catalog(): CatalogEntry[] {
   if (!cache) {
     const read = (f: string) => JSON.parse(readFileSync(new URL(`./catalog/${f}`, import.meta.url), 'utf8')) as CatalogEntry[];
     // service_types_extra.json: motores que la instancia de referencia no tenía instalados (escritos para OpenFactory).
-    cache = [...read('service_types.json'), ...read('service_types_extra.json')].sort((a, b) => a.name.localeCompare(b.name));
+    // Si un tipo está en los dos, gana el de OpenFactory (p. ej. aws_sns, implementado con más opciones).
+    const extra = read('service_types_extra.json');
+    const own = new Set(extra.map((e) => e.name));
+    cache = [...read('service_types.json').filter((e) => !own.has(e.name)), ...extra].sort((a, b) => a.name.localeCompare(b.name));
   }
   return cache;
 }
