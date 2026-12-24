@@ -1,0 +1,98 @@
+{
+  "openapi": "3.0.0",
+  "x-template-service": "mcp",
+  "info": {
+    "title": "MCP Server",
+    "description": "Model Context Protocol (Streamable HTTP).",
+    "version": "2.0"
+  },
+  "paths": {
+    "/": {
+      "post": {
+        "summary": "Send a JSON-RPC 2.0 message of the Model Context Protocol (initialize, tools/list, tools/call...).",
+        "operationId": "postMcp",
+        "tags": [
+          "mcp"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/list",
+                "params": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "With ?tools=true, the tools an agent with your role would see.",
+        "operationId": "getMcpTools",
+        "tags": [
+          "mcp"
+        ],
+        "parameters": [
+          {
+            "name": "tools",
+            "in": "query",
+            "required": false,
+            "description": "true",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tools",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

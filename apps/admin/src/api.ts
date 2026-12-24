@@ -30,6 +30,53 @@ export class ApiError extends Error {
 let onUnauthorized: (() => void) | null = null;
 export function setUnauthorizedHandler(fn: () => void): void { onUnauthorized = fn; }
 
+/** Clave de localStorage de la sesión, para escuchar cambios desde otras pestañas. */
+export const SESSION_STORAGE_KEY = TOKEN_KEY;
+
+/** iat/exp (segundos) del JWT de la sesión, sin verificar la firma. */
+export function tokenTimes(token: string | undefined): { iat: number; exp: number } | null {
+  try {
+    const part = token?.split('.')[1];
+    if (!part) return null;
+    const json = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/')));
+    return typeof json.exp === 'number' ? { iat: Number(json.iat ?? 0), exp: json.exp } : null;
+  } catch { return null; }
+}
+
+/**
+ * Respuesta que indica que la sesión ya no sirve: 401 (token vencido o inválido), 403 de token
+ * revocado, o 400 "No session token" (la sesión se borró en otra pestaña mientras esta la tenía).
+ */
+function isSessionLost(status: number, data: any): boolean {
+  const msg = String(data?.error?.message ?? '');
+  if (status === 401) return true;
+  if (status === 403) return msg.includes('Session terminated');
+  if (status === 400) return msg.startsWith('No session token');
+  return false;
+}
+
+let refreshing: Promise<Session | null> | null = null;
+/** Renueva el token de la sesión (PUT system/admin/session). Devuelve la sesión nueva o null si falló. */
+export function refreshSession(): Promise<Session | null> {
+  if (refreshing) return refreshing;
+  refreshing = (async () => {
+    const current = loadSession();
+    if (!current?.session_token) return null;
+    try {
+      const fresh = await api<Session>('system/admin/session', { method: 'PUT' });
+      // Otra pestaña pudo cerrar la sesión mientras tanto.
+      if (!loadSession()) return null;
+      const next = { ...current, ...fresh };
+      saveSession(next);
+      return next;
+    } catch (e) {
+      if (e instanceof ApiError && isSessionLost(e.status, e.body)) onUnauthorized?.();
+      return null;
+    }
+  })().finally(() => { refreshing = null; });
+  return refreshing;
+}
+
 /** Mensaje legible de un error de DreamFactory/OpenFactory (incluye errores de lote). */
 export function errorMessage(body: any, status: number): string {
   const err = body?.error;
@@ -76,7 +123,8 @@ export async function api<T = any>(path: string, opts: RequestOptions = {}): Pro
   let data: any = text;
   try { data = text ? JSON.parse(text) : null; } catch { /* texto plano */ }
   if (!res.ok) {
-    if (res.status === 401 && s && !path.includes('session')) onUnauthorized?.();
+    // Sin exigir sesión en localStorage: otra pestaña pudo borrarla y esta seguir mostrándose.
+    if (!path.includes('session') && isSessionLost(res.status, data)) onUnauthorized?.();
     throw new ApiError(errorMessage(data, res.status), res.status, data);
   }
   return data as T;

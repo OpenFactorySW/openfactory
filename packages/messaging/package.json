@@ -1,0 +1,19 @@
+{
+  "name": "@openfactory/messaging",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sns": "^3.1189.0",
+    "@aws-sdk/client-sqs": "^3.1189.0",
+    "@nats-io/jetstream": "^3.5.0",
+    "@nats-io/transport-node": "^3.5.0",
+    "@openfactory/core": "workspace:*",
+    "@openfactory/system": "workspace:*",
+    "amqplib": "^2.4.4",
+    "ioredis": "^6.1.1",
+    "kafkajs": "^2.2.4"
+  }
+}

@@ -16,6 +16,8 @@
     "@openfactory/ai": "workspace:*",
     "@openfactory/oauth": "workspace:*",
     "@openfactory/nosql": "workspace:*",
-    "@openfactory/ldap": "workspace:*"
+    "@openfactory/ldap": "workspace:*",
+    "@openfactory/messaging": "workspace:*",
+    "@openfactory/apis": "workspace:*"
   }
 }

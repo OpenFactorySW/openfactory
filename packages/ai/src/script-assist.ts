@@ -1,7 +1,9 @@
 import { internalRequest, type HandlerContext, type Row } from '@openfactory/core';
+import { catalogEntry } from '@openfactory/system';
 
 /**
- * Asistente de scripts: arma el contexto (lenguaje, evento, objetos `event` y `platform`, esquema de la tabla)
+ * Asistente de scripts: arma el contexto (lenguaje, evento, objetos `event` y `platform`, esquema de la tabla,
+ * servicios y conectores creados)
  * y las instrucciones para generar, corregir o explicar un script de evento con el modelo de un servicio de IA.
  */
 
@@ -21,7 +23,14 @@ export interface AssistInput {
   locale: string | null;
   /** Mandar la estructura de todas las tablas del servicio, no solo la del evento y sus relacionadas. */
   allTables?: boolean;
+  /** Script de un servicio tipo script (no de un evento): su nombre, descripción y documento OpenAPI. */
+  service?: ScriptServiceInfo | null;
 }
+
+export interface ScriptServiceInfo { name: string; description?: string | null; doc?: string | null }
+
+/** Límite del documento OpenAPI del servicio que se manda (unos 5 mil tokens). */
+const MAX_DOC_CHARS = 20_000;
 
 const STAGES = ['pre_process', 'post_process', 'queued'];
 
@@ -32,6 +41,13 @@ const COMMON_EVENT = `The script receives two objects:
 - platform.api: calls this instance's REST API with the caller's session (paths like "db/_table/contacts" without /api/v2) or external http(s) URLs.
 - platform.config: instance settings; platform.session: the caller (user, role, app); platform.store: key/value storage that persists between runs of this script.
 To change the request or response the script must have "Allow event modification" on. If the script returns a value, that value replaces the response. Throwing an error (or returning {error}) fails the call.`;
+
+const SERVICE_SCRIPT = `This is the script of a SCRIPT SERVICE (not an event script): it runs every time a client calls the service's endpoint, and what it returns is the API response.
+- event.request: { method, parameters (query string), headers, payload (parsed body), content (raw body), content_type, uri, service, resource }
+- event.resource: the rest of the path after the service name (e.g. "orders/5" for /api/v2/{service}/orders/5), empty for the root. Use it together with event.request.method to route the call.
+- platform.api: calls this instance's REST API with the caller's session (paths like "db/_table/contacts" without /api/v2) or external http(s) URLs.
+- platform.config: instance settings; platform.session: the caller (user, role, app); platform.store: key/value storage that persists between runs of this script.
+- The value the script returns is the response body (status 200). To choose the status or content type, return { content, status_code, content_type } or set event.response.content / event.response.status_code. Throwing an error (or returning {error}) fails the call with status 500.`;
 
 const LANGUAGE_GUIDES: Record<string, string> = {
   nodejs: `Language: Node.js (CommonJS, run with "node"). The script is the BODY of function (event, platform) { ... }: do not declare that function or export anything.
@@ -142,12 +158,12 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R
 }
 
 /** Junta descripciones de tablas hasta el límite de texto; avisa cuáles quedaron fuera. */
-function joinWithinLimit(blocks: { name: string; text: string }[], used: number): { text: string; omitted: string[] } {
+function joinWithinLimit(blocks: { name: string; text: string }[], used: number, max = MAX_SCHEMA_CHARS): { text: string; omitted: string[] } {
   const kept: string[] = [];
   const omitted: string[] = [];
   let size = used;
   for (const b of blocks) {
-    if (size + b.text.length > MAX_SCHEMA_CHARS) { omitted.push(b.name); continue; }
+    if (size + b.text.length > max) { omitted.push(b.name); continue; }
     kept.push(b.text);
     size += b.text.length;
   }
@@ -198,24 +214,123 @@ async function tableContext(ctx: HandlerContext, service: string, path: string[]
   return parts.length > 1 ? parts.join('\n\n') : null;
 }
 
+/** Tipos que no se le ofrecen a la IA: autenticación, documentación y la administración (rutas que ya conoce). */
+const SKIP_SERVICE_TYPES = new Set(['system', 'swagger', 'user', 'ldap', 'adldap']);
+const MAX_SERVICES = 60;
+const MAX_ENDPOINTS = 20;
+/** Límite de texto de la lista de servicios (unos 10 mil tokens). */
+const MAX_SERVICES_CHARS = 40_000;
+const VERBS = ['get', 'post', 'put', 'patch', 'delete'];
+
+/** Sigue un "$ref": "#/components/..." dentro del documento OpenAPI. */
+function deref(doc: Row, node: unknown, depth = 0): Row | null {
+  if (!node || typeof node !== 'object' || depth > 5) return null;
+  const ref = (node as Row).$ref;
+  if (typeof ref !== 'string') return node as Row;
+  let cur: unknown = doc;
+  for (const k of ref.replace(/^#\//, '').split('/')) cur = cur && typeof cur === 'object' ? (cur as Row)[k] : undefined;
+  return deref(doc, cur, depth + 1);
+}
+
+/** Campos de primer nivel del cuerpo JSON de una operación (entrando en "resource" o en arreglos). */
+function bodyFields(doc: Row, op: Row): string[] {
+  const body = deref(doc, op.requestBody);
+  const content = (body?.content ?? {}) as Row;
+  let schema = deref(doc, (content['application/json'] as Row | undefined)?.schema);
+  for (let i = 0; schema && i < 3; i++) {
+    if (schema.type === 'array') { schema = deref(doc, schema.items); continue; }
+    const props = (schema.properties ?? {}) as Row;
+    const keys = Object.keys(props);
+    if (keys.length === 1 && keys[0] === 'resource') { schema = deref(doc, props.resource); continue; }
+    return keys.slice(0, 15);
+  }
+  return [];
+}
+
+/** "POST / - Send an email... body: {to, subject...}" por operación del documento OpenAPI del servicio. */
+function describeEndpoints(doc: Row | null): string[] {
+  const out: string[] = [];
+  for (const [path, ops] of Object.entries((doc?.paths ?? {}) as Record<string, Row>)) {
+    for (const verb of VERBS) {
+      const op = ops?.[verb] as Row | undefined;
+      if (!op || typeof op !== 'object') continue;
+      const fields = verb === 'get' || verb === 'delete' ? [] : bodyFields(doc!, op);
+      const summary = String(op.summary ?? '').replace(/\s+/g, ' ').trim().slice(0, 160);
+      out.push(`  ${verb.toUpperCase()} ${path}${summary ? ` - ${summary}` : ''}${fields.length ? ` Body: {${fields.join(', ')}}` : ''}`);
+    }
+  }
+  return out;
+}
+
+const isDatabase = (group: string) => /database/i.test(group);
+const DB_API = 'GET "{service}/_table/{table}" lists records ({"resource": [...]}; parameters filter, fields, order, limit, related), GET "{service}/_table/{table}/{id}" reads one, POST creates ({"resource": [{...}]}), PATCH/PUT update and DELETE deletes (by id or with filter).';
+
+/**
+ * Servicios y conectores creados en la instancia, para que la IA sepa qué puede llamar con platform.api:
+ * de las bases de datos, sus tablas; de los demás, sus rutas según el documento de API Docs.
+ */
+async function servicesContext(ctx: HandlerContext, eventService: string | null, eventTableShown: boolean, skip: string | null = null): Promise<string | null> {
+  const list = await callJson(ctx, 'system/service', { fields: 'id,name,label,description,type,is_active', filter: 'is_active=true' });
+  const services = ((list?.resource ?? []) as Row[])
+    .filter((s) => s.is_active !== false && String(s.name).toLowerCase() !== skip?.toLowerCase() && !SKIP_SERVICE_TYPES.has(String(s.type)) && !String(s.type).startsWith('oauth_'))
+    .slice(0, MAX_SERVICES);
+  if (!services.length) return null;
+  const blocks = await mapLimit(services, 5, async (s) => {
+    const name = String(s.name);
+    const type = String(s.type);
+    const entry = catalogEntry(type);
+    const group = String(entry?.group ?? '');
+    const typeLabel = String(entry?.label ?? type);
+    const desc = String(s.description ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    const head = `- "${name}" (${typeLabel}${group ? `, ${group}` : ''})${s.label && s.label !== name ? `: ${s.label}` : ''}${desc ? `. ${desc}` : ''}`;
+    if (isDatabase(group)) {
+      if (eventTableShown && name.toLowerCase() === eventService?.toLowerCase()) return { name, text: `${head}\n  Database of this event (its tables are described above).` };
+      const tables = await callJson(ctx, `${name}/_table`, { as_list: true });
+      const names = ((tables?.resource ?? []) as unknown[]).map(String);
+      return { name, text: `${head}\n  Database: ${DB_API.replaceAll('{service}', name)}${names.length ? `\n  Tables: ${names.slice(0, 100).join(', ')}${names.length > 100 ? ` and ${names.length - 100} more` : ''}.` : ''}` };
+    }
+    if (type === 'rws') {
+      const full = await callJson(ctx, `system/service/${s.id}`);
+      const base = (full?.config as Row | undefined)?.base_url;
+      if (base) return { name, text: `${head}\n  HTTP proxy: "${name}/{path}" forwards the call (same verb, query and body) to ${String(base)}/{path}.` };
+    }
+    const lines = describeEndpoints(await callJson(ctx, `api_docs/${name}`));
+    const shown = lines.slice(0, MAX_ENDPOINTS);
+    const more = lines.length > shown.length ? `\n  ...and ${lines.length - shown.length} more endpoints.` : '';
+    return { name, text: `${head}${shown.length ? `\n  Endpoints (path relative to "${name}/"):\n${shown.map((l) => `  ${l}`).join('\n')}${more}` : `\n  Call it at "${name}/...".`}` };
+  });
+  const intro = 'Services and connectors created in this instance. Scripts can call them with platform.api using the service name as the first part of the path (e.g. "email" or "mydb/_table/orders"); the call runs with the permissions of the caller of the event. Only use services from this list.';
+  const { text, omitted } = joinWithinLimit(blocks, intro.length, MAX_SERVICES_CHARS);
+  return `${intro}\n${text}${omitted.length ? `\nOther services (names only): ${omitted.join(', ')}.` : ''}`;
+}
+
 /** Prompt de sistema y mensaje del usuario para la acción pedida. */
 export async function buildAssistPrompt(ctx: HandlerContext, input: AssistInput): Promise<{ system: string; user: string }> {
   const guide = LANGUAGE_GUIDES[input.type] ?? `Language: ${input.type}.`;
   const lang = LANG_NAMES[input.locale ?? ''] ?? 'English';
-  const ev = input.event ? parseEventName(input.event) : null;
+  const svc = input.service?.name ? input.service : null;
+  const ev = !svc && input.event ? parseEventName(input.event) : null;
   const sections: string[] = [];
-  if (ev && input.event) {
+  let table: string | null = null;
+  if (svc) {
+    const desc = String(svc.description ?? '').replace(/\s+/g, ' ').trim().slice(0, 500);
+    sections.push(`Script service: "${svc.name}", called at /api/v2/${svc.name} and /api/v2/${svc.name}/{resource} with any HTTP verb.${desc ? `\nDescription: ${desc}` : ''}`);
+    const doc = String(svc.doc ?? '').trim();
+    if (doc) sections.push(`Service definition (OpenAPI published in API Docs; the script should implement these paths):\n${doc.length > MAX_DOC_CHARS ? `${doc.slice(0, MAX_DOC_CHARS)}\n...(truncated)` : doc}`);
+  } else if (ev && input.event) {
     sections.push(`Event: ${input.event}\nService: ${ev.service}${ev.path.length ? `, resource path: ${ev.path.join('/')}` : ''}${ev.verb ? `, HTTP verb: ${ev.verb.toUpperCase()}` : ''}.\n${describeStage(ev.stage, ev.verb)}`);
-    const table = await tableContext(ctx, ev.service, ev.path, !!input.allTables);
+    table = await tableContext(ctx, ev.service, ev.path, !!input.allTables);
     if (table) sections.push(table);
   }
+  const services = await servicesContext(ctx, ev?.service ?? null, !!table, svc?.name ?? null);
+  if (services) sections.push(services);
   const system = [
-    'You are an expert assistant for OpenFactory (a DreamFactory 2.x compatible REST API platform). You help administrators write server-side event scripts.',
-    COMMON_EVENT,
+    `You are an expert assistant for OpenFactory (a DreamFactory 2.x compatible REST API platform). You help administrators write server-side ${svc ? 'scripts for script services (custom API endpoints)' : 'event scripts'}.`,
+    svc ? SERVICE_SCRIPT : COMMON_EVENT,
     guide,
     input.action === 'explain'
       ? `Answer in ${lang}, in plain prose with short bullet points where useful. Do not rewrite the script.`
-      : `Reply with the COMPLETE script in a single fenced code block (\`\`\`), ready to save, followed by at most five short lines in ${lang} explaining what it does or what you changed. Keep the comments inside the code short and in ${lang}. Do not invent APIs that are not described above.`,
+      : `Reply with the COMPLETE script in a single fenced code block (\`\`\`), ready to save, followed by at most five short lines in ${lang} explaining what it does or what you changed. Keep the comments inside the code short and in ${lang}. Do not invent APIs or services that are not described above.`,
   ].join('\n\n');
   const code = input.code.trim() ? `Current script:\n\`\`\`\n${input.code}\n\`\`\`` : 'The script is currently empty.';
   let task: string;

@@ -15,6 +15,9 @@ export class ServiceRequest {
     this.method = method.toUpperCase();
   }
 
+  /** Cuerpo original de un formulario (application/x-www-form-urlencoded), para validar firmas. */
+  formBody?: Buffer;
+
   param(name: string, def?: string): string | undefined {
     const v = this.params[name];
     return v === undefined || v === '' ? def : v;

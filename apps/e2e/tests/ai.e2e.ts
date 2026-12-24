@@ -116,6 +116,12 @@ test('IA en Scripts: /script con contexto del evento, solo para administradores'
   expect(last.body.messages[0].content).toContain('in Spanish');
   expect(last.body.messages[1].content).toContain('Event: system.role.get.post_process');
   expect(last.body.messages[1].content).toContain('It runs AFTER the GET call');
+  // Servicios y conectores creados: la IA sabe qué puede llamar con platform.api (sin system, user ni api_docs).
+  expect(last.body.messages[1].content).toContain('Services and connectors created in this instance');
+  expect(last.body.messages[1].content).toContain('- "email" (Local Email Service, Email)');
+  expect(last.body.messages[1].content).toMatch(/POST \/ - Send an email.*Body: \{template, template_id, to,/);
+  expect(last.body.messages[1].content).toContain('"db/_table/{table}"');
+  expect(last.body.messages[1].content).not.toContain('- "system"');
   expect(await api('e2eia/script', { method: 'POST', body: { action: 'explain', code: 'x = 1' } })).toMatchObject({ action: 'explain', code: null, explanation: 'Este script marca la respuesta.' });
   expect((await api('e2eia/script', { method: 'POST', body: { action: 'generate' } })).error.status_code).toBe(400);
 
@@ -203,4 +209,35 @@ test('IA en Scripts: esquema de la tabla, sus relacionadas y, a pedido, todas la
   expect(last.body.messages[1].content).toContain('columna_suelta');
   await api('system/event_script/db._table.e2eai_cliente.post.pre_process', { method: 'DELETE' });
   for (const t of ['e2eai_cliente', 'e2eai_pais', 'e2eai_otra']) await api(`db/_schema/${t}`, { method: 'DELETE' });
+});
+
+test('IA en Servicios: el script de un servicio tipo script usa el mismo asistente', async ({ page, api }) => {
+  // Contexto de servicio: lo que devuelve el script es la respuesta, con su definición OpenAPI; sin evento.
+  await api('e2eia/script', { method: 'POST', body: { action: 'generate', type: 'nodejs', prompt: 'lista pedidos', service: { name: 'e2e_pedidos', description: 'Pedidos del cliente', doc: '{"paths":{"/pedidos":{"get":{}}}}' } } });
+  expect(last.body.messages[0].content).toContain('SCRIPT SERVICE');
+  expect(last.body.messages[0].content).not.toContain('Allow event modification');
+  const ctx = last.body.messages[1].content as string;
+  expect(ctx).toContain('Script service: "e2e_pedidos", called at /api/v2/e2e_pedidos');
+  expect(ctx).toContain('Description: Pedidos del cliente');
+  expect(ctx).toContain('"/pedidos"');
+  expect(ctx).not.toContain('Event:');
+
+  // Desde la pantalla Servicios: crear un servicio Node.js, generar con la IA, aceptar y guardar.
+  await page.goto('/admin/services/new');
+  await pick(page, page.locator('.ant-select', { hasText: 'Elige un tipo' }), '(nodejs)');
+  await page.locator('#name').fill('e2e_ia_srv');
+  await page.getByRole('tab', { name: 'Configuración' }).click();
+  const panel = page.locator('.script-assistant');
+  await pick(page, panel.locator('.ant-select'), 'e2eia');
+  await panel.getByLabel('Instrucciones para la IA').fill('devuelve hola');
+  await expect(panel.getByLabel('Instrucciones para la IA')).toHaveAttribute('placeholder', /qué debe hacer el servicio/);
+  await panel.getByRole('button', { name: /Generar/ }).click();
+  await expect(panel.locator('.script-diff')).toBeVisible();
+  expect(last.body.messages[1].content).toContain('Script service: "e2e_ia_srv"');
+  await panel.getByRole('button', { name: /Aceptar cambios/ }).click();
+  await page.locator('.page-head').getByRole('button', { name: 'Guardar' }).click();
+  await success(page);
+  const svc = (await api('system/service?filter=name%3De2e_ia_srv')).resource[0];
+  expect(svc.config.content).toBe('event.response.content.desde_ia = true;\n');
+  await api(`system/service/${svc.id}`, { method: 'DELETE' });
 });

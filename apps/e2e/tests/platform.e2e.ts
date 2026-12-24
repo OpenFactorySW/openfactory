@@ -162,6 +162,13 @@ test('scripts: la lista de scripts creados abre el script directo', async ({ pag
   const row = page.locator('.created-scripts .ant-table-row', { hasText: 'role.get' }).filter({ hasText: 'después' });
   await expect(row).toContainText('system');
   await expect(row).toContainText('No');
+  // Junto al nombre del servicio va su tipo, corto y atenuado: "Sistema" para system, "SQLite" para db.
+  await expect(row.locator('.service-kind')).toHaveText('Sistema');
+  await api('system/event_script/db._table.get.pre_process', { method: 'POST', body: { type: 'nodejs', is_active: false, content: '// e2e tipo' } });
+  await page.reload();
+  const dbRow = page.locator('.created-scripts .ant-table-row', { hasText: '_table.get' });
+  await expect(dbRow.locator('.service-kind')).toHaveText('SQLite');
+  await api('system/event_script/db._table.get.pre_process', { method: 'DELETE' });
   await row.click();
   await expect(page.locator('.ant-card-head-title .mono')).toHaveText(name);
   await api(`system/event_script/${name}`, { method: 'DELETE' });

@@ -173,15 +173,21 @@ export class AiService extends BaseRestService {
   private async scriptAssist(): Promise<unknown> {
     const session = this.ctx.session;
     if (!session.isSysAdmin) throw new ForbiddenException('Only administrators can use the script assistant.');
-    if (!(session.getServicePermissions('system', 'event_script') & VerbsMask.POST)) throw new ForbiddenException('You do not have access to event scripts.');
     const body = (this.request.payload && typeof this.request.payload === 'object' ? this.request.payload : {}) as Row;
+    const str = (v: unknown) => (typeof v === 'string' ? v : '');
+    // Script de un servicio tipo script (pantalla Servicios) o de un evento (pantalla Scripts).
+    const service = body.service && typeof body.service === 'object' && str((body.service as Row).name)
+      ? { name: str((body.service as Row).name), description: str((body.service as Row).description) || null, doc: str((body.service as Row).doc) || null }
+      : null;
+    if (service) {
+      if (!(session.getServicePermissions('system', 'service') & (VerbsMask.POST | VerbsMask.PATCH))) throw new ForbiddenException('You do not have access to services.');
+    } else if (!(session.getServicePermissions('system', 'event_script') & VerbsMask.POST)) throw new ForbiddenException('You do not have access to event scripts.');
     const action = String(body.action ?? 'generate') as AssistAction;
     if (!ASSIST_ACTIONS.includes(action)) throw new BadRequestException(`action must be one of: ${ASSIST_ACTIONS.join(', ')}.`);
-    const str = (v: unknown) => (typeof v === 'string' ? v : '');
     const input = {
       action, event: str(body.event) || null, type: str(body.type) || 'nodejs', code: str(body.code),
       prompt: str(body.prompt).trim(), error: str(body.error).trim() || null, locale: str(body.locale) || null,
-      allTables: toBool(body.include_schema ?? false),
+      allTables: toBool(body.include_schema ?? false), service,
     };
     if (action === 'generate' && !input.prompt) throw new BadRequestException('Describe what the script must do in "prompt".');
     if (action !== 'generate' && !input.code.trim()) throw new BadRequestException('There is no script to fix or explain.');

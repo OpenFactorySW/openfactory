@@ -11,11 +11,13 @@ import { registerAi } from '@openfactory/ai';
 import { registerOAuth } from '@openfactory/oauth';
 import { registerNoSql } from '@openfactory/nosql';
 import { registerLdap } from '@openfactory/ldap';
+import { registerMessaging, startMessageListeners } from '@openfactory/messaging';
+import { registerApis } from '@openfactory/apis';
 import { registerPackages } from '@openfactory/package';
 import { registerSetupRoutes } from './setup.ts';
 import { registerStatic } from './static.ts';
 import { StartupConfigError, beginStartup, beginWorker, explain, startupFailed, startupLog, startupReady, startupStage, currentStage } from './startup-log.ts';
-import { isClusterWorker, notifyWorkerReady, onWorkerStop, runPrimary, shouldRunPrimary } from './cluster.ts';
+import { isClusterLeader, isClusterWorker, notifyWorkerReady, onWorkerStop, runPrimary, shouldRunPrimary } from './cluster.ts';
 
 /** Arranque del servidor: config, BD (migración + semilla), servicios y HTTP. */
 async function main(): Promise<void> {
@@ -56,6 +58,8 @@ async function main(): Promise<void> {
   registerOAuth(platform);
   registerNoSql(platform);
   registerLdap(platform);
+  registerMessaging(platform);
+  registerApis(platform);
   registerPackages();
   registerScripting(platform);
   startupStage('HTTP server');
@@ -69,9 +73,11 @@ async function main(): Promise<void> {
   startupStage(`open port ${port}`);
   await app.listen({ port, host });
   platform.localUrl = `http://${host === '0.0.0.0' || host === '::' ? '127.0.0.1' : host}:${port}`;
-  startupStage('scheduler');
-  // En modo cluster el planificador corre solo en el worker líder (OF_SCHEDULER_ENABLED).
+  startupStage('scheduler and messaging listeners');
+  // En modo cluster el planificador y los oyentes corren solo en el worker líder.
   const scheduler = startScheduler(platform);
+  // Suscripciones de Kafka, RabbitMQ, NATS, Redis Streams y SQS que disparan scripts.
+  const stopListeners = isClusterLeader() ? startMessageListeners(platform) : async () => undefined;
   console.log(`OpenFactory escuchando en http://${host === '0.0.0.0' ? 'localhost' : host}:${port}  (admin: /admin/, anterior: /dreamfactory)`);
   logger().always('notice', `OpenFactory ${config.version} iniciado en el puerto ${port} (log: nivel ${process.env.APP_LOG_LEVEL || 'warning'})`);
   if (worker) notifyWorkerReady();
@@ -83,7 +89,7 @@ async function main(): Promise<void> {
     // Los workers se detienen en silencio: el proceso principal escribe el evento.
     if (!worker) startupLog('INFO', `Stopping (signal ${signal})...`);
     try {
-      scheduler.stop(); await logger().close(); await app.close(); await closeSqlDb(); await platform.close();
+      scheduler.stop(); await stopListeners(); await logger().close(); await app.close(); await closeSqlDb(); await platform.close();
       if (!worker) startupLog('INFO', 'Stopped gracefully.');
       process.exit(0);
     } catch (e) {
