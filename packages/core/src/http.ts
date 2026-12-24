@@ -13,7 +13,7 @@ import { Readable } from 'node:stream';
 import { csvToArray, formatResponse, printR, xmlPayload, xmlToArray } from './formats.ts';
 import type { UploadedFile } from './request.ts';
 
-interface RawRequest { rawBody?: Buffer; uploadedFiles?: Record<string, UploadedFile[]> }
+interface RawRequest { rawBody?: Buffer; formBody?: Buffer; uploadedFiles?: Record<string, UploadedFile[]> }
 
 /** Cuerpo según su tipo, como ServiceRequest::getPayloadData de df-core. */
 function parseBody(buf: Buffer, contentType: string): unknown {
@@ -118,8 +118,10 @@ export async function createHttpServer(platform: Platform, opts: HttpOptions = {
     if (!s) return done(null, undefined);
     try { done(null, JSON.parse(s)); } catch { done(new BadRequestException('Invalid JSON in request body.') as unknown as Error, undefined); }
   });
-  app.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string' }, (_req, body, done) => {
-    done(null, Object.fromEntries(new URLSearchParams(String(body))));
+  app.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'buffer' }, (req, body, done) => {
+    // El cuerpo original queda aparte para validar firmas (webhooks de Slack, Twilio...).
+    (req as unknown as RawRequest).formBody = body as Buffer;
+    done(null, Object.fromEntries(new URLSearchParams((body as Buffer).toString('utf8'))));
   });
   app.addContentTypeParser('multipart/form-data', { parseAs: 'buffer' }, (req, body, done) => {
     parseMultipart(req, body as Buffer).then(({ fields, files }) => {
@@ -246,6 +248,7 @@ async function handleApi(platform: Platform, req: FastifyRequest, prefix: string
     sreq.apiVersion = version;
     const raw = req as unknown as RawRequest;
     if (raw.rawBody) sreq.content = raw.rawBody;
+    if (raw.formBody) sreq.formBody = raw.formBody;
     if (raw.uploadedFiles) sreq.files = raw.uploadedFiles;
     sreq.contentType = header(req, 'Content-Type')?.split(';')[0].trim();
 
@@ -264,7 +267,7 @@ async function handleApi(platform: Platform, req: FastifyRequest, prefix: string
 }
 
 /** Middleware df.access_check, con los mismos mensajes que DreamFactory. */
-export async function accessCheck(platform: Platform, s: SessionContext, method: string, service: string, component: string | null): Promise<void> {
+export async function accessCheck(platform: Platform, s: SessionContext, method: string, service: string, component: string | null, ignoreTypeExceptions = false): Promise<void> {
   if (s.tokenError) {
     if (s.tokenError.status === 403) throw new ForbiddenException(s.tokenError.message);
     throw new UnauthorizedException(s.tokenError.message);
@@ -273,7 +276,7 @@ export async function accessCheck(platform: Platform, s: SessionContext, method:
   try {
     const typeName = await platform.services.getServiceTypeByName(service);
     const type = typeName ? platform.services.getServiceType(typeName) : undefined;
-    s.checkServicePermission(method, service, component, () => isAccessException(type, method, component));
+    s.checkServicePermission(method, service, component, () => !ignoreTypeExceptions && isAccessException(type, method, component));
     return;
   } catch (e) {
     if (!(e instanceof RestException)) throw e;

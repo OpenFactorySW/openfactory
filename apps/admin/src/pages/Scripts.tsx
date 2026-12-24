@@ -1,11 +1,11 @@
 import { CodeOutlined, DeleteOutlined, SaveOutlined } from '@ant-design/icons';
-import { Alert, Badge, Button, Card, Col, Collapse, Empty, Form, Input, Popconfirm, Row as GridRow, Select, Space, Switch, Table, Tag, Tree, Typography } from 'antd';
+import { Alert, Badge, Button, Card, Col, Collapse, Empty, Form, Input, Popconfirm, Row as GridRow, Select, Space, Switch, Table, Tag, Tooltip, Tree, Typography } from 'antd';
 import type { DataNode } from 'antd/es/tree';
 import { useMemo, useState } from 'react';
 import { del, get, post, resources, type Row } from '../api';
 import CodeEditor, { scriptLanguage } from '../components/CodeEditor';
 import ScriptAssistant from '../components/ScriptAssistant';
-import { servicesByGroup } from '../data';
+import { serviceTypes, servicesByGroup, type ServiceType } from '../data';
 import { useAction, useLoad } from '../hooks';
 import { t as tr } from '../i18n';
 
@@ -24,6 +24,27 @@ const TEMPLATES: Record<string, string> = {
 function shortVersion(v: string): string {
   const m = /(\d+\.\d+(?:\.\d+)?)/.exec(v);
   return m ? m[1] : v;
+}
+
+/**
+ * Nombre corto del tipo de servicio (MySQL, PostgreSQL, SMTP, S3...), para mostrarlo junto al nombre del servicio
+ * en la lista de scripts. Usa la etiqueta del tipo salvo cuando es larga o genérica.
+ */
+const SHORT_KIND: Record<string, () => string> = {
+  local_file: () => tr("Archivos locales"), local_email: () => tr("Email local"), cache_local: () => tr("Caché local"),
+  system: () => tr("Sistema"), user: () => tr("Usuarios"), ai: () => tr("IA"), swagger: () => 'API Docs',
+  sftp_file: () => 'SFTP', ftp_file: () => 'FTP', webdav_file: () => 'WebDAV', aws_s3: () => 'S3',
+  azure_blob: () => 'Azure Blob', azure_table: () => 'Azure Table', aws_redshift_db: () => 'Redshift',
+  memsql: () => 'MemSQL', sqlanywhere: () => 'SQL Anywhere', informix: () => 'Informix',
+  openstack_object_storage: () => 'OpenStack', rackspace_cloud_files: () => 'Rackspace',
+  rws: () => 'HTTP', soap: () => 'SOAP', ldap: () => 'LDAP', adldap: () => 'Active Directory',
+  github: () => 'GitHub', gitlab: () => 'GitLab', bitbucket: () => 'Bitbucket',
+  kafka: () => 'Kafka', rabbitmq: () => 'RabbitMQ', nats: () => 'NATS', redis_streams: () => 'Redis Streams',
+  aws_sqs: () => 'SQS', aws_sns: () => 'SNS', webhook: () => 'Webhook',
+  graphql: () => 'GraphQL', grpc: () => 'gRPC', mcp: () => 'MCP',
+};
+function shortKind(t: ServiceType): string {
+  return SHORT_KIND[t.name]?.() ?? t.label;
 }
 
 /** Go y Rust se compilan en el servidor: la primera vez puede tardar unos segundos. */
@@ -77,6 +98,16 @@ export default function Scripts() {
   const scripts = useLoad(() => get('system/event_script', { fields: 'name,type,is_active' }).then(resources));
   const types = useLoad(() => get('system/script_type', { versions: true }).then(resources));
   const fileServices = useLoad(() => servicesByGroup('File'));
+  const serviceKinds = useLoad(async () => {
+    const [ts, svcs] = await Promise.all([serviceTypes(), get('system/service', { fields: 'name,type' }).then(resources)]);
+    const byType = new Map(ts.map((t) => [t.name, t]));
+    const out: Record<string, { short: string; full: string }> = {};
+    for (const s of svcs) {
+      const t = byType.get(String(s.type));
+      if (t) out[String(s.name)] = { short: shortKind(t), full: `${t.label} (${t.group})` };
+    }
+    return out;
+  });
   const [service, setService] = useState<string>('system');
   const [params, setParams] = useState<Record<string, string>>({});
   const [expanded, setExpanded] = useState<string[]>([]);
@@ -96,7 +127,7 @@ export default function Scripts() {
   const [scriptSearch, setScriptSearch] = useState('');
   const typeLabel = (t: string) => (types.data ?? []).find((x) => x.name === t)?.label ?? t;
   const created = useMemo(() => (scripts.data ?? [])
-    .map((s) => ({ ...s, ...describeScript(String(s.name)) }))
+    .map((s) => ({ ...s, ...describeScript(String(s.name)), name: String(s.name) }))
     .filter((s) => !scriptSearch || String(s.name).toLowerCase().includes(scriptSearch.toLowerCase()))
     .sort((a, b) => String(a.name).localeCompare(String(b.name))), [scripts.data, scriptSearch]);
   const openExisting = (name: string) => {
@@ -166,7 +197,15 @@ export default function Scripts() {
               rowClassName={(r) => (r.name === selected ? 'ant-table-row-selected' : '')} className="created-scripts"
               onRow={(r) => ({ onClick: () => openExisting(String(r.name)), style: { cursor: 'pointer' } })}
               columns={[
-                { title: tr("Servicio"), dataIndex: 'service', width: 140, render: (v: string) => <Tag color="cyan">{v}</Tag> },
+                { title: tr("Servicio"), dataIndex: 'service', width: 200, render: (v: string) => {
+                  const kind = serviceKinds.data?.[v];
+                  return (
+                    <Space size={4}>
+                      <Tag color="cyan" style={{ marginInlineEnd: 0 }}>{v}</Tag>
+                      {kind && <Tooltip title={kind.full}><span className="service-kind">{kind.short}</span></Tooltip>}
+                    </Space>
+                  );
+                } },
                 { title: tr("Evento"), dataIndex: 'event', render: (v: string) => <span className="mono">{v || '(servicio)'}</span> },
                 { title: tr("Etapa"), dataIndex: 'stage', width: 100, render: (v: string) => <Tag color={STAGE_LABEL[v]?.color}>{STAGE_LABEL[v]?.text ?? v}</Tag> },
                 { title: tr("Lenguaje"), dataIndex: 'type', width: 140, render: (v: string) => typeLabel(v) },
