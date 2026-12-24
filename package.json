@@ -4,6 +4,11 @@
   "version": "0.1.0",
   "description": "Reimplementación de DreamFactory 2.14.2 en Node.js y TypeScript, compatible con su API REST /api/v2.",
   "license": "Apache-2.0",
+  "author": "Luis Ibarra Consiglieri",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenFactorySW/openfactory.git"
+  },
   "type": "module",
   "packageManager": "pnpm@10.28.0",
   "engines": {
