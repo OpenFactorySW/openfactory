@@ -2,6 +2,12 @@ node_modules/
 dist/
 *.tsbuildinfo
 .env
+.env.*
+!.env.example
+app_key
+*.log
+*.pid
+*.tar.gz
 storage/
 *.sqlite
 coverage/

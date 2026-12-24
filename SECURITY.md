@@ -2,7 +2,7 @@
 
 ## Reportar una vulnerabilidad
 
-Escribe en privado a los responsables del proyecto. No abras un issue público. Incluye los pasos para reproducirla y la versión afectada.
+Repórtala en privado desde la pestaña [Security](https://github.com/OpenFactorySW/openfactory/security/advisories/new) del repositorio. No abras un issue público. Incluye los pasos para reproducirla y la versión afectada.
 
 ## Configuración recomendada en producción
 

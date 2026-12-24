@@ -1,15 +1,22 @@
 OpenFactory
-Copyright 2026 los autores de OpenFactory
+Copyright 2026 Luis Ibarra Consiglieri y colaboradores de OpenFactory
 
 Este producto es una reimplementación en Node.js/TypeScript de la API de DreamFactory 2.14.2.
+Es un proyecto independiente, sin afiliación con DreamFactory Software, Inc.
 No contiene código de los paquetes propietarios de DreamFactory.
 
-Incluye o adapta software de terceros con licencia Apache 2.0:
-- df-admin-app (DreamFactory Software, Inc.): app de administración anterior, en apps/server/public/dreamfactory
-- df-api-docs-ui (DreamFactory Software, Inc.): en apps/server/public/df-api-docs-ui
-- df-filemanager-app (DreamFactory Software, Inc.): en apps/server/public/filemanager
+Incluye o adapta software de DreamFactory Software, Inc. con licencia Apache 2.0:
+- df-filemanager-app: incluido sin cambios en su código, en apps/server/public/filemanager. Las
+  librerías que trae y sus licencias están en apps/server/public/filemanager/THIRD_PARTY.md
+- df-core, df-system, df-user, df-database, df-sqldb, df-file, df-email, df-script y df-apidoc:
+  esquema de la base de sistema, datos iniciales, catálogo de tipos de servicio, documentos OpenAPI
+  y comportamiento, adaptados a TypeScript
 - df-firebird, df-cache, df-rws, df-oauth, df-mongodb, df-couchdb, df-aws, df-azure,
-  df-cassandra y df-couchbase (DreamFactory Software, Inc.): comportamiento reescrito en TypeScript
+  df-cassandra y df-couchbase: comportamiento reescrito en TypeScript
+
+La app de administración anterior (df-admin-app) y df-api-docs-ui, también Apache 2.0, son opcionales
+y no se distribuyen aquí. Sus licencias quedan en apps/server/public/dreamfactory y
+apps/server/public/df-api-docs-ui, las carpetas donde se instalan.
 
 La app de administración nueva (apps/admin) usa, entre otras, React (MIT), Ant Design (MIT),
 Monaco Editor (MIT) y Swagger UI (Apache 2.0). Las licencias de cada dependencia están en su paquete.
