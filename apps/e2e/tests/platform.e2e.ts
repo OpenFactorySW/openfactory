@@ -107,7 +107,8 @@ test('paquetes: exportar un rol, descargarlo e importarlo de nuevo', async ({ pa
   await api('system/role?filter=name%3De2e_pkg_role', { method: 'DELETE' });
   await page.locator('.ant-upload input[type=file]').last().setInputFiles(zip);
   await page.getByRole('button', { name: 'Importar' }).last().click();
-  await success(page);
+  // No basta con success(): puede seguir en pantalla el aviso de la exportación.
+  await expect(page.locator('.ant-message-success', { hasText: 'Paquete importado' })).toBeVisible();
   expect((await api('system/role?filter=name%3De2e_pkg_role')).resource[0]?.description).toBe('para paquete');
 });
 
