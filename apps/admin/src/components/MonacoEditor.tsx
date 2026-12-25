@@ -29,10 +29,39 @@ interface OfApi {
 declare const event: { request: OfRequest; response: OfResponse; resource: string; setRequest(r: Partial<OfRequest>): void; setReturn(content: any): void; setResponse(content: any, status?: number, contentType?: string): void };
 declare const platform: { api: OfApi; config: Record<string, any>; session: Record<string, any>; store: { get(key: string, def?: any): any; set(key: string, value: any): void } };
 `;
+// Los scripts corren en el servidor. Por defecto Monaco carga también los tipos del navegador (DOM), cuyo `event`
+// global obsoleto choca con el nuestro y sale tachado. Se carga solo ECMAScript, más lo que Node.js agrega.
+const RUNTIME_TYPES = `
+declare const console: { log(...a: any[]): void; info(...a: any[]): void; warn(...a: any[]): void; error(...a: any[]): void; debug(...a: any[]): void; [k: string]: any };
+declare const process: any;
+declare const require: any;
+declare const module: any;
+declare const exports: any;
+declare const global: any;
+declare const crypto: any;
+declare const performance: any;
+declare function fetch(input: any, init?: any): Promise<any>;
+declare function setTimeout(fn: (...a: any[]) => void, ms?: number, ...a: any[]): any;
+declare function setInterval(fn: (...a: any[]) => void, ms?: number, ...a: any[]): any;
+declare function setImmediate(fn: (...a: any[]) => void, ...a: any[]): any;
+declare function clearTimeout(t: any): void;
+declare function clearInterval(t: any): void;
+declare function clearImmediate(t: any): void;
+declare function queueMicrotask(fn: () => void): void;
+declare function structuredClone<T>(value: T, options?: any): T;
+declare function atob(s: string): string;
+declare function btoa(s: string): string;
+${['Buffer', 'URL', 'URLSearchParams', 'TextEncoder', 'TextDecoder', 'AbortController', 'AbortSignal', 'Headers', 'Request', 'Response', 'FormData', 'Blob']
+    .map((c) => `declare class ${c} { constructor(...a: any[]); static [k: string]: any; [k: string]: any }`).join('\n')}
+`;
+interface TsDefaults { addExtraLib(content: string, path: string): void; getCompilerOptions(): Record<string, unknown>; setCompilerOptions(o: Record<string, unknown>): void }
 try {
-  const ts = (monaco as unknown as { typescript?: { typescriptDefaults: { addExtraLib(c: string, f: string): void }; javascriptDefaults: { addExtraLib(c: string, f: string): void } } }).typescript;
-  ts?.typescriptDefaults.addExtraLib(SCRIPT_TYPES, 'ts:openfactory-script.d.ts');
-  ts?.javascriptDefaults.addExtraLib(SCRIPT_TYPES, 'ts:openfactory-script.d.ts');
+  const ts = (monaco as unknown as { typescript?: { typescriptDefaults: TsDefaults; javascriptDefaults: TsDefaults } }).typescript;
+  for (const d of ts ? [ts.typescriptDefaults, ts.javascriptDefaults] : []) {
+    d.setCompilerOptions({ ...d.getCompilerOptions(), lib: ['esnext'] });
+    d.addExtraLib(SCRIPT_TYPES, 'ts:openfactory-script.d.ts');
+    d.addExtraLib(RUNTIME_TYPES, 'ts:openfactory-runtime.d.ts');
+  }
 } catch { /* sin servicio de TypeScript */ }
 
 export default function MonacoEditor({ value, onChange, language = 'javascript', height = 420, readOnly = false }: {
