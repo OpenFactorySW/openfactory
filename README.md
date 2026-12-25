@@ -172,6 +172,7 @@ If you already have your own database, set `OF_DB_CONNECTION`, `OF_DB_HOST`, `OF
 - **Scripts without internet access.** Rust scripts compile offline, because the image already includes the `serde_json` library.
 - **IBM DB2 and Informix.** The driver is included on Linux x86_64. IBM doesn't publish it for ARM, so it is skipped on Macs with Apple Silicon.
 - **Email.** The image doesn't include sendmail: local email goes out through SMTP (`OF_MAIL_HOST`, `OF_MAIL_PORT`, `OF_MAIL_USERNAME`...).
+- **Language.** The first-run page and the admin app start in English. Set `OF_DEFAULT_LOCALE` (`es`, `pt-BR`, `fr`, `de`, `zh-CN` or `ja`) to start in another language.
 - **Passwords.** Change the sample passwords in `docker/*.env` before using it in production.
 
 The image doesn't include SAP SQL Anywhere, because its client libraries can't be redistributed.

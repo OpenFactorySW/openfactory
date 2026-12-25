@@ -172,6 +172,7 @@ Si ya tienes una base de datos propia, define `OF_DB_CONNECTION`, `OF_DB_HOST`, 
 - **Scripts sin internet.** Los scripts en Rust compilan sin conexión, porque la imagen ya trae la librería `serde_json`.
 - **IBM DB2 e Informix.** El driver viene incluido en Linux x86_64. IBM no lo publica para ARM, así que en Mac con Apple Silicon se omite.
 - **Correo.** La imagen no trae sendmail: el correo local sale por SMTP (`OF_MAIL_HOST`, `OF_MAIL_PORT`, `OF_MAIL_USERNAME`...).
+- **Idioma.** La página inicial y la app de administración arrancan en inglés. Define `OF_DEFAULT_LOCALE` (`es`, `pt-BR`, `fr`, `de`, `zh-CN` o `ja`) para arrancar en otro idioma.
 - **Contraseñas.** Cambia las contraseñas de ejemplo de `docker/*.env` antes de usarlo en producción.
 
 La imagen no incluye SAP SQL Anywhere, porque sus librerías cliente no se pueden redistribuir.
