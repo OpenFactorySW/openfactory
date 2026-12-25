@@ -59,10 +59,15 @@ export const BUILTIN_APP_KEYS: Record<string, string> = {
 export async function seed(db: Knex): Promise<string[]> {
   const created: string[] = [];
   const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+  // Id real de cada registro inicial. En una base de DreamFactory existente puede no ser el de seed-data.json.
+  const ids: Record<string, Map<number, number>> = { service: new Map(), app: new Map(), email_template: new Map() };
+  const mapped = (table: string, id: unknown) => (id == null ? null : ids[table].get(Number(id)) ?? null);
   for (const table of ['service', 'app', 'email_template'] as const) {
     for (const row of seedData[table]) {
+      const seedId = Number(row.id);
       const exists = await db(table).where('name', row.name as string).first();
       if (exists) {
+        ids[table].set(seedId, Number(exists.id));
         // Corrige instalaciones sembradas antes con claves aleatorias.
         const fixed = table === 'app' ? BUILTIN_APP_KEYS[String(row.name)] : undefined;
         if (fixed && exists.api_key !== fixed) {
@@ -72,27 +77,38 @@ export async function seed(db: Knex): Promise<string[]> {
         continue;
       }
       const rec: Record<string, unknown> = { ...row, created_date: now, last_modified_date: now };
-      if (table === 'app') rec.api_key = BUILTIN_APP_KEYS[String(row.name)] ?? apiKey(String(row.name));
+      if (table === 'app') {
+        rec.api_key = BUILTIN_APP_KEYS[String(row.name)] ?? apiKey(String(row.name));
+        if (rec.storage_service_id != null) rec.storage_service_id = mapped('service', rec.storage_service_id);
+      }
       if (table === 'service' && typeof rec.config !== 'string') rec.config = JSON.stringify(rec.config ?? []);
-      if (rec.id != null) await insertWithId(db, table, rec); else await db(table).insert(rec);
+      // Si otro registro ya usa ese id, la base asigna uno nuevo.
+      if (await db(table).where('id', seedId).first()) {
+        delete rec.id;
+        await syncSequences(db, [table]);
+        await db(table).insert(rec);
+      } else {
+        await insertWithId(db, table, rec);
+      }
+      const saved = await db(table).where('name', row.name as string).first();
+      ids[table].set(seedId, Number(saved.id));
       created.push(`${table}:${row.name}`);
     }
   }
-  for (const row of seedData.system_config) {
-    const exists = await db('system_config').where('service_id', row.service_id as number).first();
-    if (!exists) { await db('system_config').insert(row); created.push('system_config'); }
-  }
-  for (const table of ['sql_db_config', 'service_cache_config', 'file_service_config'] as const) {
+  for (const table of ['system_config', 'sql_db_config', 'service_cache_config', 'file_service_config', 'user_config'] as const) {
     for (const row of seedData[table] ?? []) {
-      const svc = await db('service').where('id', row.service_id as number).first();
-      const exists = await db(table).where('service_id', row.service_id as number).first();
-      if (svc && !exists) { await db(table).insert(row); created.push(table); }
+      const rec: Record<string, unknown> = { ...row };
+      for (const col of Object.keys(rec)) {
+        if (col.endsWith('service_id')) rec[col] = mapped('service', rec[col]);
+        else if (col.endsWith('email_template_id')) rec[col] = mapped('email_template', rec[col]);
+      }
+      const svc = await db('service').where('id', rec.service_id as number).first();
+      // Un servicio inicial que se cambió a otro tipo no usa esta configuración.
+      if (!svc || svc.type !== seedData.service.find((s) => s.id === row.service_id)?.type) continue;
+      if (await db(table).where('service_id', svc.id).first()) continue;
+      await db(table).insert(rec);
+      created.push(table);
     }
-  }
-  for (const row of seedData.user_config ?? []) {
-    const svc = await db('service').where('id', row.service_id as number).first();
-    const exists = await db('user_config').where('service_id', row.service_id as number).first();
-    if (svc && !exists) { await db('user_config').insert(row); created.push('user_config'); }
   }
   // Los datos iniciales llevan id fijo: en PostgreSQL, SQL Server y Oracle la secuencia no avanza sola y el
   // primer servicio, app o plantilla que se cree después chocaría con esos ids.

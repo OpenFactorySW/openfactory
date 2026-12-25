@@ -19,7 +19,7 @@ describe('reglas de borrado en SQL Server', () => {
   it('crea un trigger por tabla referenciada solo en SQL Server', async () => {
     const run = async (client: string) => {
       const sql: string[] = [];
-      const fake = { client: { config: { client } }, raw: async (s: string) => { sql.push(s); } };
+      const fake = { client: { config: { client } }, raw: async (s: string) => { if (s.startsWith('SELECT')) return [{ n: 0 }]; sql.push(s); return []; } };
       await up(fake as unknown as Knex);
       return sql;
     };

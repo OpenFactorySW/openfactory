@@ -25,7 +25,8 @@ for t in tables: visit(t)
 L = []
 L.append("// Generado por tools/gen_migration.py desde las migraciones reales de DreamFactory 2.14.2.")
 L.append("// Esquema de sistema: 54 tablas, mismos nombres, tipos, nulos, defaults, índices únicos y llaves foráneas.")
-L.append("import type { Knex } from 'knex';\n")
+L.append("import type { Knex } from 'knex';")
+L.append("import { missingTableCreator } from './existing-tables.ts';\n")
 L.append("export const SYSTEM_TABLES = " + json.dumps(order) + " as const;\n")
 L.append("export async function up(knex: Knex): Promise<void> {")
 L.append("  // SQL Server no acepta varias rutas cascade/set null hacia la misma tabla: ahí las reglas de borrado")
@@ -33,6 +34,8 @@ L.append("  // las aplican los triggers de 20261225_0005_sqlsrv_delete_rules.")
 L.append("  const mssql = knex.client.config?.client === 'mssql';")
 L.append("  const setNull = mssql ? 'NO ACTION' : 'SET NULL';")
 L.append("  const cascade = mssql ? 'NO ACTION' : 'CASCADE';")
+L.append("  // Sobre una base de DreamFactory existente solo crea las tablas que falten.")
+L.append("  const create = await missingTableCreator(knex, SYSTEM_TABLES);")
 for t in order:
     cols = list(c.execute(f'pragma table_info("{t}")'))
     fks = {r[3]: r for r in c.execute(f'pragma foreign_key_list("{t}")')}
@@ -42,7 +45,7 @@ for t in order:
     for (iname, isql) in c.execute("select name, sql from sqlite_master where type='index' and tbl_name=? and sql is not null", (t,)):
         if 'UNIQUE' in isql.upper():
             uniques.append(re.findall(r'"([a-z_0-9]+)"', isql.split(' on ')[1])[1:])
-    L.append(f"  await knex.schema.createTable('{t}', (t) => {{")
+    L.append(f"  await create('{t}', (t) => {{")
     for cid, name, typ, notnull, dflt, pk in cols:
         T = typ.upper()
         auto = pk and 'autoincrement' in sql and f'"{name}" integer not null primary key autoincrement' in sql

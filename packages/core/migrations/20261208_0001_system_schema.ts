@@ -1,6 +1,7 @@
 // Generado por tools/gen_migration.py desde las migraciones reales de DreamFactory 2.14.2.
 // Esquema de sistema: 54 tablas, mismos nombres, tipos, nulos, defaults, índices únicos y llaves foráneas.
 import type { Knex } from 'knex';
+import { missingTableCreator } from './existing-tables.ts';
 
 export const SYSTEM_TABLES = ["user", "role", "service", "app", "app_role_map", "aws_config", "azure_config", "bitbucket_config", "cassandra_config", "cloud_email_config", "cors_config", "couchbase_config", "couchdb_config", "db_field_extras", "db_relationship_extras", "db_table_extras", "db_virtual_relationship", "documentdb_config", "email_parameters_config", "email_template", "event_script", "failed_jobs", "file_service_config", "ftp_service_config", "github_config", "gitlab_config", "jobs", "local_cache_config", "lookup", "memcached_config", "mongodb_config", "oauth_config", "oauth_token_map", "password_resets", "rackspace_config", "redis_config", "role_service_access", "rws_config", "rws_headers_config", "rws_parameters_config", "script_config", "service_cache_config", "service_doc", "service_event_map", "sftp_service_config", "smtp_config", "sql_db_config", "system_config", "system_custom", "token_map", "user_config", "user_custom", "user_to_app_to_role", "webdav_service_config"] as const;
 
@@ -10,7 +11,9 @@ export async function up(knex: Knex): Promise<void> {
   const mssql = knex.client.config?.client === 'mssql';
   const setNull = mssql ? 'NO ACTION' : 'SET NULL';
   const cascade = mssql ? 'NO ACTION' : 'CASCADE';
-  await knex.schema.createTable('user', (t) => {
+  // Sobre una base de DreamFactory existente solo crea las tablas que falten.
+  const create = await missingTableCreator(knex, SYSTEM_TABLES);
+  await create('user', (t) => {
     t.increments('id');
     t.string('name', 255).notNullable();
     t.string('first_name', 255).nullable();
@@ -34,7 +37,7 @@ export async function up(knex: Knex): Promise<void> {
     t.string('username', 255).nullable();
     t.unique(["email"]);
   });
-  await knex.schema.createTable('role', (t) => {
+  await create('role', (t) => {
     t.increments('id');
     t.string('name', 64).notNullable();
     t.string('description', 255).nullable();
@@ -45,7 +48,7 @@ export async function up(knex: Knex): Promise<void> {
     t.integer('last_modified_by_id').unsigned().nullable().references('id').inTable('user').onDelete(setNull);
     t.unique(["name"]);
   });
-  await knex.schema.createTable('service', (t) => {
+  await create('service', (t) => {
     t.increments('id');
     t.string('name', 40).notNullable();
     t.string('label', 80).notNullable();
@@ -61,7 +64,7 @@ export async function up(knex: Knex): Promise<void> {
     t.text('config').nullable();
     t.unique(["name"]);
   });
-  await knex.schema.createTable('app', (t) => {
+  await create('app', (t) => {
     t.increments('id');
     t.string('name', 64).notNullable();
     t.string('api_key', 255).nullable();
@@ -82,27 +85,27 @@ export async function up(knex: Knex): Promise<void> {
     t.integer('last_modified_by_id').unsigned().nullable().references('id').inTable('user').onDelete(setNull);
     t.unique(["name"]);
   });
-  await knex.schema.createTable('app_role_map', (t) => {
+  await create('app_role_map', (t) => {
     t.increments('id');
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.integer('app_id').unsigned().nullable().references('id').inTable('app').onDelete(setNull);
     t.integer('role_id').unsigned().nullable().references('id').inTable('role').onDelete(setNull);
   });
-  await knex.schema.createTable('aws_config', (t) => {
+  await create('aws_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.text('key').nullable();
     t.text('secret').nullable();
     t.string('region', 255).nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('azure_config', (t) => {
+  await create('azure_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.text('account_name').nullable();
     t.text('account_key').nullable();
     t.string('protocol', 255).nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('bitbucket_config', (t) => {
+  await create('bitbucket_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('vendor', 255).notNullable();
     t.string('username', 255).nullable();
@@ -110,7 +113,7 @@ export async function up(knex: Knex): Promise<void> {
     t.text('token').nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('cassandra_config', (t) => {
+  await create('cassandra_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('hosts', 255).notNullable();
     t.integer('port').notNullable().defaultTo(9042);
@@ -120,13 +123,13 @@ export async function up(knex: Knex): Promise<void> {
     t.text('options').nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('cloud_email_config', (t) => {
+  await create('cloud_email_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('domain', 255).nullable();
     t.text('key').notNullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('cors_config', (t) => {
+  await create('cors_config', (t) => {
     t.increments('id');
     t.string('path', 255).notNullable();
     t.string('origin', 255).nullable();
@@ -143,7 +146,7 @@ export async function up(knex: Knex): Promise<void> {
     t.boolean('supports_credentials').notNullable().defaultTo(false);
     t.unique(["path"]);
   });
-  await knex.schema.createTable('couchbase_config', (t) => {
+  await create('couchbase_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('host', 255).notNullable();
     t.integer('port').notNullable().defaultTo(8091);
@@ -151,13 +154,13 @@ export async function up(knex: Knex): Promise<void> {
     t.text('password').nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('couchdb_config', (t) => {
+  await create('couchdb_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('dsn', 255).nullable().defaultTo("0");
     t.text('options').nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('db_field_extras', (t) => {
+  await create('db_field_extras', (t) => {
     t.increments('id');
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('table', 255).notNullable();
@@ -177,7 +180,7 @@ export async function up(knex: Knex): Promise<void> {
     t.boolean('is_virtual').notNullable().defaultTo(false);
     t.boolean('is_aggregate').notNullable().defaultTo(false);
   });
-  await knex.schema.createTable('db_relationship_extras', (t) => {
+  await create('db_relationship_extras', (t) => {
     t.increments('id');
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('table', 255).notNullable();
@@ -193,7 +196,7 @@ export async function up(knex: Knex): Promise<void> {
     t.integer('created_by_id').unsigned().nullable().references('id').inTable('user').onDelete(setNull);
     t.integer('last_modified_by_id').unsigned().nullable().references('id').inTable('user').onDelete(setNull);
   });
-  await knex.schema.createTable('db_table_extras', (t) => {
+  await create('db_table_extras', (t) => {
     t.increments('id');
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('table', 255).notNullable();
@@ -208,7 +211,7 @@ export async function up(knex: Knex): Promise<void> {
     t.integer('last_modified_by_id').unsigned().nullable().references('id').inTable('user').onDelete(setNull);
     t.string('alias', 255).nullable();
   });
-  await knex.schema.createTable('db_virtual_relationship', (t) => {
+  await create('db_virtual_relationship', (t) => {
     t.increments('id');
     t.string('type', 255).notNullable();
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
@@ -228,21 +231,21 @@ export async function up(knex: Knex): Promise<void> {
     t.integer('created_by_id').unsigned().nullable().references('id').inTable('user').onDelete(setNull);
     t.integer('last_modified_by_id').unsigned().nullable().references('id').inTable('user').onDelete(setNull);
   });
-  await knex.schema.createTable('documentdb_config', (t) => {
+  await create('documentdb_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('uri', 255).notNullable();
     t.text('key').notNullable();
     t.string('database', 255).notNullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('email_parameters_config', (t) => {
+  await create('email_parameters_config', (t) => {
     t.increments('id');
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('name', 255).notNullable();
     t.text('value').nullable();
     t.boolean('active').notNullable().defaultTo(true);
   });
-  await knex.schema.createTable('email_template', (t) => {
+  await create('email_template', (t) => {
     t.increments('id');
     t.string('name', 64).notNullable();
     t.string('description', 255).nullable();
@@ -264,7 +267,7 @@ export async function up(knex: Knex): Promise<void> {
     t.text('attachment').nullable();
     t.unique(["name"]);
   });
-  await knex.schema.createTable('event_script', (t) => {
+  await create('event_script', (t) => {
     t.string('name', 80).notNullable();
     t.string('type', 40).notNullable();
     t.boolean('is_active').notNullable().defaultTo(false);
@@ -281,7 +284,7 @@ export async function up(knex: Knex): Promise<void> {
     t.integer('storage_service_id').unsigned().nullable();
     t.primary(["name"]);
   });
-  await knex.schema.createTable('failed_jobs', (t) => {
+  await create('failed_jobs', (t) => {
     t.increments('id');
     t.text('connection').notNullable();
     t.text('queue').notNullable();
@@ -289,13 +292,13 @@ export async function up(knex: Knex): Promise<void> {
     t.text('exception').notNullable();
     t.timestamp('failed_at', { useTz: false }).notNullable().defaultTo(knex.fn.now());
   });
-  await knex.schema.createTable('file_service_config', (t) => {
+  await create('file_service_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.text('public_path').nullable();
     t.text('container').nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('ftp_service_config', (t) => {
+  await create('ftp_service_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('host', 255).notNullable();
     t.integer('port').notNullable().defaultTo(21);
@@ -306,7 +309,7 @@ export async function up(knex: Knex): Promise<void> {
     t.boolean('passive').notNullable().defaultTo(true);
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('github_config', (t) => {
+  await create('github_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('vendor', 255).notNullable();
     t.string('username', 255).nullable();
@@ -314,14 +317,14 @@ export async function up(knex: Knex): Promise<void> {
     t.text('token').nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('gitlab_config', (t) => {
+  await create('gitlab_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('base_url', 255).notNullable();
     t.text('token').nullable();
     t.string('namespace', 255).nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('jobs', (t) => {
+  await create('jobs', (t) => {
     t.increments('id');
     t.string('queue', 255).notNullable();
     t.text('payload').notNullable();
@@ -330,13 +333,13 @@ export async function up(knex: Knex): Promise<void> {
     t.integer('available_at').notNullable();
     t.integer('created_at').notNullable();
   });
-  await knex.schema.createTable('local_cache_config', (t) => {
+  await create('local_cache_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('store', 255).notNullable();
     t.integer('default_ttl').notNullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('lookup', (t) => {
+  await create('lookup', (t) => {
     t.increments('id');
     t.integer('app_id').unsigned().nullable().references('id').inTable('app').onDelete(cascade);
     t.integer('role_id').unsigned().nullable().references('id').inTable('role').onDelete(cascade);
@@ -350,14 +353,14 @@ export async function up(knex: Knex): Promise<void> {
     t.integer('created_by_id').unsigned().nullable().references('id').inTable('user').onDelete(setNull);
     t.integer('last_modified_by_id').unsigned().nullable().references('id').inTable('user').onDelete(setNull);
   });
-  await knex.schema.createTable('memcached_config', (t) => {
+  await create('memcached_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('host', 255).notNullable();
     t.integer('port').notNullable().defaultTo(11211);
     t.integer('default_ttl').notNullable().defaultTo(300);
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('mongodb_config', (t) => {
+  await create('mongodb_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('dsn', 255).nullable();
     t.text('options').nullable();
@@ -369,7 +372,7 @@ export async function up(knex: Knex): Promise<void> {
     t.text('password').nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('oauth_config', (t) => {
+  await create('oauth_config', (t) => {
     t.integer('service_id').unsigned().notNullable();
     t.string('client_id', 255).notNullable();
     t.text('client_secret').notNullable();
@@ -379,19 +382,19 @@ export async function up(knex: Knex): Promise<void> {
     t.integer('default_role').nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('oauth_token_map', (t) => {
+  await create('oauth_token_map', (t) => {
     t.increments('id');
     t.integer('user_id').unsigned().notNullable().references('id').inTable('user').onDelete(cascade);
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.text('token').notNullable();
     t.text('response').notNullable();
   });
-  await knex.schema.createTable('password_resets', (t) => {
+  await create('password_resets', (t) => {
     t.string('email', 255).notNullable();
     t.string('token', 255).notNullable();
     t.timestamp('created_date', { useTz: false }).nullable();
   });
-  await knex.schema.createTable('rackspace_config', (t) => {
+  await create('rackspace_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('username', 255).nullable();
     t.text('password').nullable();
@@ -401,7 +404,7 @@ export async function up(knex: Knex): Promise<void> {
     t.string('region', 255).nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('redis_config', (t) => {
+  await create('redis_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('host', 255).notNullable();
     t.integer('port').notNullable().defaultTo(6379);
@@ -411,7 +414,7 @@ export async function up(knex: Knex): Promise<void> {
     t.text('options').nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('role_service_access', (t) => {
+  await create('role_service_access', (t) => {
     t.increments('id');
     t.integer('role_id').unsigned().notNullable().references('id').inTable('role').onDelete(cascade);
     t.integer('service_id').unsigned().nullable().references('id').inTable('service').onDelete(cascade);
@@ -425,7 +428,7 @@ export async function up(knex: Knex): Promise<void> {
     t.integer('created_by_id').unsigned().nullable().references('id').inTable('user').onDelete(setNull);
     t.integer('last_modified_by_id').unsigned().nullable().references('id').inTable('user').onDelete(setNull);
   });
-  await knex.schema.createTable('rws_config', (t) => {
+  await create('rws_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.text('base_url').notNullable();
     t.text('options').nullable();
@@ -433,7 +436,7 @@ export async function up(knex: Knex): Promise<void> {
     t.boolean('implements_access_list').notNullable().defaultTo(false);
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('rws_headers_config', (t) => {
+  await create('rws_headers_config', (t) => {
     t.increments('id');
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('name', 255).notNullable();
@@ -441,7 +444,7 @@ export async function up(knex: Knex): Promise<void> {
     t.boolean('pass_from_client').notNullable().defaultTo(false);
     t.integer('action').notNullable().defaultTo(0);
   });
-  await knex.schema.createTable('rws_parameters_config', (t) => {
+  await create('rws_parameters_config', (t) => {
     t.increments('id');
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('name', 255).notNullable();
@@ -451,7 +454,7 @@ export async function up(knex: Knex): Promise<void> {
     t.boolean('cache_key').notNullable().defaultTo(false);
     t.integer('action').notNullable().defaultTo(0);
   });
-  await knex.schema.createTable('script_config', (t) => {
+  await create('script_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.text('content').nullable();
     t.text('config').nullable();
@@ -463,13 +466,13 @@ export async function up(knex: Knex): Promise<void> {
     t.boolean('implements_access_list').notNullable().defaultTo(false);
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('service_cache_config', (t) => {
+  await create('service_cache_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.boolean('cache_enabled').notNullable().defaultTo(false);
     t.integer('cache_ttl').notNullable().defaultTo(0);
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('service_doc', (t) => {
+  await create('service_doc', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.integer('format').notNullable().defaultTo(0);
     t.text('content', 'mediumtext').nullable();
@@ -477,13 +480,13 @@ export async function up(knex: Knex): Promise<void> {
     t.timestamp('last_modified_date', { useTz: false }).notNullable().defaultTo(knex.fn.now());
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('service_event_map', (t) => {
+  await create('service_event_map', (t) => {
     t.increments('id');
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('event', 255).notNullable();
     t.text('data').nullable();
   });
-  await knex.schema.createTable('sftp_service_config', (t) => {
+  await create('sftp_service_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('host', 255).notNullable();
     t.integer('port').notNullable().defaultTo(22);
@@ -494,7 +497,7 @@ export async function up(knex: Knex): Promise<void> {
     t.text('private_key').nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('smtp_config', (t) => {
+  await create('smtp_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('host', 255).notNullable();
     t.string('port', 255).notNullable().defaultTo("587");
@@ -503,7 +506,7 @@ export async function up(knex: Knex): Promise<void> {
     t.text('password').nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('sql_db_config', (t) => {
+  await create('sql_db_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.text('connection').nullable();
     t.text('options').nullable();
@@ -511,7 +514,7 @@ export async function up(knex: Knex): Promise<void> {
     t.text('statements').nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('system_config', (t) => {
+  await create('system_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.integer('default_app_id').unsigned().nullable().references('id').inTable('app').onDelete(setNull);
     t.integer('invite_email_service_id').unsigned().nullable().references('id').inTable('service').onDelete(setNull);
@@ -520,7 +523,7 @@ export async function up(knex: Knex): Promise<void> {
     t.integer('password_email_template_id').unsigned().nullable().references('id').inTable('email_template').onDelete(setNull);
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('system_custom', (t) => {
+  await create('system_custom', (t) => {
     t.string('name', 255).notNullable();
     t.text('value', 'mediumtext').nullable();
     t.timestamp('created_date', { useTz: false }).nullable();
@@ -529,13 +532,13 @@ export async function up(knex: Knex): Promise<void> {
     t.integer('last_modified_by_id').unsigned().nullable().references('id').inTable('user').onDelete(setNull);
     t.primary(["name"]);
   });
-  await knex.schema.createTable('token_map', (t) => {
+  await create('token_map', (t) => {
     t.integer('user_id').unsigned().notNullable().references('id').inTable('user').onDelete(cascade);
     t.text('token').notNullable();
     t.integer('iat').notNullable();
     t.integer('exp').notNullable();
   });
-  await knex.schema.createTable('user_config', (t) => {
+  await create('user_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.boolean('allow_open_registration').notNullable().defaultTo(false);
     t.integer('open_reg_role_id').unsigned().nullable().references('id').inTable('role').onDelete(setNull);
@@ -554,7 +557,7 @@ export async function up(knex: Knex): Promise<void> {
     t.string('alt_auth_filter', 255).nullable();
     t.primary(["service_id"]);
   });
-  await knex.schema.createTable('user_custom', (t) => {
+  await create('user_custom', (t) => {
     t.increments('id');
     t.integer('user_id').unsigned().notNullable().references('id').inTable('user').onDelete(cascade);
     t.string('name', 255).notNullable();
@@ -562,13 +565,13 @@ export async function up(knex: Knex): Promise<void> {
     t.timestamp('created_date', { useTz: false }).nullable();
     t.timestamp('last_modified_date', { useTz: false }).notNullable().defaultTo(knex.fn.now());
   });
-  await knex.schema.createTable('user_to_app_to_role', (t) => {
+  await create('user_to_app_to_role', (t) => {
     t.increments('id');
     t.integer('user_id').unsigned().notNullable().references('id').inTable('user').onDelete(cascade);
     t.integer('app_id').unsigned().notNullable().references('id').inTable('app').onDelete(cascade);
     t.integer('role_id').unsigned().notNullable().references('id').inTable('role').onDelete(cascade);
   });
-  await knex.schema.createTable('webdav_service_config', (t) => {
+  await create('webdav_service_config', (t) => {
     t.integer('service_id').unsigned().notNullable().references('id').inTable('service').onDelete(cascade);
     t.string('base_uri', 255).notNullable();
     t.string('username', 100).nullable();
