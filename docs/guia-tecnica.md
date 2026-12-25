@@ -596,6 +596,8 @@ Como DreamFactory, OpenFactory escribe su log en `storage/logs/dreamfactory.log`
 
 `DB_CONNECTION` acepta `sqlite`, `mysql`, `pgsql`, `sqlsrv` y `oracle`. Las migraciones usan el constructor de esquemas de knex, así que el mismo código crea las tablas en cualquier motor. `tools/gen_migration.py` regenera la migración y `packages/core/src/schema-meta.ts` a partir de una base DF de referencia.
 
+En SQL Server hay que crear antes la base vacía. Ese motor no acepta varias llaves `CASCADE` o `SET NULL` hacia la misma tabla, así que las llaves foráneas de la base de sistema son `NO ACTION` y unos triggers (`of_<tabla>_delete`) aplican las mismas reglas de borrado que en los demás motores.
+
 Si migras una instalación existente, usa la misma `APP_KEY` (y `JWT_SECRET` si lo tenías) para que los lookups cifrados y las sesiones sigan siendo válidas.
 
 ## Estructura

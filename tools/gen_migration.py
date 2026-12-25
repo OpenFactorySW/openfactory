@@ -28,6 +28,11 @@ L.append("// Esquema de sistema: 54 tablas, mismos nombres, tipos, nulos, defaul
 L.append("import type { Knex } from 'knex';\n")
 L.append("export const SYSTEM_TABLES = " + json.dumps(order) + " as const;\n")
 L.append("export async function up(knex: Knex): Promise<void> {")
+L.append("  // SQL Server no acepta varias rutas cascade/set null hacia la misma tabla: ahí las reglas de borrado")
+L.append("  // las aplican los triggers de 20261225_0005_sqlsrv_delete_rules.")
+L.append("  const mssql = knex.client.config?.client === 'mssql';")
+L.append("  const setNull = mssql ? 'NO ACTION' : 'SET NULL';")
+L.append("  const cascade = mssql ? 'NO ACTION' : 'CASCADE';")
 for t in order:
     cols = list(c.execute(f'pragma table_info("{t}")'))
     fks = {r[3]: r for r in c.execute(f'pragma foreign_key_list("{t}")')}
@@ -66,7 +71,7 @@ for t in order:
         if name in fks:
             fk = fks[name]
             e += f".references('{fk[4]}').inTable('{fk[2]}')"
-            if fk[6] and fk[6] != 'NO ACTION': e += f".onDelete('{fk[6]}')"
+            if fk[6] and fk[6] != 'NO ACTION': e += ".onDelete(%s)" % {'SET NULL': 'setNull', 'CASCADE': 'cascade'}[fk[6]]
         L.append(f"    {e};")
     if len(pks) > 1 or (pks and not any(f'"{pks[0]}" integer not null primary key autoincrement' in sql for _ in [0])):
         L.append(f"    t.primary({json.dumps(pks)});")

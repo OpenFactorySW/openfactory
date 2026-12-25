@@ -6,7 +6,8 @@ import * as m0001 from './20261208_0001_system_schema.ts';
 import * as m0002 from './20261210_0002_scheduler.ts';
 import * as m0003 from './20261210_0003_scheduler_cron.ts';
 import * as m0004 from './20261214_0004_cache.ts';
-import { syncSequences } from '../src/keep-ids.ts';
+import * as m0005 from './20261225_0005_sqlsrv_delete_rules.ts';
+import { insertWithId, syncSequences } from '../src/keep-ids.ts';
 
 const seedData = JSON.parse(readFileSync(new URL('./seed-data.json', import.meta.url), 'utf8')) as Record<string, Record<string, unknown>[]>;
 
@@ -16,6 +17,7 @@ const MIGRATIONS: Record<string, { up(k: Knex): Promise<void>; down(k: Knex): Pr
   '20261210_0002_scheduler': m0002,
   '20261210_0003_scheduler_cron': m0003,
   '20261214_0004_cache': m0004,
+  '20261225_0005_sqlsrv_delete_rules': m0005,
 };
 
 class Source implements Knex.MigrationSource<string> {
@@ -72,7 +74,7 @@ export async function seed(db: Knex): Promise<string[]> {
       const rec: Record<string, unknown> = { ...row, created_date: now, last_modified_date: now };
       if (table === 'app') rec.api_key = BUILTIN_APP_KEYS[String(row.name)] ?? apiKey(String(row.name));
       if (table === 'service' && typeof rec.config !== 'string') rec.config = JSON.stringify(rec.config ?? []);
-      await db(table).insert(rec);
+      if (rec.id != null) await insertWithId(db, table, rec); else await db(table).insert(rec);
       created.push(`${table}:${row.name}`);
     }
   }

@@ -24,12 +24,21 @@ export function explicitIdFor(table: string, data: Record<string, unknown>): num
   return Number.isInteger(id) && id > 0 ? id : undefined;
 }
 
-/** Inserta con un id explícito (SQL Server necesita IDENTITY_INSERT en la misma conexión). */
+/**
+ * Inserta con un id explícito. SQL Server necesita IDENTITY_INSERT, que vale por sesión: va en la misma
+ * sentencia que el insert para que no dependa de la conexión que entregue el pool ni quede activo si falla.
+ */
 export async function insertWithId(trx: Knex, table: string, row: Record<string, unknown>): Promise<void> {
   const client = String(trx.client.config.client);
   if (client === 'mssql') {
-    await trx.raw('SET IDENTITY_INSERT ?? ON', [table]);
-    try { await trx(table).insert(row); } finally { await trx.raw('SET IDENTITY_INSERT ?? OFF', [table]); }
+    const cols = Object.keys(row);
+    await trx.raw(
+      `SET IDENTITY_INSERT ?? ON;
+       BEGIN TRY INSERT INTO ?? (${cols.map(() => '??').join(', ')}) VALUES (${cols.map(() => '?').join(', ')}); END TRY
+       BEGIN CATCH SET IDENTITY_INSERT ?? OFF; THROW; END CATCH;
+       SET IDENTITY_INSERT ?? OFF;`,
+      [table, table, ...cols, ...cols.map((c) => row[c] ?? null), table, table] as Knex.RawBinding[],
+    );
   } else {
     await trx(table).insert(row);
   }
