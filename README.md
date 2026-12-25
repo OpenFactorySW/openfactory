@@ -30,7 +30,7 @@
 ---
 
 <!-- Screenshot of the admin app -->
-<p align="center"><img src="docs/capturas/admin-home.png" alt="OpenFactory admin app" width="860"></p>
+<p align="center"><img src="docs/screenshots/admin-home.png" alt="OpenFactory admin app" width="860"></p>
 
 ## What is OpenFactory?
 
@@ -122,7 +122,7 @@ The assistant knows the context of your instance, so the code it proposes works 
 It works with any AI service you configure: Claude, OpenAI, Gemini, Mistral, an OpenAI-compatible API, or a local model with **Ollama** if you don't want your code to leave your network. You can create the service from the same panel, without going to **Services**.
 
 <!-- Screenshot of the AI assistant in the script editor -->
-<p align="center"><img src="docs/capturas/asistente-ia-scripts.png" alt="AI assistant in the script editor" width="860"></p>
+<p align="center"><img src="docs/screenshots/ai-script-assistant.png" alt="AI assistant in the script editor" width="860"></p>
 
 ## Installation
 
@@ -197,7 +197,7 @@ The **Scripts** screen in the admin app shows which interpreters it found and th
 - To use every core: `OF_CLUSTER_WORKERS=auto` and, preferably, `CACHE_DRIVER=redis`.
 - Back up `APP_KEY`: it signs sessions and encrypts stored credentials.
 
-All variables are documented in [`.env.example`](.env.example). See also [SECURITY.md](SECURITY.md) and the [technical guide](docs/guia-tecnica.md), which covers each module in detail. These documents are currently in Spanish.
+All variables are documented in [`.env.example`](.env.example). See also [SECURITY.md](SECURITY.md) and the [technical guide](docs/guia-tecnica.md), which covers each module in detail (the comments in `.env.example` and the guide are currently in Spanish).
 
 ## Migrating from DreamFactory
 
@@ -237,7 +237,7 @@ pnpm e2e          # browser tests (Playwright)
 pnpm contract --a http://dreamfactory:8080 --b http://localhost:3000   # contract tests
 ```
 
-Contributions are welcome. Open an issue before making a large change and read [CONTRIBUTING.md](CONTRIBUTING.md) (in Spanish).
+Contributions are welcome. Open an issue before making a large change and read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Roadmap
 
