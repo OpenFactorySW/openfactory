@@ -179,6 +179,21 @@ Si ya tienes una base de datos propia, define `OF_DB_CONNECTION`, `OF_DB_HOST`, 
 
 La imagen no incluye SAP SQL Anywhere, porque sus librerías cliente no se pueden redistribuir.
 
+#### Uso diario
+
+| Para | Comando |
+|---|---|
+| Actualizar a la última versión | `git pull && docker compose up -d --build` |
+| Detenerlo y volver a arrancarlo | `docker compose stop` y `docker compose start` |
+| Quitar los contenedores y conservar los datos | `docker compose down` |
+| Usar otro puerto, si el 8080 está ocupado | `OF_PORT=9090 docker compose up -d` |
+| Seguir los logs | `docker compose logs -f openfactory` |
+
+- **Actualizar conserva tus datos.** Quedan en los volúmenes de Docker, y las tablas nuevas se crean al arrancar. Aun así, haz antes una copia de seguridad.
+- **`docker compose down -v` borra todo**, incluidas las bases de datos y la `APP_KEY` generada. Sin esa clave, una copia de la base de sistema no puede descifrar las credenciales guardadas.
+- **Si elegiste otra base de sistema, usa el mismo `--env-file` en todos los comandos**, por ejemplo `docker compose --env-file docker/postgres.env up -d --build`. Sin él, OpenFactory arranca con SQLite y no verás tus datos, y `down` deja corriendo el contenedor de la base.
+- **Para dejar fijo el puerto**, guarda `OF_PORT=9090` en un archivo `.env` en la carpeta del proyecto. Si usas `--env-file`, Docker no lee ese `.env`, así que define `OF_PORT` en el comando.
+
 ### Componentes opcionales
 
 | Para usar | Instala |
