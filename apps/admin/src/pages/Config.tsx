@@ -6,6 +6,7 @@ import CodeEditor from '../components/CodeEditor';
 import CrudPage from '../components/CrudPage';
 import { useAction, useLoad } from '../hooks';
 import { currentLanguage, LANGUAGES, t } from '../i18n';
+import { scriptError } from '../scriptError';
 
 function flatten(o: unknown, prefix = ''): [string, string][] {
   if (o === null || typeof o !== 'object' || Array.isArray(o)) return [[prefix, Array.isArray(o) ? o.map((x) => (typeof x === 'object' ? JSON.stringify(x) : String(x))).join(', ') : String(o ?? '')]];
@@ -29,7 +30,7 @@ function ScriptEngines() {
         columns={[
           { title: t("Lenguaje"), dataIndex: 'label', width: 130, render: (v: string) => <b>{v}</b> },
           { title: t("Estado"), key: 'ok', width: 130, render: (_: unknown, r: Row) => (r.version ? <Tag color="green">{t("Instalado")}</Tag> : <Tag color="red">{t("No encontrado")}</Tag>) },
-          { title: t("Versión"), dataIndex: 'version', render: (v: string | null, r: Row) => (v ? <span className="mono">{v}</span> : <Typography.Text type="danger">{r.error}</Typography.Text>) },
+          { title: t("Versión"), dataIndex: 'version', render: (v: string | null, r: Row) => (v ? <span className="mono">{v}</span> : <Typography.Text type="danger">{scriptError(r)}</Typography.Text>) },
           { title: t("Ejecutable"), dataIndex: 'command', width: 300, render: (v: string) => <Typography.Text className="mono" copyable={!!v}>{v}</Typography.Text> },
           { title: t("Variable en .env"), dataIndex: 'env', width: 260, render: (v: string | undefined, r: Row) => (v
             ? <Space direction="vertical" size={0}>

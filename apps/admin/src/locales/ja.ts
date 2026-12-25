@@ -468,6 +468,11 @@ const dict: Record<string, string> = {
   "Este tipo todavía no tiene guía.": "この種別にはまだガイドがありません。",
   "Licencia: {0}": "ライセンス：{0}",
   "Creado por: {0}": "作成者：{0}",
+  "No existe \"{0}\". Revisa la ruta en {1}.": "\"{0}\" は存在しません。{1} のパスを確認してください。",
+  "No se encontró \"{0}\" en el PATH ni en las carpetas comunes. Instálalo o indica la ruta con {1}.": "\"{0}\" が PATH にも一般的なフォルダーにも見つかりません。インストールするか、{1} でパスを指定してください。",
+  "rustup está instalado pero no tiene un toolchain por defecto. Ejecuta: {0}": "rustup はインストールされていますが、デフォルトのツールチェーンがありません。実行してください: {0}",
+  "(nuevo)": "（新規）",
+  "(servicio)": "（サービス）",
 };
 
 export default dict;

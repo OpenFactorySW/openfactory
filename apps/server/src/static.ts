@@ -66,7 +66,7 @@ export function registerStatic(app: FastifyInstance): (req: unknown, reply: unkn
     if (!isFile) {
       if (extname(rel)) { reply.status(404); return reply.send('Not Found'); }
       file = join(adminRoot, 'index.html');
-      if (!existsSync(file)) { reply.status(404); return reply.send('La app de administración no está compilada: pnpm --filter @openfactory/admin build'); }
+      if (!existsSync(file)) { reply.status(404); return reply.send('The admin app is not built. Run: pnpm --filter @openfactory/admin build'); }
     }
     reply.header('Cache-Control', rel.startsWith('assets/') ? 'public, max-age=31536000, immutable' : 'no-cache');
     for (const [k, v] of Object.entries(ADMIN_SECURITY_HEADERS)) reply.header(k, v);

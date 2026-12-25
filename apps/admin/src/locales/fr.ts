@@ -468,6 +468,11 @@ const dict: Record<string, string> = {
   "Este tipo todavía no tiene guía.": "Ce type n'a pas encore de guide.",
   "Licencia: {0}": "Licence : {0}",
   "Creado por: {0}": "Créé par : {0}",
+  "No existe \"{0}\". Revisa la ruta en {1}.": "\"{0}\" n’existe pas. Vérifiez le chemin dans {1}.",
+  "No se encontró \"{0}\" en el PATH ni en las carpetas comunes. Instálalo o indica la ruta con {1}.": "\"{0}\" est introuvable dans le PATH et dans les dossiers habituels. Installez-le ou indiquez son chemin dans {1}.",
+  "rustup está instalado pero no tiene un toolchain por defecto. Ejecuta: {0}": "rustup est installé mais n’a pas de toolchain par défaut. Exécutez : {0}",
+  "(nuevo)": "(nouveau)",
+  "(servicio)": "(service)",
 };
 
 export default dict;

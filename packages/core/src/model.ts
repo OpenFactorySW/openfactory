@@ -112,7 +112,7 @@ export class SystemModel {
 
   constructor(readonly def: ModelDef) {
     const meta = SYSTEM_SCHEMA[def.table];
-    if (!meta) throw new Error(`Tabla de sistema desconocida: ${def.table}`);
+    if (!meta) throw new Error(`Unknown system table: ${def.table}`);
     this.meta = meta;
     this.pk = def.pk ?? meta.primaryKey[0] ?? 'id';
     this.columns = meta.columns.map((c) => c.name);

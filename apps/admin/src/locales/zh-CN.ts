@@ -468,6 +468,11 @@ const dict: Record<string, string> = {
   "Este tipo todavía no tiene guía.": "此类型暂无指南。",
   "Licencia: {0}": "许可证：{0}",
   "Creado por: {0}": "作者：{0}",
+  "No existe \"{0}\". Revisa la ruta en {1}.": "\"{0}\" 不存在。请检查 {1} 中的路径。",
+  "No se encontró \"{0}\" en el PATH ni en las carpetas comunes. Instálalo o indica la ruta con {1}.": "在 PATH 和常用文件夹中均未找到 \"{0}\"。请安装它，或在 {1} 中指定路径。",
+  "rustup está instalado pero no tiene un toolchain por defecto. Ejecuta: {0}": "rustup 已安装，但没有默认工具链。请运行：{0}",
+  "(nuevo)": "（新建）",
+  "(servicio)": "（服务）",
 };
 
 export default dict;

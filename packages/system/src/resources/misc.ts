@@ -103,7 +103,7 @@ export const SCRIPT_TYPES: Row[] = [
 ];
 
 /** Versión del intérprete o compilador de cada tipo de script (la registra el paquete de scripts). */
-export type ScriptVersionProvider = () => Promise<Record<string, { command: string; version: string | null; error?: string; env?: string; env_set?: boolean }>>;
+export type ScriptVersionProvider = () => Promise<Record<string, { command: string; version: string | null; error?: string; error_code?: string; env?: string; env_set?: boolean }>>;
 let versionProvider: ScriptVersionProvider | null = null;
 export function onScriptTypeVersions(fn: ScriptVersionProvider): void { versionProvider = fn; }
 

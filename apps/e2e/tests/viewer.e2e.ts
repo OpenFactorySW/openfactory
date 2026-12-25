@@ -10,9 +10,9 @@ test('archivos: abrir dreamfactory.log en una ventana aparte', async ({ page, ap
   const [popup] = await Promise.all([page.waitForEvent('popup'), row.getByRole('button', { name: 'Abrir en ventana nueva' }).click()]);
   await popup.waitForLoadState();
   expect(popup.url()).toContain('/admin/view/file?service=logs&path=dreamfactory.log');
-  await expect(popup.locator('.viewer-body')).toContainText('iniciado en el puerto');
+  await expect(popup.locator('.viewer-body')).toContainText('started on port');
   await expect(popup.locator('.ant-layout-sider')).toHaveCount(0);
-  await popup.getByPlaceholder('Filtrar líneas').fill('iniciado');
+  await popup.getByPlaceholder('Filtrar líneas').fill('started on port');
   await expect(popup.locator('.viewer-body > div:not(:empty)')).toHaveCount(1);
   await popup.close();
 });

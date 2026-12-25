@@ -48,8 +48,8 @@ async function ask(q: string, hidden = false): Promise<string> {
 
 async function adminFromOpts(opts: Record<string, string | true>) {
   const s = (k: string) => (typeof opts[k] === 'string' ? (opts[k] as string) : undefined);
-  const email = s('email') ?? (await ask('Email del administrador: '));
-  const password = s('password') ?? (await ask('Contraseña (mínimo 6): ', true));
+  const email = s('email') ?? (await ask('Administrator email: '));
+  const password = s('password') ?? (await ask('Password (at least 6 characters): ', true));
   return { email, password, first_name: s('first-name'), last_name: s('last-name'), name: s('name') };
 }
 
@@ -60,28 +60,28 @@ async function main(): Promise<void> {
 
   if (cmd === 'key:generate') {
     const current = process.env.APP_KEY;
-    if (current && !opts.force) { console.log('APP_KEY ya existe. Usa --force para reemplazarla (invalida sesiones y datos cifrados).'); return; }
+    if (current && !opts.force) { console.log('APP_KEY already exists. Use --force to replace it (this invalidates sessions and encrypted data).'); return; }
     const key = generateAppKey();
     setEnvValue(envFile, 'APP_KEY', key);
-    console.log(`APP_KEY generada en ${envFile}`);
+    console.log(`APP_KEY generated in ${envFile}`);
     return;
   }
   if (cmd === 'help' || !['migrate', 'seed', 'migrate:fresh', 'setup', 'create-admin'].includes(cmd)) {
-    console.log('Comandos: key:generate, migrate, seed, migrate:fresh --force, setup, create-admin');
+    console.log('Commands: key:generate, migrate, seed, migrate:fresh --force, setup, create-admin');
     return;
   }
 
   const platform = new Platform(getConfig());
   try {
     if (cmd === 'migrate:fresh') {
-      if (!opts.force) { console.log('Esto borra todas las tablas de sistema. Repite con --force.'); return; }
+      if (!opts.force) { console.log('This deletes all system tables. Run it again with --force.'); return; }
       await rollbackAll(platform.db);
     }
-    if (['migrate', 'migrate:fresh', 'setup'].includes(cmd)) console.log('Migraciones:', (await migrate(platform.db)).join(', ') || 'al día');
-    if (['seed', 'migrate:fresh', 'setup'].includes(cmd)) console.log('Datos iniciales:', (await seed(platform.db)).join(', ') || 'ya cargados');
+    if (['migrate', 'migrate:fresh', 'setup'].includes(cmd)) console.log('Migrations:', (await migrate(platform.db)).join(', ') || 'up to date');
+    if (['seed', 'migrate:fresh', 'setup'].includes(cmd)) console.log('Seed data:', (await seed(platform.db)).join(', ') || 'already loaded');
     if (cmd === 'setup' || cmd === 'create-admin') {
       const id = await createFirstAdmin(platform, await adminFromOpts(opts), { allowIfExists: cmd === 'create-admin' });
-      console.log(`Administrador listo (id ${id}).`);
+      console.log(`Administrator ready (id ${id}).`);
     }
   } finally {
     await platform.close();
