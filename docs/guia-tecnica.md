@@ -685,7 +685,7 @@ bin/openfactory install-service  # o pnpm start en primer plano
 - La base de sistema puede ser SQLite (por defecto), MySQL, PostgreSQL, SQL Server u Oracle (`DB_CONNECTION` y `DB_*`).
 - Los archivos de `/admin/assets` llevan caché de un año (nombres con hash) y se sirven ya comprimidos con Brotli o gzip. La carga inicial de la administración es de unos 330 KB comprimidos; Monaco y Swagger UI se descargan solo al abrir sus pantallas.
 - Referencia en una máquina de desarrollo con SQLite y 20 clientes concurrentes: `system/role` unas 1.400 peticiones por segundo, `db/_table` con 100 filas unas 1.100, `system/environment` unas 750.
-- Seguridad: ver [SECURITY.md](../SECURITY.md).
+- Seguridad: ver [SECURITY.es.md](../SECURITY.es.md).
 
 ### Modo cluster (varios procesos)
 

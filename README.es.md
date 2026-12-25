@@ -197,7 +197,7 @@ La pantalla **Scripts** de la administración muestra qué intérpretes encontr�
 - Para usar todos los núcleos: `OF_CLUSTER_WORKERS=auto` y, de preferencia, `CACHE_DRIVER=redis`.
 - Respalda `APP_KEY`: firma las sesiones y cifra las credenciales guardadas.
 
-Todas las variables están documentadas en [`.env.example`](.env.example). Consulta también [SECURITY.md](SECURITY.md) y la [guía técnica](docs/guia-tecnica.md), con el detalle de cada módulo.
+Todas las variables están documentadas en [`.env.example`](.env.example). Consulta también [SECURITY.es.md](SECURITY.es.md) y la [guía técnica](docs/guia-tecnica.md), con el detalle de cada módulo.
 
 ## Migrar desde DreamFactory
 
@@ -237,7 +237,7 @@ pnpm e2e          # pruebas en el navegador (Playwright)
 pnpm contract --a http://dreamfactory:8080 --b http://localhost:3000   # pruebas de contrato
 ```
 
-Las contribuciones son bienvenidas. Abre un issue antes de un cambio grande y revisa [CONTRIBUTING.md](CONTRIBUTING.md).
+Las contribuciones son bienvenidas. Abre un issue antes de un cambio grande y revisa [CONTRIBUTING.es.md](CONTRIBUTING.es.md).
 
 ## Roadmap
 
