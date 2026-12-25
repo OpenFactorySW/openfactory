@@ -25,6 +25,8 @@ services:
       # Primer administrador (opcional; si no, abre /setup en el navegador).
       OF_ADMIN_EMAIL: ${OF_ADMIN_EMAIL:-}
       OF_ADMIN_PASSWORD: ${OF_ADMIN_PASSWORD:-}
+      # Idioma inicial: en (por defecto), es, pt-BR, fr, de, zh-CN o ja. Después se cambia en Configuración.
+      OF_DEFAULT_LOCALE: ${OF_DEFAULT_LOCALE:-}
       # Base de sistema
       DB_CONNECTION: ${OF_DB_CONNECTION:-sqlite}
       DB_HOST: ${OF_DB_HOST:-}
