@@ -179,6 +179,21 @@ If you already have your own database, set `OF_DB_CONNECTION`, `OF_DB_HOST`, `OF
 
 The image doesn't include SAP SQL Anywhere, because its client libraries can't be redistributed.
 
+#### Everyday use
+
+| To | Command |
+|---|---|
+| Update to the latest version | `git pull && docker compose up -d --build` |
+| Stop it and start it again | `docker compose stop` and `docker compose start` |
+| Remove the containers and keep the data | `docker compose down` |
+| Use another port, if 8080 is taken | `OF_PORT=9090 docker compose up -d` |
+| Follow the logs | `docker compose logs -f openfactory` |
+
+- **Updating keeps your data.** It stays in the Docker volumes, and new tables are created at startup. Make a backup first anyway.
+- **`docker compose down -v` deletes everything**, including the databases and the generated `APP_KEY`. Without that key, a backup of the system database can't decrypt the stored credentials.
+- **If you chose another system database, pass the same `--env-file` in every command**, for example `docker compose --env-file docker/postgres.env up -d --build`. Without it, OpenFactory starts with SQLite and you won't see your data, and `down` leaves the database container running.
+- **To keep the port**, save `OF_PORT=9090` in a `.env` file in the project folder. If you use `--env-file`, Docker doesn't read that `.env` file, so set `OF_PORT` in the command.
+
 ### Optional components
 
 | To use | Install |
