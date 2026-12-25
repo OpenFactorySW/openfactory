@@ -10,7 +10,7 @@ if [ -z "$APP_KEY" ]; then
   if [ ! -s /data/app_key ]; then
     node -e "process.stdout.write('base64:'+require('crypto').randomBytes(32).toString('base64'))" > /data/app_key
     chmod 600 /data/app_key
-    echo "APP_KEY generada y guardada en /data/app_key (respáldala junto con la base de datos)."
+    echo "APP_KEY generated and saved to /data/app_key (back it up together with the database)."
   fi
   APP_KEY=$(cat /data/app_key)
   export APP_KEY
@@ -26,11 +26,11 @@ if [ "${DB_CONNECTION:-sqlite}" != "sqlite" ] && [ -n "$DB_HOST" ]; then
     const tryOnce = () => {
       const s = net.connect({ host, port }, () => { s.end(); process.exit(0); });
       s.on("error", () => {
-        if (Date.now() > limit) { console.error(`La base de sistema ${host}:${port} no responde.`); process.exit(1); }
+        if (Date.now() > limit) { console.error(`The system database ${host}:${port} is not responding.`); process.exit(1); }
         setTimeout(tryOnce, 2000);
       });
     };
-    console.log(`Esperando la base de sistema en ${host}:${port}...`);
+    console.log(`Waiting for the system database at ${host}:${port}...`);
     tryOnce();
   '
 fi

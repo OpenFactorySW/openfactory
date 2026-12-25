@@ -8,16 +8,17 @@ import ScriptAssistant from '../components/ScriptAssistant';
 import { serviceTypes, servicesByGroup, type ServiceType } from '../data';
 import { useAction, useLoad } from '../hooks';
 import { t as tr } from '../i18n';
+import { scriptError } from '../scriptError';
 
 const STAGES = ['pre_process', 'post_process', 'queued'];
 const TEMPLATES: Record<string, string> = {
   nodejs: "// event.request, event.response, platform.api, platform.session\nconsole.log(event.request.method);\n",
-  typescript: "// Tipos disponibles: event, platform\nconst metodo: string = event.request.method;\nconsole.log(metodo);\n",
+  typescript: "// Available types: event, platform\nconst method: string = event.request.method;\nconsole.log(method);\n",
   v8js: "// event.request, event.response, platform.api\nvar_dump(event.request.method);\n",
   php: "<?php\n// $event['request'], $event['response'], $platform['api']\n",
   python: "# event.request, event.response, platform.api\nprint(event.request.method)\n",
-  go: '// Cuerpo de func run(event Event, platform *Platform) any. Se compila al guardar.\n// event.Get("request.method"), event.Set("response.content.x", v), event.SetResponse(...)\n// platform.Api.Get("db/_table/x"), platform.Store.Get/Set, platform.Config, platform.Session\n// Disponibles sin importar: fmt, strings, strconv, time, math, sort, errors.\nfmt.Println(event.Get("request.method"))\n',
-  rust: '// Cuerpo de fn run(event: &mut Value, platform: &mut Platform) -> Value. Se compila al guardar.\n// event["response"]["content"]["x"] = json!(1); event.set_response(json!({...}), 200, "");\n// platform.api.get("db/_table/x"), platform.store.get/set, platform.config, platform.session\n// Usa `return valor;` para devolver algo; si no, devuelve null.\nprintln!("{}", event["request"]["method"]);\n',
+  go: '// Body of func run(event Event, platform *Platform) any. Compiled when you save.\n// event.Get("request.method"), event.Set("response.content.x", v), event.SetResponse(...)\n// platform.Api.Get("db/_table/x"), platform.Store.Get/Set, platform.Config, platform.Session\n// Available without importing: fmt, strings, strconv, time, math, sort, errors.\nfmt.Println(event.Get("request.method"))\n',
+  rust: '// Body of fn run(event: &mut Value, platform: &mut Platform) -> Value. Compiled when you save.\n// event["response"]["content"]["x"] = json!(1); event.set_response(json!({...}), 200, "");\n// platform.api.get("db/_table/x"), platform.store.get/set, platform.config, platform.session\n// Use `return value;` to return something; otherwise it returns null.\nprintln!("{}", event["request"]["method"]);\n',
 };
 
 /** "PHP 8.3.6 (cli) (built: …)" → "8.3.6"; "go version go1.24.7 linux/amd64" → "1.24.7". */
@@ -206,7 +207,7 @@ export default function Scripts() {
                     </Space>
                   );
                 } },
-                { title: tr("Evento"), dataIndex: 'event', render: (v: string) => <span className="mono">{v || '(servicio)'}</span> },
+                { title: tr("Evento"), dataIndex: 'event', render: (v: string) => <span className="mono">{v || tr("(servicio)")}</span> },
                 { title: tr("Etapa"), dataIndex: 'stage', width: 100, render: (v: string) => <Tag color={STAGE_LABEL[v]?.color}>{STAGE_LABEL[v]?.text ?? v}</Tag> },
                 { title: tr("Lenguaje"), dataIndex: 'type', width: 140, render: (v: string) => typeLabel(v) },
                 { title: tr("Activo"), dataIndex: 'is_active', width: 90, render: (v: boolean) => (v ? <Badge status="success" text={tr("Sí")} /> : <Badge status="default" text={tr("No")} />) },
@@ -228,7 +229,7 @@ export default function Scripts() {
         </Col>
         <Col xs={24} lg={16}>
           {!current ? <Card><Empty image={<CodeOutlined style={{ fontSize: 48, color: '#bbb' }} />} description={tr("Elige un evento para ver o escribir su script")} /></Card> : (
-            <Card size="small" title={<Space><span className="mono">{selected}</span>{isNew && <Typography.Text type="secondary">(nuevo)</Typography.Text>}</Space>}
+            <Card size="small" title={<Space><span className="mono">{selected}</span>{isNew && <Typography.Text type="secondary">{tr("(nuevo)")}</Typography.Text>}</Space>}
               extra={<Space>
                 {!isNew && <Popconfirm title={tr("¿Borrar este script?")} onConfirm={remove}><Button danger icon={<DeleteOutlined />}>{tr("Borrar")}</Button></Popconfirm>}
                 <Button type="primary" icon={<SaveOutlined />} loading={busy} onClick={save}>{COMPILED.has(type) ? tr("Compilar y guardar") : tr("Guardar")}</Button>
@@ -240,9 +241,9 @@ export default function Scripts() {
                     if (!t || !('command' in t)) return null;
                     return t.version
                       ? <span className="script-version">{t.version} <span className="muted">({t.command})</span></span>
-                      : <Typography.Text type="danger">{t.command}: {t.error ?? tr("no disponible")}</Typography.Text>;
+                      : <Typography.Text type="danger">{t.command}: {scriptError(t)}</Typography.Text>;
                   })()}>
-                    <Select style={{ width: 180 }} popupMatchSelectWidth={false} options={(types.data ?? []).map((t) => ({ value: t.name, label: t.label, title: t.version ?? t.error }))}
+                    <Select style={{ width: 180 }} popupMatchSelectWidth={false} options={(types.data ?? []).map((t) => ({ value: t.name, label: t.label, title: t.version ?? (t.error && scriptError(t)) }))}
                       optionRender={(o) => {
                         const t = (types.data ?? []).find((x) => x.name === o.value);
                         return <Space>{o.label}{t && 'command' in t && (t.version ? <Typography.Text type="secondary" style={{ fontSize: 12 }}>{shortVersion(t.version)}</Typography.Text> : <Tag color="red">{tr("no instalado")}</Tag>)}</Space>;

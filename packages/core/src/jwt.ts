@@ -34,7 +34,7 @@ function jti(): string {
 export class JwtManager {
   private key: Uint8Array;
   constructor(private opts: JwtOptions) {
-    if (!opts.secret) throw new Error('Falta JWT_SECRET o APP_KEY para firmar sesiones.');
+    if (!opts.secret) throw new Error('JWT_SECRET or APP_KEY is required to sign sessions.');
     this.key = new TextEncoder().encode(opts.secret);
   }
 
