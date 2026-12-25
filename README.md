@@ -199,12 +199,12 @@ Todas las variables están documentadas en [`.env.example`](.env.example). Consu
 
 ## Migrar desde DreamFactory
 
-OpenFactory usa las mismas tablas de sistema que DreamFactory 2.14.2, así que puedes apuntarlo a la base de sistema existente:
+OpenFactory usa las mismas tablas de sistema que DreamFactory 2.14.2, así que puedes apuntarlo a la base de sistema existente. Haz antes una copia de seguridad:
 
 1. Copia `APP_KEY` (y `JWT_SECRET`, si lo usabas) del `.env` de DreamFactory. Sin la misma clave no se pueden leer las credenciales cifradas.
 2. Configura `DB_CONNECTION` y `DB_*` con la base de sistema de DreamFactory.
-3. Corre `pnpm cli migrate`: solo agrega las tablas nuevas (tareas programadas y caché compartida).
-4. Arranca OpenFactory. Los servicios, roles, apps, usuarios y scripts siguen ahí.
+3. Corre `pnpm cli migrate`: solo agrega las tablas que faltan (tareas programadas y caché compartida) y no toca tus datos. Si la base es de una versión anterior de DreamFactory, se detiene sin cambiar nada y dice qué columnas faltan.
+4. Arranca OpenFactory. Los servicios, roles, apps, usuarios y scripts siguen ahí. Si habías borrado algún servicio inicial (como `logs` o `db`), se vuelve a crear al arrancar.
 
 También puedes exportar un paquete desde DreamFactory e importarlo en OpenFactory (o al revés).
 

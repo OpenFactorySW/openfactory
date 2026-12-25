@@ -31,6 +31,11 @@ const isMssql = (knex: Knex) => knex.client.config?.client === 'mssql';
 export async function up(knex: Knex): Promise<void> {
   if (!isMssql(knex)) return;
   for (const [parent, rules] of deleteRules()) {
+    // Una tabla creada por DreamFactory puede tener llaves con cascada propia, y SQL Server no admite ahí este trigger.
+    const own = (await knex.raw(
+      'SELECT COUNT(*) AS n FROM sys.foreign_keys WHERE parent_object_id = OBJECT_ID(?) AND delete_referential_action <> 0', [`[${parent}]`],
+    )) as { n: number }[];
+    if (Number(own[0]?.n)) continue;
     const steps = rules.map((r) => (r.action === 'CASCADE'
       ? `DELETE FROM [${r.table}] WHERE [${r.column}] IN (SELECT [id] FROM deleted);`
       : `UPDATE [${r.table}] SET [${r.column}] = NULL WHERE [${r.column}] IN (SELECT [id] FROM deleted);`));
