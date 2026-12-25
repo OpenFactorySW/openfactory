@@ -20,6 +20,18 @@ test('scripts: un script TypeScript modifica la respuesta y se borra', async ({ 
   await expect.poll(async () => (await api('system/environment')).e2e).toBeUndefined();
 });
 
+test('scripts: el editor usa los tipos del servidor, no los del navegador', async ({ page }) => {
+  await page.goto('/admin/scripts');
+  await page.locator('.ant-tree-title', { hasText: /^system\.environment$/ }).first().click();
+  await page.locator('.ant-tree-title', { hasText: 'system.environment.get.post_process' }).first().click();
+  await pick(page, page.locator('.ant-form .ant-select').first(), 'TypeScript');
+  // `document` no existe en el servidor: su subrayado confirma que el editor ya revisó el código.
+  await monaco(page, page, "const r = fetch(new URL('http://x').href);\nconsole.log(event.request.method, Buffer.from('a'), process.env, r);\nsetTimeout(() => {}, 1);\ndocument;\nescape('a');\n");
+  await expect(page.locator('.monaco-editor .squiggly-error')).toHaveCount(1, { timeout: 30_000 });
+  // El `event` del navegador está obsoleto y Monaco lo tachaba. Solo debe salir tachado `escape`, obsoleto en ECMAScript.
+  await expect(page.locator('.monaco-editor .squiggly-inline-deprecated')).toHaveText(['escape']);
+});
+
 test('configuración: CORS, clave global y vaciar caché', async ({ page, api }) => {
   await page.goto('/admin/config');
   await page.getByRole('tab', { name: 'CORS' }).click();
