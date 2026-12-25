@@ -7,7 +7,7 @@
 <h1 align="center">OpenFactory</h1>
 
 <p align="center">
-  <strong>Generate secure REST APIs for your databases, files and services, without writing a backend.</strong><br>
+  <strong>Connect modern and legacy systems through secure REST APIs, without writing backend code.</strong><br>
   An open reimplementation of the DreamFactory 2.14 API, written from scratch in Node.js and TypeScript.
 </p>
 
@@ -34,7 +34,9 @@
 
 ## What is OpenFactory?
 
-OpenFactory connects to a database, file storage or external service and instantly publishes a documented REST API for it, with roles, API keys, JWT sessions, event scripts and OpenAPI.
+OpenFactory is a self-hosted integration platform that connects modern and legacy systems through secure REST APIs. It brings together SQL and NoSQL databases, file storage, REST, SOAP and gRPC services, message brokers, LDAP and Active Directory, email and AI models: more than 60 service types in all.
+
+Use it to expose an existing backend as an API, link an old system to a new application, or move data between systems. Roles, API keys, JWT sessions and OpenAPI docs are built in. When you need custom logic, add event scripts or scheduled tasks.
 
 It grew out of **DreamFactory 2.14.x**: it keeps the same `/api/v2` API, system database schema, error format and sessions. Clients, apps and packages that already work with DreamFactory 2.14 work with OpenFactory unchanged. Inside, it is a different product: **the entire server, the services and the connectors are written from scratch in TypeScript** on Node.js, with no PHP or Laravel.
 
