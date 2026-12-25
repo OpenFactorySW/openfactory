@@ -1,6 +1,6 @@
 # Guía técnica de OpenFactory
 
-Referencia detallada por módulo: qué está implementado, cómo se probó y cómo se configura. Para empezar, lee el [README](../README.md). Las diferencias con DreamFactory están en [diferencias.md](diferencias.md).
+Referencia detallada por módulo: qué está implementado, cómo se probó y cómo se configura. Para empezar, lee el [README](../README.es.md). Las diferencias con DreamFactory están en [diferencias.md](diferencias.md).
 
 Reimplementación de DreamFactory 2.14.2 en Node.js y TypeScript. Mantiene la API REST `/api/v2`, el esquema de la base de sistema (las 54 tablas de DF 2.14.2 más las 3 del scheduler de DF), el formato de errores y las sesiones JWT, de modo que los clientes y la app de administración existentes puedan seguir funcionando.
 
