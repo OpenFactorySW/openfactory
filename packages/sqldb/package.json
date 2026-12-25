@@ -12,6 +12,6 @@
     "node-firebird": "^2.22.0",
     "oracledb": "^6.10.0",
     "pg": "^8.0.0",
-    "tedious": "^19.2.2"
+    "tedious": "^20.6.0"
   }
 }
