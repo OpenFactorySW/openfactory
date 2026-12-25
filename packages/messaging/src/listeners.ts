@@ -107,7 +107,7 @@ async function startRun(platform: Platform, row: Row, sig: string, prev?: Runnin
     st.state = 'error';
     st.last_error = typeof e === 'string' ? e : e.message;
     st.last_error_at = new Date().toISOString();
-    console.error(`messaging: la suscripción de "${name}" falló: ${st.last_error}`);
+    console.error(`messaging: the "${name}" subscription failed: ${st.last_error}`);
     // Reintento con espera creciente: 5 s, 10 s, 20 s... hasta 2 minutos.
     const delay = Math.min(5000 * 2 ** run.attempt, 120_000);
     run.attempt++;

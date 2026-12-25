@@ -6,7 +6,7 @@ import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEq
  * así más adelante se puede importar una instalación PHP sin re-cifrar.
  */
 function key(appKey: string): Buffer {
-  if (!appKey) throw new Error('APP_KEY no está configurada. Genérala con: pnpm cli key:generate');
+  if (!appKey) throw new Error('APP_KEY is not set. Generate it with: pnpm cli key:generate');
   return appKey.startsWith('base64:') ? Buffer.from(appKey.slice(7), 'base64') : Buffer.from(appKey, 'utf8');
 }
 

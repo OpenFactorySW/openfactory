@@ -19,7 +19,7 @@ function run(command: string, args: string[]): Promise<string> {
   });
 }
 
-type Versions = Record<string, { command: string; version: string | null; error?: string; env?: string; env_set?: boolean }>;
+type Versions = Record<string, { command: string; version: string | null; error?: string; error_code?: string; env?: string; env_set?: boolean }>;
 let cache: { at: number; data: Promise<Versions> } | null = null;
 
 /** Versiones instaladas de node, php, python3, go y cargo (se guardan un minuto). v8js corre dentro del servidor. */
@@ -31,11 +31,16 @@ export function scriptVersions(): Promise<Versions> {
       const command = programFor(p.env, p.command);
       const info = { env: p.env, env_set: !!process.env[p.env] };
       try { out[type] = { command, version: await run(command, p.args), ...info }; } catch (e) {
-        const code = (e as NodeJS.ErrnoException).code;
-        out[type] = { ...info, command, version: null, error: code === 'ENOENT' ? (command.includes('/')
-          ? `No existe "${command}". Revisa la ruta en ${p.env}.`
-          : `No se encontró "${command}" en el PATH ni en las carpetas comunes. Instálalo o indica la ruta con ${p.env}.`)
-          : /rustup could not choose|no default toolchain|default toolchain/i.test(`${(e as Error).message}`) ? 'rustup está instalado pero no tiene un toolchain por defecto. Ejecuta: rustup default stable' : (e as Error).message.split('\n')[0] };
+        const msg = (e as Error).message;
+        // error_code: la administración muestra su propio texto, en el idioma de la instancia.
+        const [error, error_code] = (e as NodeJS.ErrnoException).code === 'ENOENT'
+          ? (command.includes('/')
+            ? [`"${command}" does not exist. Check the path in ${p.env}.`, 'bad_path'] as const
+            : [`"${command}" was not found in the PATH or in the usual folders. Install it or set its path in ${p.env}.`, 'not_found'] as const)
+          : /rustup could not choose|no default toolchain|default toolchain/i.test(msg)
+            ? ['rustup is installed but has no default toolchain. Run: rustup default stable', 'no_toolchain'] as const
+            : [msg.split('\n')[0], undefined] as const;
+        out[type] = { ...info, command, version: null, error, ...(error_code && { error_code }) };
       }
     }));
     return out;

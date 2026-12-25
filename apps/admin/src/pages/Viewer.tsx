@@ -78,7 +78,7 @@ export default function Viewer() {
   const download = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text ?? ''], { type: 'text/plain' }));
-    a.download = kind === 'file' ? path.split('/').pop() || 'archivo.txt' : `tarea-${taskId}.log`;
+    a.download = kind === 'file' ? path.split('/').pop() || 'file.txt' : `tarea-${taskId}.log`;
     a.click();
   };
 

@@ -245,7 +245,7 @@ export async function executeTask(platform: Platform, task: Row): Promise<TaskRe
     await setSessionData(platform, session, appId, userId);
     const app = await platform.db('app').select('api_key').where('id', appId).first();
     if (app?.api_key) session.apiKey = String(app.api_key);
-    if (!session.role) console.warn(`scheduler: la tarea "${task.name}" corre como app_id=${appId} pero no tiene rol; las llamadas internas serán rechazadas.`);
+    if (!session.role) console.warn(`scheduler: task "${task.name}" runs as app_id=${appId}, which has no role; internal calls will be rejected.`);
   }
   const service = await platform.services.getServiceNameById(Number(task.service_id));
   if (!service) return { statusCode: 404, output: toText({ error: { code: 404, message: `Service id ${task.service_id} not found.` } }) };
@@ -291,7 +291,7 @@ async function finishRun(db: Knex, taskId: number, runId: number, r: TaskResult)
       } else await db('task_log').insert({ task_id: taskId, status_code: r.statusCode, content: r.output, created_date: now, last_modified_date: now });
     }
   } catch (e) {
-    console.error(`scheduler: no se pudo cerrar la ejecución de la tarea ${taskId}: ${(e as Error).message}`);
+    console.error(`scheduler: could not close the run of task ${taskId}: ${(e as Error).message}`);
   }
 }
 
@@ -335,7 +335,7 @@ export function startScheduler(platform: Platform): SchedulerHandle {
       tasks = (await platform.db('scheduler_tasks').where('is_active', true)) as Row[];
     } catch (e) { console.error(`scheduler: ${(e as Error).message}`); return; }
     await Promise.all(tasks.filter((t) => taskIsDue(t, now)).map((t) => runTask(platform, t, running).catch((e) => {
-      console.error(`scheduler: la tarea "${t.name}" falló: ${(e as Error).message}`);
+      console.error(`scheduler: task "${t.name}" failed: ${(e as Error).message}`);
     })));
   };
   const enabled = (process.env.OF_SCHEDULER_ENABLED ?? 'true') !== 'false';

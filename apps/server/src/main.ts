@@ -42,9 +42,9 @@ async function main(): Promise<void> {
   if ((process.env.AUTO_MIGRATE ?? 'true') !== 'false') {
     startupStage('migrations and seed data');
     const ran = await migrate(platform.db);
-    if (ran.length) console.log(`Migraciones aplicadas: ${ran.join(', ')}`);
+    if (ran.length) console.log(`Migrations applied: ${ran.join(', ')}`);
     const seeded = await seed(platform.db);
-    if (seeded.length) console.log(`Datos iniciales: ${seeded.join(', ')}`);
+    if (seeded.length) console.log(`Seed data: ${seeded.join(', ')}`);
   }
   startupStage('service registration');
   registerSystem(platform);
@@ -78,8 +78,8 @@ async function main(): Promise<void> {
   const scheduler = startScheduler(platform);
   // Suscripciones de Kafka, RabbitMQ, NATS, Redis Streams y SQS que disparan scripts.
   const stopListeners = isClusterLeader() ? startMessageListeners(platform) : async () => undefined;
-  console.log(`OpenFactory escuchando en http://${host === '0.0.0.0' ? 'localhost' : host}:${port}  (admin: /admin/, anterior: /dreamfactory)`);
-  logger().always('notice', `OpenFactory ${config.version} iniciado en el puerto ${port} (log: nivel ${process.env.APP_LOG_LEVEL || 'warning'})`);
+  console.log(`OpenFactory listening on http://${host === '0.0.0.0' ? 'localhost' : host}:${port}  (admin: /admin/, legacy: /dreamfactory)`);
+  logger().always('notice', `OpenFactory ${config.version} started on port ${port} (log level: ${process.env.APP_LOG_LEVEL || 'warning'})`);
   if (worker) notifyWorkerReady();
   else startupReady(`OpenFactory ${config.version} is running at http://${host}:${port}`);
   let stopping = false;
