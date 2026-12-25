@@ -1,23 +1,25 @@
-# Cómo contribuir
+<p align="right"><strong>English</strong> · <a href="CONTRIBUTING.es.md">Español</a></p>
 
-Gracias por tu interés en OpenFactory.
+# Contributing
 
-1. Abre un issue antes de un cambio grande, para acordar el enfoque.
-2. Crea una rama desde `main` y envía un pull request con un solo tema.
-3. Antes de enviarlo, corre:
+Thank you for your interest in OpenFactory.
+
+1. Open an issue before making a large change, so we can agree on the approach.
+2. Create a branch from `main` and send a pull request that covers a single topic.
+3. Before sending it, run:
 
    ```bash
    pnpm install
    pnpm typecheck
    pnpm test
-   pnpm e2e      # si tocaste la app de administración o la API que usa
+   pnpm e2e      # if you changed the admin app or the API it uses
    ```
 
-4. Agrega pruebas para lo que cambies. Si cambia una respuesta de la API, revisa también las pruebas de contrato (`packages/contract-tests`) y anota la diferencia en [docs/diferencias.md](docs/diferencias.md).
-5. Los textos nuevos de la app de administración van en español en el código y traducidos en `apps/admin/src/locales`.
+4. Add tests for what you change. If an API response changes, also check the contract tests (`packages/contract-tests`) and record the difference in [docs/diferencias.md](docs/diferencias.md) (in Spanish).
+5. New text in the admin app is written in Spanish in the code and translated in `apps/admin/src/locales`.
 
-**No copies código de los paquetes comerciales de DreamFactory.** Si adaptas código abierto de terceros, indica su origen y agrégalo a [NOTICE](NOTICE).
+**Do not copy code from DreamFactory's commercial packages.** If you adapt third-party open source code, state where it comes from and add it to [NOTICE](NOTICE).
 
-No incluyas claves, contraseñas ni datos reales en el código, las pruebas o las capturas. Las vulnerabilidades se reportan como indica [SECURITY.md](SECURITY.md), nunca en un issue público.
+Do not include real keys, passwords or data in code, tests or screenshots. Report vulnerabilities as described in [SECURITY.md](SECURITY.md), never in a public issue.
 
-Al contribuir aceptas que tu aporte se publique con la licencia [Apache 2.0](LICENSE).
+By contributing, you agree that your contribution will be published under the [Apache 2.0](LICENSE) license.
